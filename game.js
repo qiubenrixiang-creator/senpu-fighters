@@ -438,6 +438,7 @@ const mkF=(ci,x,dir)=>({c:CH[ci],ci,x,y:GY,vx:0,vy:0,dir,hp:CH[ci].hp,tr:1,st:'i
 function newMatch(c1,c2,demo){const L=[[.3,.36,.42,.48,.55],[.42,.52,.62,.72,.82],[.7,.77,.84,.9,.95]];M={c1,c2,demo,round:1,wins:[0,0],stage:c2,need:demo?2:CFG.rounds,lvl:demo?.55:L[CFG.cpu][Math.min(li,4)]};resetRound()}
 function resetRound(){const g1=M.A?M.A.gauge:0,g2=M.B?M.B.gauge:0;M.A=mkF(M.c1,150,1);M.B=mkF(M.c2,330,-1);M.A.gauge=g1;M.B.gauge=g2;M.A.player=!M.demo;M.B.player=!!M.net;if(M.im){M.A.imode=M.im[0];M.B.imode=M.im[1]}PR=[];FX=[];M.ph='intro';M.pt=0;M.time=M.demo?60:M.tm!==undefined?M.tm:(CFG.time||Infinity);M.tick=0;M.slow=0;M.won=0}
 function msg(s,t){msgS=s;msgT=t}
+function combo(a,d,dmg){const cont=d.st==='stun'&&!d.blk;a.combo=cont?(a.combo||1)+1:1;a.cdmg=(cont?a.cdmg||0:0)+dmg;a.comboT=a.combo>=2||(M&&M.train)?80:0;if(AC&&a.combo>=2&&a.combo<=12&&!(M&&M.demo))tn(500+a.combo*60,900+a.combo*80,.07,'square',.04)}
 const gain=(f,v)=>{if(!(f.st==='sp'&&f.mk==='x'))f.gauge=Math.min(100,f.gauge+v)};
 const isCr=d=>d.st==='crouch'||(d.st==='atk'&&AT[d.atk].cr)||(d.st==='stun'&&d.cr);
 function box(f,rg,b){const s=f.c.sc,x1=f.x+f.dir*4*s,x2=f.x+f.dir*(8+rg)*s;return[Math.min(x1,x2),Math.max(x1,x2),f.y+b[0]*s,f.y+b[1]*s]}
@@ -453,12 +454,14 @@ function hit(a,d,bx,dmg,h,kb,o){
  const px=sg>0?Math.max(bx[0],hb[0]):Math.min(bx[1],hb[1]),py=(Math.max(bx[2],hb[2])+Math.min(bx[3],hb[3]))/2;
  if(d.st==='sp'&&d.m.ty==='counter'&&d.t>=d.m.st&&d.t<d.m.st+d.m.dur){
   spark(px,py,'#ffffff',12);sfx('parry');stop=10;d.t=d.m.st+d.m.dur;
-  if(!o.proj&&a!==d){a.hp=Math.max(0,a.hp-d.m.dmg*d.c.pow*d.bonus);knock(a,-sg,-3,2.4);gain(d,10);shake=5}
+  if(!o.proj&&a!==d){combo(d,a,d.m.dmg*d.c.pow*d.bonus);a.hp=Math.max(0,a.hp-d.m.dmg*d.c.pow*d.bonus);knock(a,-sg,-3,2.4);gain(d,10);shake=5}
   return 1}
  if(d.st==='sp'&&d.armor&&d.t>=d.m.st){d.armor=0;d.hp=Math.max(1,d.hp-dmg*.5);d.flash=6;spark(px,py,'#ffd23f',8);sfx('armor');stop=4;return 2}
  const can=d.guard&&gr&&(['idle','walk','crouch'].includes(d.st)||(d.st==='stun'&&d.blk));
  const ok=can&&!(h==='low'&&!cr)&&!(h==='air'&&cr);
+ if(ok&&M&&M.tut&&d===M.A)M.tut.c.blk=(M.tut.c.blk||0)+1;
  if(ok){d.st='stun';d.stun=o.gb?28:(o.bs||11);d.blk=1;d.cr=cr;d.t=0;d.vx=sg*kb*.9;if(o.chip)d.hp=Math.max(1,d.hp-o.chip);spark(px,py,o.gb?'#ffd23f':'#8fd3ff',o.gb?12:6);sfx(o.gb?'gb':'block');stop=o.gb?7:3;gain(a,dmg*.5);gain(d,dmg*.6);if(o.gb&&!M.demo)msg('GUARD BREAK',40);return 1}
+ combo(a,d,dmg);if(M&&M.tut&&a===M.A)M.tut.c.hit=(M.tut.c.hit||0)+1;
  d.hp=Math.max(0,d.hp-dmg);gain(a,dmg*1.6);gain(d,dmg*.9);d.flash=6;d.t=0;d.atk=null;d.blk=0;
  if(o.kd||!gr||d.hp<=0)knock(d,sg);
  else{d.st='stun';d.stun=o.hs||15;d.cr=cr;d.vx=sg*kb}
@@ -478,7 +481,7 @@ function resolveMv(f,I){
  if([4,1,7].includes(cur)&&seen([[2],[1,4]],20))return'd';
  return null;
 }
-function startSp(f,mv){const m=f.c.mv[mv];f.st='sp';f.t=0;f.hd=0;f.vx=0;f.m=m;f.mk=mv;f.armor=m.armor?1:0;f.thr=0;f.bonus=f.player&&(f.imode||CFG.input)==='cmd'?1.1:1;
+function startSp(f,mv){const m=f.c.mv[mv];if(M&&M.tut&&f===M.A)M.tut.c['sp'+mv]=1;f.st='sp';f.t=0;f.hd=0;f.vx=0;f.m=m;f.mk=mv;f.armor=m.armor?1:0;f.thr=0;f.bonus=f.player&&(f.imode||CFG.input)==='cmd'?1.1:1;
  kiai(f.c,mv==='x');if(mv==='x'){f.gauge=0;freeze=40;frz=f;sfx(m.ty==='screen'?'roar':'super')}else{const se={dash:'dash',drop:'leap',rise:'rise',counter:'stance',sway:'sway',throw:'grab'}[m.ty];if(se)sfx(se)}}
 function act(f,o,I){
  f.dir=o.x>=f.x?1:-1;
@@ -503,7 +506,7 @@ function spUpd(f,o){
    if(t>m.st+2&&f.y>=GY){f.st='rec';f.stun=m.rec||12;f.vx=0;dust(f.x);if(m.rot)shake=4}break;
   case'counter':f.vx=0;if(t>=m.st+m.dur+m.rec)f.st='idle';break;
   case'sway':f.vx=t<14?-1.3*f.dir:t<20?2.2*f.dir:f.vx*.6;if(t>=2&&t<14)f.inv=Math.max(f.inv,2);if(t>=16&&t<20&&!f.hd&&hit(f,o,box(f,28,BAND.mid),m.dmg*pw,'mid',3,{}))f.hd=1;if(t>=34)f.st='idle';break;
-  case'throw':f.vx=0;if(t===m.st){const dx=Math.abs(o.x-f.x);if(dx<(m.rg+22)*s&&o.y>=GY&&o.inv<=0&&!['down','ko'].includes(o.st)){f.thr=1;o.hp=Math.max(0,o.hp-m.dmg*pw);knock(o,f.dir,-5.5,3);gain(f,m.dmg);spark(o.x,o.y-40,'#ffb347',14);sfx('slam');stop=8;shake=7;hype=1}else sfx('swing')}if(t>=m.st+(f.thr?22:m.rec))f.st='idle';break;
+  case'throw':f.vx=0;if(t===m.st){const dx=Math.abs(o.x-f.x);if(dx<(m.rg+22)*s&&o.y>=GY&&o.inv<=0&&!['down','ko'].includes(o.st)){f.thr=1;combo(f,o,m.dmg*pw);o.hp=Math.max(0,o.hp-m.dmg*pw);knock(o,f.dir,-5.5,3);gain(f,m.dmg);spark(o.x,o.y-40,'#ffb347',14);sfx('slam');stop=8;shake=7;hype=1}else sfx('swing')}if(t>=m.st+(f.thr?22:m.rec))f.st='idle';break;
   case'screen':f.vx=0;if(t===m.st){shake=12;for(let k=0;k<4;k++)FX.push({x:f.x,y:f.y-50,ring:2,l:20+k*6,c:'#ffd23f'});if(o.y>=GY-4)hit(f,o,[-SX,W+SX,0,H],m.dmg*pw,'mid',4,{kd:1,chip:6})}if(t>=m.st+m.rec)f.st='idle';break;
  }
 }
@@ -587,7 +590,8 @@ function fightStep(){
  if(M.slow>0){M.slow--;if(M.slow%3)return}
  M.pt++;hype*=.97;
  const A=M.A,B=M.B,live=M.ph==='fight';
- const I1=live?(M.net?M.nI[0]:M.demo?ai(A,B,M.lvl):pin()):{},I2=live?(M.net?M.nI[1]:ai(B,A,M.lvl)):{};
+ const I1=live?(M.net?M.nI[0]:M.demo?ai(A,B,M.lvl):pin()):{},I2=live?(M.net?M.nI[1]:M.train?dummyI(B,A):ai(B,A,M.lvl)):{};
+ if(M.train&&live)logIn(I1);
  if(!live&&!M.demo&&!M.net)pin();
  upd(A,B,I1);upd(B,A,I2);
  if(I1.used&&!M.net)PQ.p=PQ.k=PQ.s=0;
@@ -597,6 +601,7 @@ function fightStep(){
  PR=PR.filter(p=>!p.dead);
  push(A,B);
  if(M.ph==='intro'){if(M.pt===2){msg('ROUND '+M.round,68);sfx('round')}if(M.pt===70){msg('FIGHT!',40);sfx('go')}if(M.pt>=92)M.ph='fight'}
+ else if(M.ph==='fight'&&M.train)trainTick(A,B);
  else if(M.ph==='fight'){
   if(++M.tick>=60){M.tick=0;M.time--;if(M.time<=5&&M.time>0)sfx('warn')}
   if(A.hp<=0||B.hp<=0){M.ph='ko';M.pt=0;M.slow=54;msg('K.O.',110);sfx('ko');shake=8}
@@ -607,6 +612,7 @@ function fightStep(){
    const me=M.me||0;msg(M.demo?(w?'P2':'P1')+' WINS':(w===me?'YOU WIN':'YOU LOSE'),90);if(w===me&&F.hp===F.c.hp&&!M.demo)setTimeout(()=>msg('PERFECT!',60),900)}}
   if(M.pt>=190){if(w>=0)M.wins[w]++;if(M.wins[0]>=M.need||M.wins[1]>=M.need||M.round>=M.need*2+1)endMatch(M.wins[0]>M.wins[1]?0:1);else{M.round++;resetRound()}}
  }
+ for(const f of[A,B])if(f.comboT>0)f.comboT--;
  for(const p of FX){p.l--;if(!p.ring){p.x+=p.vx;p.y+=p.vy;p.vy+=.15}}
  FX=FX.filter(p=>p.l>0);
 }
@@ -704,6 +710,14 @@ function render(){
   for(let k=0;k<M.wins[0];k++)txt('★',205-k*10,24,9,'#ffd23f','center','sans-serif');
   for(let k=0;k<M.wins[1];k++)txt('★',275+k*10,24,9,'#ffd23f','center','sans-serif');
   if(freeze>0&&frz){const y=H/2-14;g.fillStyle='rgba(230,57,70,.85)';g.fillRect(-OX,y-4,VW,32);txt('超必殺 '+frz.c.mv.x.n+'！',W/2,y,20,'#fff','center','"DotGothic16",sans-serif')}
+  for(const[f,sd]of[[A,-1],[B,1]])if(f.comboT>0){const x=sd<0?22:W-22,al=sd<0?'left':'right',a=Math.min(1,f.comboT/20);g.globalAlpha=a;
+   if(f.combo>=2)txt(f.combo+' HIT!',x,40,f.combo>=5?16:13,f.combo>=5?'#ff6b35':'#ffd23f',al);
+   if(M.train)txt('ダメージ '+Math.round(f.cdmg),x,f.combo>=2?60:40,10,'#fff',al,'"DotGothic16",sans-serif');g.globalAlpha=1}
+  if(M.train&&!M.tut){const L=M.train.log;for(let k=0;k<L.length;k++){const e=L[L.length-1-k];txt(e.k,-OX+8,66+k*15,11,k?'#c9c2e6':'#fff','left','"DotGothic16",sans-serif')}
+   txt('トレーニング',W/2,34,9,'#8fd3ff','center','"DotGothic16",sans-serif')}
+  if(M.tut&&M.tut.st){const T=M.tut,st=T.st;g.fillStyle='rgba(18,10,24,.82)';g.fillRect(80,34,320,46);g.strokeStyle=T.okT?'#7bd389':'#ffd23f';g.lineWidth=2;g.strokeRect(80,34,320,46);
+   txt('STEP '+(Math.min(T.i,T.n-1)+1)+'/'+T.n+'  '+st.h,240,38,10,T.okT?'#7bd389':'#ffd23f','center','"DotGothic16",sans-serif');
+   st.t.forEach((l,k)=>txt(l,240,52+k*13,11,'#fff','center','"DotGothic16",sans-serif'))}
   if(mode==='net'&&NET.wait>20)txt('通信待ち…',W/2,236,12,'#8fd3ff','center','"DotGothic16",sans-serif');
   if(mode==='net'&&NET.bad)txt('同期ずれを検出しました',W/2,40,10,'#ff6b6b','center','"DotGothic16",sans-serif');
   if(msgT>0&&mode!=='title'){msgT--;const big=msgS.length<8;txt(msgS,W/2,92,big?28:18,msgS==='K.O.'?'#ff4d4d':'#ffd23f')}
@@ -727,15 +741,15 @@ const cards=$('cards');
 CH.forEach((c,i)=>{const b=document.createElement('button');b.className='card'+(i===0?' on':'');
  b.innerHTML=`<canvas width="84" height="84"></canvas><div class="nm">${c.n}</div><div class="sub">${c.from}</div>`;
  portrait(b.querySelector('canvas'),i,c.idle,0,BGC[i]);
- b.onclick=()=>{if(pick===i&&b.classList.contains('on')){ui();go2();return}pick=i;ui();for(const k of cards.children)k.classList.toggle('on',k===b);detail()};
+ b.onclick=()=>{if(pick===i&&b.classList.contains('on')){ui();selGo();return}pick=i;ui();for(const k of cards.children)k.classList.toggle('on',k===b);detail()};
  cards.appendChild(b)});
 function detail(){const c=CH[pick],bar=(l,v)=>`<span>${l}</span><i><b style="width:${Math.round(v*100)}%"></b></i>`;
  $('det').innerHTML=`<div><div class="tg">${c.jp}　${c.tag}</div><div class="sub">${c.from}・${c.sty}</div><div class="st">${bar('パワー',c.pow/1.3)}${bar('スピード',c.spd/2.05)}${bar('体力',c.hp/125)}</div></div>${movesHTML(pick)}`}
 function go2(){const o=CH.map((_,k)=>k).filter(k=>k!==pick);for(let k=o.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[o[k],o[j]]=[o[j],o[k]]}ladder=o.slice(0,5);li=0;startVs()}
 const ctlT=()=>coarse?'左半分をなぞって移動（上でジャンプ・下でしゃがみ・相手と逆向きでガード）／P パンチ・K キック・SP 必殺技':'矢印キー/WASD：移動・ジャンプ・しゃがみ（後ろでガード）／ Z・J：パンチ　X・K：キック　C・L：必殺技　Esc：ポーズ';
-$('go').onclick=()=>{ui('ok');music('select');mode='select';detail();show('sel')};
-$('selBack').onclick=()=>{ui('back');music('title');mode='title';show('title')};
-$('selOk').onclick=()=>{ui('ok');go2()};
+$('go').onclick=()=>{ui('ok');selFor=null;$('selH').textContent='ファイターを選べ';$('selOk').textContent='このファイターで戦う';music('select');mode='select';detail();show('sel')};
+$('selBack').onclick=()=>{ui('back');music('title');selFor=null;mode='title';show('title')};
+$('selOk').onclick=()=>{ui('ok');selGo()};
 let vsTimer=null;
 function startVs(){music('select');
  mode='vs';const o=ladder[li];newMatch(pick,o,false);M.ph='intro';M.pt=-1;
@@ -746,7 +760,7 @@ function startVs(){music('select');
 function beginFight(){if(mode!=='vs')return;mode='fight';show('');$('pz').style.display='';pad.classList.add('on');if(!coarse)for(const id of['sz','bP','bK','bS'])$(id).style.display='none';PQ.p=PQ.k=PQ.s=0;applyPad();setDuck(1);music('st'+M.stage)}
 $('vs').onclick=()=>{clearTimeout(vsTimer);beginFight()};
 function toTitle(){music('title');setDuck(1);mode='title';pad.classList.remove('on');demo();show('title')}
-function togglePause(){if(mode==='fight'){mode='pause';$('pmv').innerHTML='<div class="tg" style="color:#ffd23f;margin-bottom:4px">'+CH[pick].jp+'の技</div>'+movesHTML(pick);$('ctl2').textContent=ctlT();show('pause');setDuck(.3)}else if(mode==='pause'){mode='fight';show('');setDuck(1);last=performance.now()}}
+function togglePause(){if(mode==='fight'){mode='pause';buildTrainUI();$('pmv').hidden=!!(M&&M.train&&!M.tut);$('quit').textContent=M&&M.tut?'チュートリアルをやめる':M&&M.train?'練習をやめる':'タイトルへ';$('pmv').innerHTML='<div class="tg" style="color:#ffd23f;margin-bottom:4px">'+CH[pick].jp+'の技</div>'+movesHTML(pick);$('ctl2').textContent=ctlT();show('pause');setDuck(.3)}else if(mode==='pause'){mode='fight';show('');setDuck(1);last=performance.now()}}
 $('pz').onclick=()=>{ui();togglePause()};$('resume').onclick=()=>{ui();togglePause()};$('quit').onclick=()=>{ui();toTitle()};
 /* settings */
 function buildCfg(){const L=$('cfgL');L.innerHTML='';for(const[key,label,opts]of CFGS){const r=document.createElement('div');r.className='cr';const lb=document.createElement('span');lb.textContent=label;const sg=document.createElement('div');sg.className='seg';
@@ -764,6 +778,77 @@ addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeo
 
 /* ---------- online versus (lockstep over room presence) ---------- */
 const NET={room:null,nr:null,role:null,code:'',ci:0,rdy:0,delay:8,opp:null,run:false,id:'',lastGo:'',sim:0,lf:0,d:8,loc:{},rem:{},buf:null,me:0,wait:0,tick:0,hash:{},kk:null,bad:false,oppPeer:null};
+
+/* ---------- training & tutorial ---------- */
+const DUMMY=[['stand','立つ'],['crouch','しゃがむ'],['jump','ジャンプ'],['guard','ガード'],['cguard','しゃがみガード'],['cpu','CPU']];
+function dummyI(B,A){const T=M.train,back=A.x<B.x?'r':'l',fw=back==='r'?'l':'r',ds=Math.abs(A.x-B.x);
+ switch(T.dummy){case'crouch':return{d:1};case'jump':return{u:1};case'guard':return{[back]:1};case'cguard':return{[back]:1,d:1};case'cpu':return ai(B,A,.6);
+  case'attack':return ds>40?{[fw]:1}:(fc%36===0?{k:1}:{});default:return{}}}
+function logIn(I){const ar=I.u&&I.l?'↖':I.u&&I.r?'↗':I.d&&I.l?'↙':I.d&&I.r?'↘':I.u?'↑':I.d?'↓':I.l?'←':I.r?'→':'';
+ const bt=(I.p?'P':'')+(I.k?'K':'')+(I.s?'SP':''),k=ar+(ar&&bt?'＋':'')+bt,L=M.train.log;if(!k){M.train.last='';return}if(k===M.train.last)return;M.train.last=k;L.push({k});if(L.length>10)L.shift()}
+function trainTick(A,B){const T=M.train;
+ for(const f of[A,B]){if(f.hp<=0)f.hp=1;f.calm=['idle','walk','crouch'].includes(f.st)?(f.calm||0)+1:0;if(f.calm>45&&f.hp<f.c.hp){f.hp=f.c.hp;f.tr=1}}
+ if(T.gauge)A.gauge=100;if(M.tut)tutTick(A,B)}
+function buildTut(){const N=NOT[CFG.input],mv=CH[pick].mv,tc=coarse,pc=tc?'':'（SPはCキー）';
+ return[
+  {h:'歩く',t:[tc?'画面の左半分を左右になぞって歩こう':'←→キーで歩こう','前にも後ろにも歩いてみよう'],ok:c=>c.fw&&c.bk},
+  {h:'ジャンプとしゃがみ',t:[tc?'上になぞるとジャンプ、下でしゃがむ':'↑キーでジャンプ、↓キーでしゃがむ','両方やってみよう'],ok:c=>c.j&&c.cr},
+  {h:'パンチとキック',t:[tc?'Pボタンでパンチ、Kボタンでキック':'Zキーでパンチ、Xキーでキック','相手に3回当てよう'],ok:c=>(c.hit||0)>=3},
+  {h:'ガード',t:['相手と反対の方向に入れ続けるとガード','相手のキックを2回ふせごう'],d:'attack',ok:c=>(c.blk||0)>=2},
+  {h:'必殺技 その1',t:[N.s+'：「'+mv.s.n+'」',pc||'出してみよう'],ok:c=>c.sps},
+  {h:'必殺技 その2',t:[N.f+'：「'+mv.f.n+'」',pc||'出してみよう'],ok:c=>c.spf},
+  {h:'必殺技 その3',t:[N.d+'：「'+mv.d.n+'」',pc||'出してみよう'],ok:c=>c.spd},
+  {h:'超必殺技',t:['下のゲージがMAXのとき',N.x+'：「'+mv.x.n+'」'],full:1,ok:c=>c.spx}
+ ]}
+function tutTick(A,B){const T=M.tut;if(T.i>=T.n){if(++T.endT===150)tutEnd();return}
+ const st=T.st,c=T.c;M.train.dummy=st.d||'stand';if(st.full&&!c.spx)A.gauge=100;
+ if(A.st==='walk'){if(A.vx*A.dir>0)c.fw=1;else if(A.vx*A.dir<0)c.bk=1}if(A.st==='jump')c.j=1;if(A.st==='crouch')c.cr=1;
+ if(!T.okT&&st.ok(c)){T.okT=1;ui('ok');msg('OK!',40)}
+ else if(T.okT&&++T.okT>60){T.i++;T.c={};T.okT=0;if(T.i<T.n)T.st=T.L[T.i];else{T.st={h:'クリア！',t:['チュートリアル完了！','トレーニングで自由に練習できます']};msg('CLEAR!',90);music('win')}}}
+function tutEnd(){mode='result';pad.classList.remove('on');$('resT').textContent='CLEAR!';$('resQ').textContent='';$('resS').textContent='チュートリアル完了！ 次はトレーニングで練習しよう';
+ const rb=$('resB');rb.innerHTML='';for(const[t,fn,gh]of[['トレーニングへ',()=>startPractice('train')],['タイトルへ',toTitle,1]]){const b=document.createElement('button');b.className='btn'+(gh?' ghost':'');b.textContent=t;b.onclick=()=>{ui();fn()};rb.appendChild(b)}show('res')}
+function placeTrain(){const g1=M.A.gauge;M.A=mkF(M.c1,150,1);M.B=mkF(M.c2,330,-1);M.A.player=true;M.A.gauge=g1;PR=[];FX=[]}
+function startPractice(kind){selFor=null;const opp=kind==='tut'?(pick===0?1:0):(pick+1)%CH.length;
+ newMatch(pick,opp,false);M.tm=Infinity;M.time=Infinity;M.need=99;M.ph='fight';M.pt=100;msg('',0);M.train={dummy:'stand',gauge:0,log:[],last:''};
+ if(kind==='tut'){const L=buildTut();M.tut={L,n:L.length,i:0,st:L[0],c:{},okT:0,endT:0}}
+ mode='fight';show('');$('pz').style.display='';pad.classList.add('on');if(!coarse)for(const id of['sz','bP','bK','bS'])$(id).style.display='none';PQ.p=PQ.k=PQ.s=0;applyPad();setDuck(1);music('st'+M.stage)}
+function buildTrainUI(){const P=$('ptr');P.hidden=!(M&&M.train&&!M.tut);if(P.hidden)return;P.innerHTML='';
+ const row=(label,opts,cur,fn)=>{const r=document.createElement('div');r.className='cr';const lb=document.createElement('span');lb.textContent=label;const sg=document.createElement('div');sg.className='seg';
+  for(const[v,t]of opts){const b=document.createElement('button');b.textContent=t;b.className=cur===v?'on':'';b.onclick=()=>{ui();fn(v);buildTrainUI()};sg.appendChild(b)}r.append(lb,sg);P.appendChild(r)};
+ row('相手',CH.map((c,i)=>[i,c.jp]),M.c2,v=>{M.c2=v;placeTrain()});
+ row('相手の動き',DUMMY,M.train.dummy,v=>{M.train.dummy=v});
+ row('ゲージ',[[0,'ふつう'],[1,'ずっとMAX']],M.train.gauge,v=>{M.train.gauge=v;if(!v)M.A.gauge=0});
+ row('その他',[['pos','位置をもどす']],'',()=>placeTrain())}
+let selFor=null;
+function openPractice(kind){selFor=kind;music('select');mode='select';$('selH').textContent=kind==='tut'?'チュートリアルで使うファイターを選べ':'練習するファイターを選べ';$('selOk').textContent='このファイターで練習';detail();show('sel')}
+function selGo(){if(selFor)startPractice(selFor);else go2()}
+$('toPrac').onclick=()=>{ui('ok');mode='prac';show('prac')};
+$('prTut').onclick=()=>{ui('ok');openPractice('tut')};
+$('prTrain').onclick=()=>{ui('ok');openPractice('train')};
+$('prBack').onclick=()=>{ui('back');mode='title';show('title')};
+
+/* online transport outside claude.ai: WebRTC data channel via the public PeerJS broker */
+const PEER_SRC='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+let peerP=null;
+function loadPeer(){if(!peerP)peerP=new Promise((res,rej)=>{if(window.Peer)return res(window.Peer);const sc=document.createElement('script');sc.src=PEER_SRC;sc.crossOrigin='anonymous';sc.onload=()=>window.Peer?res(window.Peer):rej({code:'load'});sc.onerror=()=>{peerP=null;rej({code:'load'})};document.head.appendChild(sc)});return peerP}
+const PEER={kind:'peer',join(name,role){return loadPeer().then(Peer=>new Promise((res,rej)=>{
+ const hostId='senpu-fighters-v1-'+name,opts={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}};
+ const me=role==='host'?new Peer(hostId,opts):new Peer(opts);let mine={},other=null,conn=null,hs=[],settled=0;
+ const snap=()=>{const a=[{peer:'me',sameTab:true,isMe:true,presence:Object.assign({},mine)}];if(other&&conn&&conn.open)a.push({peer:conn.peer,sameTab:false,isMe:false,presence:other});return a};
+ const fire=()=>{const ps=snap();for(const f of hs)try{f({peers:ps})}catch(e){}};
+ const send=()=>{if(conn&&conn.open)try{conn.send(mine)}catch(e){}};
+ const done=(ok,v)=>{if(settled)return;settled=1;clearTimeout(tm);if(ok)res(v);else{try{me.destroy()}catch(e){}rej(v)}};
+ const attach=c=>{if(conn&&conn.open){try{c.close()}catch(e){}return}conn=c;
+  c.on('data',d=>{if(d&&typeof d==='object'&&!Array.isArray(d)){other=d;fire()}});
+  c.on('open',()=>{send();fire();if(role!=='host')done(1,api)});
+  c.on('close',()=>{if(conn===c){conn=null;other=null;fire()}});c.on('error',()=>{})};
+ const api={presence(p){for(const k in p){if(p[k]===null)delete mine[k];else mine[k]=p[k]}send();fire();return Promise.resolve()},peers:snap,
+  onPeers(f){hs.push(f);setTimeout(()=>f({peers:snap()}),0);return()=>{hs=hs.filter(x=>x!==f)}},
+  leave(){hs=[];try{conn&&conn.close()}catch(e){}try{me.destroy()}catch(e){}return Promise.resolve()}};
+ me.on('error',e=>{const t=e&&e.type;done(0,{code:t==='unavailable-id'?'taken':t==='peer-unavailable'?'notfound':t==='browser-incompatible'?'browser':'network'})});
+ me.on('open',()=>{if(role==='host'){me.on('connection',attach);done(1,api)}else attach(me.connect(hostId,{reliable:true}))});
+ const tm=setTimeout(()=>done(0,{code:'timeout'}),15000)}))}};
+const NETERR={taken:'その合言葉は使用中です。',notfound:'その合言葉の部屋が見つかりません。合言葉を確認してください。',timeout:'つながりませんでした。2人とも同じWi-Fiにつなぐか、時間をおいて試してください。',load:'通信の準備に失敗しました。インターネット接続を確認してください。',browser:'このブラウザは通信対戦に対応していません。',network:'通信エラーが起きました。もう一度試してください。'};
 let roomP=null;
 function getRoom(){if(!roomP)roomP=(async()=>{try{if(window.claude&&typeof window.claude.use==='function')return await window.claude.use('room')}catch(e){}return null})();return roomP}
 const encLocal=()=>{const l=KB.l||ST.l,r=KB.r||ST.r,u=KB.u||ST.u,d=KB.d||ST.d,n=(d?0:u?6:3)+(l?1:r?3:2),b=(EDGE.p?1:0)|(EDGE.k?2:0)|(EDGE.s?4:0);EDGE.p=EDGE.k=EDGE.s=0;return(n-1)*8+b};
@@ -806,9 +891,11 @@ function renderNetRoom(){const N=NET;if(!N.nr)return;
  $('nDelayRow').style.display=N.role==='host'?'':'none';
  for(const b of $('nDelayRow').querySelectorAll('button'))b.classList.toggle('on',+b.dataset.d===N.delay)}
 function netPresence(){const N=NET;if(N.nr)N.nr.presence({v:1,role:N.role,ci:N.ci,im:CFG.input,lo:EL,hi:ER,rdy:N.rdy,go:null,inp:null,k:null}).catch(()=>{})}
-async function enterRoom(code,role){const N=NET,room=await getRoom();if(!room){setNetStat('この場所では通信対戦を使えません。通信対戦は claude.ai 版のページ（ログインして開く）でのみ遊べます。');return}
- setNetStat('部屋に入っています…');
- try{if(N.nr){await N.nr.leave().catch(()=>{});N.nr=null}N.nr=await room.join('senpu-'+code)}catch(e){setNetStat('部屋に入れませんでした（'+(e&&e.code||'error')+'）。もう一度試してください。');return}
+async function enterRoom(code,role,tries){const N=NET,room=(await getRoom())||PEER;
+ setNetStat(role==='host'?'部屋を作っています…':'部屋をさがしています…（最大15秒）');$('nCreate').disabled=$('nJoin').disabled=true;
+ try{if(N.nr){await N.nr.leave().catch(()=>{});N.nr=null}N.nr=await room.join('senpu-'+code,role)}
+ catch(e){$('nCreate').disabled=$('nJoin').disabled=false;const c=e&&e.code;if(c==='taken'&&role==='host'&&(tries||0)<3)return enterRoom(String(1000+Math.floor(Math.random()*9000)),'host',(tries||0)+1);setNetStat(NETERR[c]||('部屋に入れませんでした（'+(c||'error')+'）。もう一度試してください。'));return}
+ $('nCreate').disabled=$('nJoin').disabled=false;
  N.code=code;N.role=role;N.rdy=0;N.opp=null;N.oppPeer=null;N.ci=pick;
  N.nr.onPeers(()=>onNet(),e=>setNetStat('通信エラー：'+(e&&e.code||'')));
  netPresence();$('nStart').hidden=true;$('nRoom').hidden=false;setNetStat(role==='host'?'部屋を作りました。':'部屋に入りました。');mode='net-lobby';renderNetRoom()}
@@ -827,7 +914,7 @@ function backToLobby(){const N=NET;N.rdy=0;N.run=false;netPresence();mode='net-l
 async function leaveNet(){const N=NET;N.run=false;if(N.nr){try{await N.nr.leave()}catch(e){}N.nr=null}N.role=null;$('pz').style.display='';toTitle()}
 function openNet(){mode='net-lobby';show('net');music('select');$('nStart').hidden=true;$('nRoom').hidden=!NET.nr;
  if(NET.nr){renderNetRoom();return}
- setNetStat('接続を確認しています…');getRoom().then(r=>{if(mode!=='net-lobby')return;if(!r){setNetStat('この場所では通信対戦を使えません。通信対戦は claude.ai 版のページ（ログインして開く）でのみ遊べます。');return}setNetStat('部屋を作るか、相手から聞いた合言葉を入れてください。');$('nStart').hidden=false})}
+ setNetStat('接続を確認しています…');getRoom().then(r=>{if(mode!=='net-lobby')return;setNetStat('部屋を作るか、相手から聞いた合言葉を入れてください。');$('nStart').hidden=false})}
 CH.forEach((c,i)=>{const b=document.createElement('button');b.dataset.i=i;b.innerHTML='<canvas width="84" height="84"></canvas>'+c.n;portrait(b.querySelector('canvas'),i,c.idle,0,BGC[i]);b.onclick=()=>{if(NET.rdy)return;ui();NET.ci=i;pick=i;NET.nr&&NET.nr.presence({ci:i}).catch(()=>{});renderNetRoom()};$('nChars').appendChild(b)});
 [[5,'遅延 小'],[8,'遅延 中'],[12,'遅延 大']].forEach(([d,t])=>{const b=document.createElement('button');b.className='btn ghost';b.style.cssText='font-size:14px;min-height:40px;padding:4px 12px';b.dataset.d=d;b.textContent=t;b.onclick=()=>{ui();NET.delay=d;renderNetRoom()};$('nDelayRow').appendChild(b)});
 $('toNet').onclick=()=>{ui('ok');openNet()};

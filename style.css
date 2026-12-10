@@ -86,3 +86,7 @@ h2{margin:0;font:normal clamp(16px,4.5vh,24px) 'DotGothic16';color:var(--gold);t
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
 @media (max-height:360px){.card canvas{height:14vh}.card .sub{display:none}#det .st{display:none}.mvr small{display:none}}
 @media (prefers-reduced-motion:reduce){.blink,#rot .ph,#bS.max{animation:none}}
+
+#ptr .seg button{min-height:34px;padding:2px 8px;font-size:13px}
+#ptr{gap:4px}
+#ptr .cr{font-size:13px;grid-template-columns:6.5em 1fr}

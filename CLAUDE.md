@@ -1,24 +1,25 @@
-# 旋風ファイターズ — notes for Claude
+# 旋風ファイターズ — Claude向けメモ
 
-Original retro 2D fighting game for iPhone (landscape). Static site, no build step, no dependencies.
-Published on GitHub Pages from the `main` branch root. Also mirrored as a claude.ai artifact
-(slug d1bdb37e-8d28-4f6c-b74d-1757632b2336; publish index.html, style.css, game.js with publish_files)
-— only that version has online play (room capability, declared as `{room:{}}`).
+iPhone横画面向けのオリジナル2D格闘ゲーム。静的サイト（ビルド不要・外部ライブラリなし。通信対戦のPeerJSのみ必要時に読み込み）。
+GitHub Pages（`main` ブランチのルート）で公開。claude.ai のアーティファクトにも同じものを公開している
+（slug d1bdb37e-8d28-4f6c-b74d-1757632b2336。index.html・style.css・game.js の3つを publish_files で公開）。
+通信対戦は、claude.ai版では room 機能（`{room:{}}`）、それ以外（GitHub Pages）では PeerJS/WebRTC（unpkg から読み込み、公開PeerJSサーバー経由、game.js の `PEER`）を使う。どちらも同じ presence 形式のAPIで動く。
 
-## Rules
-- Characters, stages, music and SE must stay original (no recreation of existing games' names, characters, art or music).
-- The user speaks Japanese; UI text is Japanese.
-- Every release: `node tools/bump.js X.Y.Z "note"` (updates `?v=` in index.html + CHANGELOG), then commit and push.
-- Never put temporary test hooks on the same line as real code; `node tools/check.js` must pass before release (v1.4.0 shipped without the game loop because a hook line was deleted).
-- Test locally with `node tools/serve.js` (http://localhost:5173/), at a phone-landscape viewport such as 844x390.
+## ルール
+- キャラ・ステージ・曲・効果音はすべてオリジナルにする（既存ゲームの名前・キャラ・絵・曲を再現しない）。
+- ユーザーは日本語を話す。画面の文字も報告も日本語で書く。
+- 更新のたびに `node tools/bump.js X.Y.Z "内容"`（index.html の `?v=` と CHANGELOG を更新）→ commit → push。
+- テスト用の一時コードは本物のコードと同じ行に書かない。公開前に `node tools/check.js` が通ること（v1.4.0 はテスト用の行と一緒にゲームループを消して動かなくなった）。
+- 動作確認は `node tools/serve.js`（http://localhost:5173/）で、844x390 などスマホ横画面のサイズで行う。
 
-## Code map (game.js, one block-scoped script)
-Sections marked `/* ---------- name ---------- */`:
-settings (CFG, saved to localStorage 'senpu.cfg') · moves & fighters (CH: each fighter's look, moves mv{s,f,d,x}, voice pitch vp) ·
-drawing a fighter (skeletal poses PO) · stages (paint, stageFx) · audio (SFX, kiai, SONGS step sequencer, music()) ·
-game state (newMatch/resetRound, hit, startSp) · command input · CPU (ai) · input (keyboard, virtual stick, press) ·
-loop (fightStep, deterministic — no Math.random in game logic, required for online lockstep) · render · screens · online versus (NET, lockstep over room presence).
+## コードの地図（game.js、1つのブロックスコープのスクリプト）
+`/* ---------- 名前 ---------- */` で区切っている：
+settings（CFG、localStorage 'senpu.cfg' に保存）・moves & fighters（CH：見た目、技 mv{s,f,d,x}、声の高さ vp）・
+drawing a fighter（骨格ポーズ PO）・stages（paint, stageFx）・audio（SFX, kiai, SONGS ステップシーケンサー, music()）・
+game state（newMatch/resetRound, hit, startSp, combo）・command input・CPU（ai）・input（キーボード、仮想スティック、ボタン）・
+loop（fightStep。通信対戦のため決定的に動かす＝ゲーム処理で Math.random を使わない）・render・screens・
+training & tutorial（M.train：相手の動き・入力表示・体力自動回復、M.tut：buildTut の手順）・online versus（NET、presence によるロックステップ）。
 
-## Plans
-- 8 fighters (indexes 0-7); stage index = opponent index. Arcade ladder = 5 random opponents.
-- Online play on GitHub Pages would need a different transport than the claude.ai room capability.
+## 予定・状況
+- ファイターは8人（番号0〜7）。ステージ番号＝相手の番号。アーケードはランダムな5人と対戦。
+- 提案済みで未着手の機能：サバイバル、タイムアタック、キャラ別エンディング、カラー変更、投げ抜け、ダッシュ、逆転の仕組み（怒り状態）、振動、1台で2人対戦。
