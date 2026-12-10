@@ -39,49 +39,49 @@ const CH=[
   col:{gi:'#f3f0e6',gi2:'#b9b2a0',belt:'#1a1a1a',skin:'#f0bf91',hair:'#1a120d',pants:'#f3f0e6',arm:'gi',feet:'skin',fist:'skin'},
   mv:{s:{n:'蒼波弾',ds:'まっすぐ飛ぶ気弾',ty:'proj',st:12,rec:22,spd:3.8,dmg:10,r:8,role:'far',col:'95,211,255'},
       f:{n:'岩砕き',ds:'踏み込み正拳・ガードを崩す',ty:'strike',st:10,act:4,rec:16,rg:30,dmg:12,kb:4,band:BAND.mid,gb:1,lunge:3.2,pose:'punch',role:'mid'},
-      d:{n:'受け流し',ds:'攻撃を受け止めて反撃',ty:'counter',st:3,dur:20,rec:16,dmg:14,role:'close'},
+      d:{n:'流水返し',ds:'攻撃を受け止めて反撃',ty:'counter',st:3,dur:20,rec:16,dmg:14,role:'close'},
       x:{n:'蒼波烈弾',ds:'巨大な気弾でダウンを奪う',ty:'proj',st:14,rec:28,spd:5,dmg:24,r:14,big:1,kd:1,role:'far',col:'150,235,255'}}},
  {n:'MEI',fem:1,jp:'メイ',from:'韓国',sty:'テコンドー',tag:'跳ねる稲妻',vp:540,spd:2.05,pow:.85,hp:90,sc:.95,hair:'pony',idle:'meiIdle',intro:'highkick',win:'highkick',bob:2,
   q:'足は手の三倍強い。覚えておいて！',
   col:{gi:'#f7f7f7',gi2:'#111111',belt:'#111111',skin:'#f6cfa8',hair:'#2b160e',pants:'#f7f7f7',arm:'gi',feet:'skin',fist:'skin'},
   mv:{s:{n:'旋風連脚',ds:'回転しながら前進する連続蹴り',ty:'dash',st:6,dur:26,spd:3.1,dmg:4,iv:8,rg:26,band:BAND.sp,rec:14,pose:'spin',spin:1,role:'mid'},
       f:{n:'鶴落とし',ds:'跳んでかかと落とし（立ちガード必須）',ty:'drop',st:5,vy:-6,vx:2.6,dmg:11,h:'air',kd:1,rg:24,pose:'heel',pose2:'heel2',rec:10,role:'mid'},
-      d:{n:'足払い回転',ds:'遠くまで届く下段払い',ty:'strike',st:7,act:5,rec:16,rg:44,dmg:8,kb:2,band:BAND.low,h:'low',kd:1,lunge:2.5,pose:'sweep',role:'close'},
+      d:{n:'旋輪掃脚',ds:'遠くまで届く下段払い',ty:'strike',st:7,act:5,rec:16,rg:44,dmg:8,kb:2,band:BAND.low,h:'low',kd:1,lunge:2.5,pose:'sweep',role:'close'},
       x:{n:'旋風百烈脚',ds:'高速回転の6連撃',ty:'dash',st:6,dur:44,spd:3.2,dmg:5,iv:7,kd:'last',rg:28,band:BAND.sp,rec:16,pose:'spin',spin:1,role:'mid'}}},
  {n:'BRUNO',jp:'ブルーノ',from:'メキシコ',sty:'ルチャ',tag:'闘技場の英雄',vp:170,spd:1.25,pow:1.3,hp:120,sc:1.12,hair:'mask',idle:'bIdle',intro:'flex',win:'flex',bob:1,cape:'#c1121f',
   q:'観客の声が聞こえるか？ これがルチャだ！',
   col:{gi:'skin',belt:'#ffd23f',skin:'#c98a5e',hair:'#1fae63',pants:'#1fae63',arm:'skin',feet:'#222222',fist:'skin',band:'#ffd23f'},
   mv:{s:{n:'猛牛タックル',ds:'一直線の体当たり',ty:'dash',st:9,back:.5,dur:18,spd:6,dmg:13,kd:1,single:1,rg:16,rec:14,pose:'rush',role:'mid'},
       f:{n:'プランチャ',ds:'飛びかかって押しつぶす（立ちガード必須）',ty:'drop',st:6,vy:-5.6,vx:3.4,dmg:14,kd:1,h:'air',rg:20,band:BAND.body,pose:'plancha',rot:1,rec:16,role:'mid'},
-      d:{n:'つかみ投げ',ds:'ガードできない投げ',ty:'throw',st:5,rg:26,dmg:18,rec:24,role:'close'},
+      d:{n:'猛牛落とし',ds:'ガードできない投げ',ty:'throw',st:5,rg:26,dmg:18,rec:24,role:'close'},
       x:{n:'闘技場の嵐',ds:'超威力のガード不能投げ',ty:'throw',st:3,rg:44,dmg:30,rec:30,role:'close'}}},
  {n:'ZARA',fem:1,jp:'ザラ',from:'モロッコ',sty:'ボクシング',tag:'砂漠の拳姫',vp:450,spd:1.85,pow:1.05,hp:95,sc:1,hair:'bun',idle:'zIdle',intro:'gloves',win:'gloves',bob:1.5,robe:'#0f7c80',
   q:'リングの外でも、私の勝ち。',
   col:{gi:'#0f7c80',gi2:'#e0b040',belt:'#e0b040',skin:'#8d5a3b',hair:'#120c0a',pants:'#e9c46a',shin:'skin',arm:'skin',feet:'#e8452c',fist:'#d01f2e',glove:1},
   mv:{s:{n:'昇陽拳',ds:'無敵で突き上げる対空拳',ty:'rise',vy:-7.4,dmg:12,role:'aa'},
-      f:{n:'ジャブ連打',ds:'素早いジャブの連打',ty:'dash',st:4,dur:20,spd:1.8,dmg:3,iv:5,rg:26,band:BAND.mid,rec:12,pose:'punch',pose2:'jab2',role:'close'},
-      d:{n:'スウェー',ds:'のけぞってかわし反撃',ty:'sway',dmg:10,role:'close'},
+      f:{n:'閃光ジャブ',ds:'素早いジャブの連打',ty:'dash',st:4,dur:20,spd:1.8,dmg:3,iv:5,rg:26,band:BAND.mid,rec:12,pose:'punch',pose2:'jab2',role:'close'},
+      d:{n:'幻影スウェー',ds:'のけぞってかわし反撃',ty:'sway',dmg:10,role:'close'},
       x:{n:'砂嵐ラッシュ',ds:'前進しながら怒涛の連打',ty:'dash',st:5,dur:40,spd:2.6,dmg:4,iv:5,kd:'last',rg:26,band:BAND.mid,rec:16,pose:'punch',pose2:'jab2',role:'close'}}},
  {n:'CHAI',jp:'チャイ',from:'タイ',sty:'ムエタイ',tag:'寺院育ちの若き戦士',vp:380,spd:1.9,pow:1.05,hp:95,sc:1,hair:'short',idle:'cIdle',intro:'waiKneel',win:'wai',bob:1.5,mongkol:1,
   q:'師匠に、この勝利を捧げる。',
   col:{gi:'skin',belt:'#ffffff',skin:'#b07a52',hair:'#111111',pants:'#2456d6',shin:'skin',arm:'skin',feet:'skin',fist:'#f4f1e8',armband:'#d62828'},
   mv:{s:{n:'飛びひざ蹴り',ds:'一気に間合いを詰めるひざ',ty:'drop',st:4,vy:-5,vx:3.6,dmg:12,h:'mid',kd:1,rg:18,band:BAND.knee,pose:'knee',rec:10,role:'mid'},
-      f:{n:'肘打ち連打',ds:'至近距離の肘の連打',ty:'dash',st:4,dur:18,spd:2.2,dmg:4,iv:6,rg:18,band:BAND.mid,rec:12,pose:'elbow',pose2:'elbow2',kd:'last',role:'close'},
-      d:{n:'ティープ',ds:'前蹴りで大きく突き放す',ty:'strike',st:6,act:4,rec:14,rg:40,dmg:8,kb:6.5,band:BAND.mid,pose:'kick',role:'close'},
+      f:{n:'雷肘連撃',ds:'至近距離の肘の連打',ty:'dash',st:4,dur:18,spd:2.2,dmg:4,iv:6,rg:18,band:BAND.mid,rec:12,pose:'elbow',pose2:'elbow2',kd:'last',role:'close'},
+      d:{n:'白象蹴り',ds:'前蹴りで大きく突き放す',ty:'strike',st:6,act:4,rec:14,rg:40,dmg:8,kb:6.5,band:BAND.mid,pose:'kick',role:'close'},
       x:{n:'ナーガの舞',ds:'ひざと肘の連続攻撃',ty:'dash',st:6,dur:40,spd:3,dmg:5,iv:6,kd:'last',rg:22,band:BAND.mid,rec:16,pose:'knee',pose2:'elbow',role:'mid'}}},
  {n:'DUNCAN',jp:'ダンカン',from:'スコットランド',sty:'怪力',tag:'丸太を投げる大男',vp:140,spd:1.15,pow:1.25,hp:125,sc:1.16,hair:'short',beard:1,idle:'dIdle',intro:'crossed',win:'roar',bob:1,kilt:1,
   q:'ハッハ！ 丸太より軽かったな！',
   col:{gi:'#f4f1e8',belt:'#4a2f1a',skin:'#f2c4a0',hair:'#b5451b',pants:'skin',shin:'#efe9dc',arm:'gi',feet:'#4a2f1a',fist:'skin'},
   mv:{s:{n:'丸太投げ',ds:'山なりに飛ぶ丸太',ty:'proj',st:16,rec:24,spd:3.2,vy:-3.6,gv:.14,dmg:14,r:9,kd:1,kind:'log',role:'far',wind:'logup',pose:'logthrow'},
       f:{n:'ハイランド突進',ds:'攻撃を1回耐えて突進',ty:'dash',st:10,dur:20,spd:5,dmg:12,kd:1,single:1,armor:1,rg:18,rec:16,pose:'rush',role:'mid'},
-      d:{n:'地響き',ds:'地面を走る衝撃波（しゃがみガード）',ty:'proj',st:14,rec:20,spd:3.4,dmg:9,r:7,ground:1,kd:1,kind:'wave',role:'far',wind:'stompup',pose:'stomp'},
+      d:{n:'大地割り',ds:'地面を走る衝撃波（しゃがみガード）',ty:'proj',st:14,rec:20,spd:3.4,dmg:9,r:7,ground:1,kd:1,kind:'wave',role:'far',wind:'stompup',pose:'stomp'},
       x:{n:'バグパイプの咆哮',ds:'地上の相手にどこでも届く',ty:'screen',st:22,rec:26,dmg:26,role:'far',pose:'roar'}}},
  {n:'BATU',jp:'バトゥ',from:'モンゴル',sty:'ブフ',tag:'草原の鷹',vp:160,spd:1.3,pow:1.2,hp:120,sc:1.12,hair:'short',idle:'mIdle',intro:'eagle',win:'eagle',bob:1,zodog:1,malgai:1,
   q:'鷹は空から、すべてを見ている。',
   col:{gi:'#1d4fb0',belt:'#c1121f',skin:'#d9a273',hair:'#111111',pants:'skin',shin:'#7a3b1e',arm:'gi',feet:'#7a3b1e',fist:'skin'},
   mv:{s:{n:'草原投げ',ds:'組みついて投げる（ガード不能）',ty:'throw',st:5,rg:30,dmg:16,rec:22,role:'close'},
       f:{n:'鷹の舞',ds:'翼を広げて飛びかかる（立ちガード必須）',ty:'drop',st:6,vy:-6.2,vx:2.8,dmg:13,kd:1,h:'air',rg:24,band:BAND.body,pose:'eagle',pose2:'plancha',rec:14,role:'mid'},
-      d:{n:'足取り',ds:'低く飛びこみ足をすくう（しゃがみガード）',ty:'strike',st:8,act:5,rec:18,rg:34,dmg:10,kb:2,band:BAND.low,h:'low',kd:1,lunge:4.2,pose:'shoot',role:'close'},
+      d:{n:'狼の足狩り',ds:'低く飛びこみ足をすくう（しゃがみガード）',ty:'strike',st:8,act:5,rec:18,rg:34,dmg:10,kb:2,band:BAND.low,h:'low',kd:1,lunge:4.2,pose:'shoot',role:'close'},
       x:{n:'蒼き狼の捕縛',ds:'攻撃を受け止めて豪快に投げる',ty:'counter',st:3,dur:40,rec:18,dmg:30,role:'close'}}},
  {n:'TIAGO',jp:'チアゴ',from:'ブラジル',sty:'カポエイラ',tag:'踊る旋風',vp:300,spd:2,pow:.95,hp:95,sc:1,hair:'locs',idle:'gIdle',intro:'au',win:'win',bob:2.5,cordao:'#1fae63',
   q:'ホーダはまだ終わらない。もう一曲いこうぜ！',
@@ -102,52 +102,52 @@ CH.push({n:'GENSAI',jp:'ゲンサイ',from:'日本',sty:'鬼門空手・残影',
 CH.push({n:'TEMUR',jp:'テムル',from:'モンゴル',sty:'騎射術',tag:'草原最強の弓騎兵',boss:1,of:6,vp:150,spd:1.6,pow:1.1,hp:140,sc:1.04,hair:'short',hat:1,hatc:'#6b4a2a',quiver:1,aura:'255,90,60',idle:'mIdle',intro:'eagle',win:'eagle',bob:1,
   q:'鷹の目からは逃げられん。次は、空から来るぞ。',
   col:{gi:'#7a1020',gi2:'#e0b040',belt:'#e0b040',skin:'#c98e62',hair:'#111111',pants:'#3a2a1a',shin:'#5a3a1a',arm:'gi',feet:'#5a3a1a',fist:'skin'},
-  mv:{s:{n:'矢の雨',ds:'相手を追いかける印。直前で止まり矢が降る（ガードか移動でよける）',ty:'rain',st:10,rec:18,n:1,gap:0,delay:50,trk:1,w:16,dmg:14,role:'far',pose:'logup'},
-      f:{n:'三連の雨',ds:'3か所に印をつけ、順番に矢が降る',ty:'rain',st:12,rec:22,n:3,gap:44,delay:44,step:10,w:14,dmg:10,role:'far',pose:'logup'},
+  mv:{s:{n:'矢の雨',ds:'相手を追いかける印。直前で止まり矢が降る（ガードか移動でよける）',ty:'rain',st:10,rec:18,cnt:1,gap:0,delay:50,trk:1,w:16,dmg:14,role:'far',pose:'logup'},
+      f:{n:'三星落矢',ds:'3か所に印をつけ、順番に矢が降る',ty:'rain',st:12,rec:22,cnt:3,gap:44,delay:44,step:10,w:14,dmg:10,role:'far',pose:'logup'},
       d:{n:'疾風騎射',ds:'後ろへ跳びながら矢を放つ。近づかれたら距離をとる',ty:'backshot',st:10,spd:7.5,dmg:10,r:6,role:'close'},
-      x:{n:'天空千矢',ds:'5か所に矢が降りそそぐ（印の外へ逃げろ）',ty:'rain',st:14,rec:26,n:5,gap:56,delay:54,step:6,w:18,dmg:15,kd:1,role:'far',pose:'logup'}}});
+      x:{n:'天空千矢',ds:'5か所に矢が降りそそぐ（印の外へ逃げろ）',ty:'rain',st:14,rec:26,cnt:5,gap:56,delay:54,step:6,w:18,dmg:15,kd:1,role:'far',pose:'logup'}}});
 CH.push({n:'HANEUL',fem:1,jp:'ハヌル',from:'韓国',sty:'扇舞・風術',tag:'風を読む扇の老師',boss:1,of:1,vp:380,spd:1.8,pow:1.15,hp:130,sc:1,hair:'bun',fan:1,aura:'150,220,255',idle:'meiIdle',intro:'bow',win:'bow',bob:2,
   q:'風は目に見えぬもの。見えぬものに、どう蹴りを当てる？',
   col:{gi:'#eef3f8',gi2:'#2a6fb0',belt:'#d23c6e',skin:'#f1c9a4',hair:'#e9e4da',pants:'#2a6fb0',arm:'gi',feet:'#f4f1e8',fist:'skin'},
-  mv:{s:{n:'突風',ds:'風の刃を飛ばしながら押し返す。壁に押しつけると削る',ty:'wind',st:10,dur:34,rec:12,push:3,rg:300,blade:9,role:'mid',pose:'punch'},
-      f:{n:'吸い風',ds:'遠くの相手を引き寄せ、そのまま扇で打ち倒す',ty:'wind',st:10,dur:30,rec:8,push:-3.4,rg:320,fin:13,role:'far',pose:'charge'},
-      d:{n:'風返し',ds:'飛び道具を強くして跳ね返す。近くの相手も風で打つ',ty:'reflect',st:4,dur:22,rec:14,rg:96,dmg:9,role:'close'},
+  mv:{s:{n:'疾風扇',ds:'風の刃を飛ばしながら押し返す。壁に押しつけると削る',ty:'wind',st:10,dur:34,rec:12,push:3,rg:300,blade:9,role:'mid',pose:'punch'},
+      f:{n:'渦風引き',ds:'遠くの相手を引き寄せ、そのまま扇で打ち倒す',ty:'wind',st:10,dur:30,rec:8,push:-3.4,rg:320,fin:13,role:'far',pose:'charge'},
+      d:{n:'鏡風返し',ds:'飛び道具を強くして跳ね返す。近くの相手も風で打つ',ty:'reflect',st:4,dur:22,rec:14,rg:96,dmg:9,role:'close'},
       x:{n:'大竜巻',ds:'ゆっくり進む竜巻。巻き込んで4回当たる',ty:'proj',kind:'tornado',st:12,rec:24,spd:1.9,dmg:9,mh:4,r:24,big:1,kd:1,col:'150,220,255',role:'far'}}});
 CH.push({n:'EL CADENA',jp:'エル・カデナ',from:'メキシコ',sty:'鎖ルチャ',tag:'鎖をあやつる元王者',boss:1,of:2,vp:150,spd:1.2,pow:1.2,hp:150,sc:1.18,hair:'mask',idle:'bIdle',intro:'flex',win:'flex',bob:1,cape:'#2a2a34',aura:'200,200,215',eye:'#ffd23f',
   q:'この鎖からは、だれも逃げられん。',
   col:{gi:'skin',belt:'#c0c0c8',skin:'#b87a52',hair:'#1a1a22',pants:'#4a4a58',arm:'skin',feet:'#1a1a22',fist:'skin',band:'#c0c0c8'},
-  mv:{s:{n:'鎖引き',ds:'鎖を投げ、当たると引き寄せてたたきつける（ガードで防げる）',ty:'chain',st:10,ext:15,rg:210,dmg:5,fin:10,rec:16,role:'far'},
+  mv:{s:{n:'地獄の鎖',ds:'鎖を投げ、当たると引き寄せてたたきつける（ガードで防げる）',ty:'chain',st:10,ext:15,rg:210,dmg:5,fin:10,rec:16,role:'far'},
       f:{n:'鉄柱ラリアット',ds:'吹き飛ばす腕の一撃。壁に当たると跳ね返る',ty:'strike',st:10,act:6,rec:18,rg:30,dmg:15,kb:3,band:BAND.mid,kd:1,wb:1,lunge:3,pose:'punch',role:'mid'},
-      d:{n:'鎖鞭',ds:'遠くの足元まで届く鎖の払い（しゃがみガード）',ty:'strike',st:11,act:5,rec:18,rg:74,dmg:10,kb:2,band:BAND.low,h:'low',kd:1,whip:1,pose:'sweep',role:'mid'},
+      d:{n:'蛇鎖払い',ds:'遠くの足元まで届く鎖の払い（しゃがみガード）',ty:'strike',st:11,act:5,rec:18,rg:74,dmg:10,kb:2,band:BAND.low,h:'low',kd:1,whip:1,pose:'sweep',role:'mid'},
       x:{n:'鉄鎖地獄',ds:'長い鎖で引き寄せ、壁へたたきつける',ty:'chain',st:8,ext:17,rg:250,dmg:6,fin:26,wb:1,rec:18,role:'far'}}});
 CH.push({n:'SAHAR',fem:1,jp:'サハル',from:'モロッコ',sty:'砂術',tag:'流砂の魔女',boss:1,of:3,vp:330,spd:1.6,pow:1,hp:130,sc:1,hair:'bun',robe:'#a8743a',aura:'235,195,110',eye:'#ffb347',idle:'zIdle',intro:'crossed',win:'crossed',bob:1,
   q:'足元に気をつけな。砂はいつでも口を開けているよ。',
   col:{gi:'#e8d6a8',gi2:'#a8743a',belt:'#7a1020',skin:'#b97c52',hair:'#d9d2c5',pants:'#e8d6a8',arm:'gi',feet:'#7a4b24',fist:'skin'},
-  mv:{s:{n:'流砂の罠',ds:'相手の足元に流砂（3つまで）。踏むと沈んで動けず、体力も吸われる',ty:'trap',st:12,rec:14,n:1,gap:0,w:20,arm:24,life:600,hold:42,dmg:6,role:'far',pose:'stomp'},
-      f:{n:'砂柱',ds:'置いた流砂が一気に砂の柱になって噴き上がる。罠がなければ相手の足元から',ty:'pillar',st:10,rec:18,dmg:13,role:'far',pose:'stompup'},
-      d:{n:'流砂渡り',ds:'砂にもぐり、いちばん新しい流砂から飛び出して打ち上げる',ty:'sandwarp',st:14,rec:14,dmg:10,role:'mid'},
-      x:{n:'大流砂',ds:'3か所に大きな流砂。すぐに効く',ty:'trap',st:14,rec:22,n:3,gap:84,w:34,arm:6,life:110,hold:66,dmg:16,role:'far',pose:'stomp'}}});
+  mv:{s:{n:'流砂の罠',ds:'相手の足元に流砂（3つまで）。踏むと沈んで動けず、体力も吸われる',ty:'trap',st:12,rec:14,cnt:1,gap:0,w:20,arm:24,life:600,hold:42,dmg:6,role:'far',pose:'stomp'},
+      f:{n:'砂塵の柱',ds:'置いた流砂が一気に砂の柱になって噴き上がる。罠がなければ相手の足元から',ty:'pillar',st:10,rec:18,dmg:13,role:'far',pose:'stompup'},
+      d:{n:'砂潜り奇襲',ds:'砂にもぐり、いちばん新しい流砂から飛び出して打ち上げる',ty:'sandwarp',st:14,rec:14,dmg:10,role:'mid'},
+      x:{n:'大流砂',ds:'3か所に大きな流砂。すぐに効く',ty:'trap',st:14,rec:22,cnt:3,gap:84,w:34,arm:6,life:110,hold:66,dmg:16,role:'far',pose:'stomp'}}});
 CH.push({n:'YAK',jp:'ヤック',from:'タイ',sty:'守護神像',tag:'寺院を守る巨像',boss:1,of:4,heavy:1,vp:90,spd:1.05,pow:1.25,hp:170,sc:1.3,hair:'short',hat:1,hatc:'#d4a017',aura:'120,255,140',eye:'#ffd23f',idle:'dIdle',intro:'crossed',win:'roar',bob:.5,
   q:'寺の門をくぐる資格があるか、確かめてやろう。',
   col:{gi:'#d4a017',gi2:'#c1121f',belt:'#c1121f',skin:'#3f8f5a',hair:'#1a3a24',pants:'#c1121f',arm:'skin',feet:'#d4a017',fist:'skin'},
   mv:{s:{n:'呪印掌',ds:'当たると呪いの印。約2.5秒後に爆発（ガードか反撃で消える）',ty:'strike',st:14,act:5,rec:18,rg:30,dmg:7,kb:2,band:BAND.mid,lunge:2,armor:1,cu:150,cud:20,pose:'punch',role:'close'},
-      f:{n:'地鳴り踏み',ds:'ガードできない地ひびき（跳べばよけられる）。呪いの印をすぐ爆発させる',ty:'quake',st:18,rec:18,rg:220,dmg:9,armor:1,role:'mid'},
-      d:{n:'呪いの波動',ds:'ゆっくり進む呪いの弾。当たると印がつく',ty:'proj',st:14,rec:20,spd:2.4,dmg:5,r:10,cu:150,cud:18,col:'110,255,130',role:'far'},
+      f:{n:'鬼神の四股',ds:'ガードできない地ひびき（跳べばよけられる）。呪いの印をすぐ爆発させる',ty:'quake',st:18,rec:18,rg:220,dmg:9,armor:1,role:'mid'},
+      d:{n:'呪霊弾',ds:'ゆっくり進む呪いの弾。当たると印がつく',ty:'proj',st:14,rec:20,spd:2.4,dmg:5,r:10,cu:150,cud:18,col:'110,255,130',role:'far'},
       x:{n:'大呪爆',ds:'どこにいても呪いの印。1.5秒後に大爆発（反撃で消せる）',ty:'curse',st:16,rec:20,fuse:90,dmg:32,role:'far',pose:'roar'}}});
 CH.push({n:'MORAG',jp:'モラグ',from:'スコットランド',sty:'霧の剣術',tag:'湖の霧の騎士',boss:1,of:5,vp:120,spd:1.6,pow:1.15,hp:140,sc:1.12,hair:'short',beard:1,kilt:1,aura:'170,210,230',eye:'#9fe8ff',idle:'dIdle',intro:'crossed',win:'crossed',bob:1,
   q:'霧の中で、お前には何が見える？',
   col:{gi:'#5a6a78',belt:'#2a3440',skin:'#c9d6e0',hair:'#2a3440',pants:'skin',shin:'#5a6a78',arm:'gi',feet:'#2a3440',fist:'#5a6a78'},
-  mv:{s:{n:'霧隠れ',ds:'霧のしぶきを左右に飛ばし、約3秒姿を消す。霧の中からの攻撃は威力1.35倍',ty:'mist',st:8,rec:10,dur:200,dmg:8,spd:4.2,r:9,role:'far',pose:'crossed'},
+  mv:{s:{n:'白霧隠れ',ds:'霧のしぶきを左右に飛ばし、約3秒姿を消す。霧の中からの攻撃は威力1.35倍',ty:'mist',st:8,rec:10,dur:200,dmg:8,spd:4.2,r:9,role:'far',pose:'crossed'},
       f:{n:'霧走り斬り',ds:'霧のように相手をすり抜けながら斬る',ty:'dash',st:8,dur:22,spd:6.4,dmg:13,kd:1,single:1,pass:1,rg:20,rec:14,pose:'rush',role:'mid'},
-      d:{n:'水鏡',ds:'攻撃を受け止め、霧になって相手の背後から斬る',ty:'counter',st:3,dur:24,rec:16,dmg:16,mirror:1,role:'close'},
+      d:{n:'湖面の水鏡',ds:'攻撃を受け止め、霧になって相手の背後から斬る',ty:'counter',st:3,dur:24,rec:16,dmg:16,mirror:1,role:'close'},
       x:{n:'霧の湖',ds:'霧の大波を左右に放ち、あたり一面が霧に。約6秒姿を消し、体力も回復',ty:'mist',st:10,rec:12,dur:360,fog:1,dmg:18,spd:6,r:16,kd:1,role:'far',pose:'roar'}}});
 CH.push({n:'MIRAGE',jp:'ミラージュ',from:'ブラジル',sty:'幻術',tag:'カーニバルの奇術師',boss:1,of:7,vp:260,spd:1.9,pow:1.1,hp:125,sc:1,hair:'locs',hat:1,hatc:'#7a1fae',cape:'#7a1fae',aura:'220,120,255',eye:'#ff7ad9',idle:'gIdle',intro:'bow',win:'bow',bob:2,
   q:'さあ、どれが本物か当ててごらん！',
   col:{gi:'#2a1a4a',gi2:'#ffd23f',belt:'#ffd23f',skin:'#c98e62',hair:'#1a1020',pants:'#2a1a4a',arm:'gi',feet:'#ffd23f',fist:'skin'},
-  mv:{s:{n:'分身の術',ds:'3人に分かれる。分身も同じ攻撃をする（本物が攻撃を受けると消える）',ty:'clone',st:10,rec:12,dur:300,role:'far'},
-      f:{n:'瞬間移動',ds:'消えて相手の後ろに現れ、打つ',ty:'warp',st:8,n:1,cyc:18,rg:22,dmg:12,kd:1,rec:12,role:'mid'},
-      d:{n:'トランプ三枚投げ',ds:'上・中・下に広がる3枚のカード',ty:'proj',st:8,rec:16,spd:5.4,dmg:6,r:6,spread:1,kind:'card',col:'255,122,217',role:'far',pose:'punch'},
-      x:{n:'幻影カーニバル',ds:'左右に4回ワープしながら連続攻撃',ty:'warp',st:8,n:4,cyc:16,rg:22,dmg:8,kd:1,rec:16,role:'mid'}}});
+  mv:{s:{n:'トリプル・ミラージュ',ds:'3人に分かれる。分身も同じ攻撃をする（本物が攻撃を受けると消える）',ty:'clone',st:10,rec:12,dur:300,role:'far'},
+      f:{n:'イリュージョン・ワープ',ds:'消えて相手の後ろに現れ、打つ',ty:'warp',st:8,cnt:1,cyc:18,rg:22,dmg:12,kd:1,rec:12,role:'mid'},
+      d:{n:'ジョーカー・トリック',ds:'上・中・下に広がる3枚のカード',ty:'proj',st:8,rec:16,spd:5.4,dmg:6,r:6,spread:1,kind:'card',col:'255,122,217',role:'far',pose:'punch'},
+      x:{n:'幻影カーニバル',ds:'左右に4回ワープしながら連続攻撃',ty:'warp',st:8,cnt:4,cyc:16,rg:22,dmg:8,kd:1,rec:16,role:'mid'}}});
 const NREG=CH.filter(c=>!c.boss).length;
 const ENDS={0:[
  'ゲンサイ「……見事だ、カイ。わしは力を求めるあまり、鬼門の闇に心を明け渡してしまった。」',
@@ -741,7 +741,7 @@ function spUpd(f,o){
   case'drop':if(t<m.st)f.vx=0;else if(t===m.st){f.vy=m.vy;f.vx=f.dir*m.vx}
    if(t>m.st&&!f.hd&&hit(f,o,box(f,m.rg||22,m.band||BAND.air),m.dmg*pw,m.h||'air',3,{kd:m.kd,chip:1}))f.hd=1;
    if(t>m.st+2&&f.y>=GY){f.st='rec';f.stun=m.rec||12;f.vx=0;dust(f.x);if(m.rot)shake=4}break;
-  case'rain':f.vx=0;if(t===m.st){for(let k=0;k<m.n;k++){const x=Math.max(XL(),Math.min(XR(),o.x+(k-(m.n-1)/2)*m.gap));ZN.push({x,t:-k*(m.step||0),delay:m.delay,w:m.w,d:m.dmg*pw,kd:m.kd,o:f,hd:0,trk:m.trk})}sfx('rise')}if(t>=m.st+m.rec)f.st='idle';break;
+  case'rain':f.vx=0;if(t===m.st){for(let k=0;k<m.cnt;k++){const x=Math.max(XL(),Math.min(XR(),o.x+(k-(m.cnt-1)/2)*m.gap));ZN.push({x,t:-k*(m.step||0),delay:m.delay,w:m.w,d:m.dmg*pw,kd:m.kd,o:f,hd:0,trk:m.trk})}sfx('rise')}if(t>=m.st+m.rec)f.st='idle';break;
   case'wind':f.vx=0;if(t===m.st){sfx('wave');if(m.blade)PR.push({x:f.x+f.dir*24*s,y:f.y-40*s,vx:f.dir*6,vy:0,gv:0,o:f,d:m.blade*pw,r:7,s:0,h:'mid',kind:'blade',col:'200,240,255',t:0,mh:0,hn:0,cd:0})}
    if(t>=m.st&&t<m.st+m.dur){const dx=o.x-f.x;if((Math.sign(dx)||f.dir)===f.dir&&Math.abs(dx)<m.rg&&o.inv<=0&&!['down','ko','held'].includes(o.st)){let v=m.push*(o.guard&&o.y>=GY?.55:1);if(v<0&&Math.abs(dx)<44)v=0;const nx=o.x+f.dir*v,cx=Math.max(XL(),Math.min(XR(),nx));o.x=cx;
     if(v>0&&cx!==nx&&(f.wc=(f.wc||0)+1)%10===0){const dm=2.5*pw;combo(f,o,dm);o.hp=Math.max(0,o.hp-dm);o.flash=4;spark(o.x,o.y-40,'#bfe9ff',5);sfx('hit');if(o.hp<=0)knock(o,f.dir)}
@@ -757,11 +757,11 @@ function spUpd(f,o){
   case'pillar':f.vx=0;if(t===m.st){const my=TP.filter(z=>z.o===f);if(my.length){for(const z of my){ZN.push({x:z.x,t:0,delay:12,w:z.w+8,d:m.dmg*pw,kd:1,o:f,hd:0,kind:'sand'});z.dead=1}TP=TP.filter(z=>!z.dead)}else ZN.push({x:o.x,t:0,delay:28,w:22,d:m.dmg*pw,kd:1,o:f,hd:0,kind:'sand'});sfx('wave')}if(t>=m.st+m.rec)f.st='idle';break;
   case'sandwarp':f.vx=0;if(t<m.st)f.inv=Math.max(f.inv,2);if(t===m.st){const my=TP.filter(z=>z.o===f);const tx=my.length?my[my.length-1].x:o.x+(Math.sign(o.x-f.x)||1)*30*s;f.x=Math.max(XL(),Math.min(XR(),tx));f.dir=o.x>=f.x?1:-1;dust(f.x);sfx('rise')}if(t>=m.st+1&&t<m.st+8&&!f.hd&&hit(f,o,box(f,20,BAND.up),m.dmg*pw,'mid',2,{kd:1,chip:1}))f.hd=1;if(t>=m.st+8+m.rec)f.st='idle';break;
   case'quake':f.vx=0;if(t===m.st){shake=10;sfx('big');dust(f.x-40);dust(f.x+40);if(o.curse&&o.curse.o===f&&o.y>=GY)o.curse.t=0;hit(f,o,[f.x-m.rg,f.x+m.rg,GY-14,GY+2],m.dmg*pw,'low',1.5,{ub:1,hs:28,proj:1})}if(t>=m.st+m.rec)f.st='idle';break;
-  case'trap':f.vx=0;if(t===m.st){for(let k=0;k<m.n;k++){const x=Math.max(XL(),Math.min(XR(),o.x+(k-(m.n-1)/2)*m.gap));TP.push({x,w:m.w,o:f,t:0,arm:m.arm,life:m.life,hold:m.hold,d:m.dmg*pw,big:m.n>1})}const mine=TP.filter(z=>z.o===f&&!z.big);while(mine.length>3)mine.shift().dead=1;TP=TP.filter(z=>!z.dead);sfx('wave')}if(t>=m.st+m.rec)f.st='idle';break;
+  case'trap':f.vx=0;if(t===m.st){for(let k=0;k<m.cnt;k++){const x=Math.max(XL(),Math.min(XR(),o.x+(k-(m.cnt-1)/2)*m.gap));TP.push({x,w:m.w,o:f,t:0,arm:m.arm,life:m.life,hold:m.hold,d:m.dmg*pw,big:m.cnt>1})}const mine=TP.filter(z=>z.o===f&&!z.big);while(mine.length>3)mine.shift().dead=1;TP=TP.filter(z=>!z.dead);sfx('wave')}if(t>=m.st+m.rec)f.st='idle';break;
   case'curse':f.vx=0;if(t===m.st){o.curse={t:m.fuse,T:m.fuse,o:f,d:m.dmg*pw};shake=6;sfx('roar')}if(t>=m.st+m.rec)f.st='idle';break;
   case'mist':f.vx=0;if(t===m.st){f.mist=m.dur;if(m.fog)f.fog=m.dur;sfx('wave');if(m.dmg)for(let k=-1;k<=1;k+=2)PR.push({x:f.x+k*16,y:f.y-30*s,vx:k*m.spd,vy:0,gv:0,o:f,d:m.dmg*pw,r:m.r,s:0,kd:m.kd,h:'mid',kind:'orb',col:'180,220,235',t:0,mh:0,hn:0,cd:0})}if(t>=m.st+m.rec)f.st='idle';break;
   case'clone':f.vx=0;if(t===m.st){const C=f.x,P=[C-72,C,C+72].map(x=>Math.max(XL(),Math.min(XR(),x))),k=(f.n+o.n)%3;f.x=P[k];f.cl=P.filter((_,j)=>j!==k).map(x=>x-f.x);f.clone=m.dur;sfx('rise')}if(t>=m.st+m.rec)f.st='idle';break;
-  case'warp':{f.vx=0;const u=t-m.st,c=Math.floor(u/m.cyc),k=u-c*m.cyc;if(u<0)f.inv=Math.max(f.inv,2);else if(c<m.n){if(k===0){const sd=Math.sign(o.x-f.x)||f.dir;f.x=Math.max(XL(),Math.min(XR(),o.x+sd*32*s));f.dir=o.x>=f.x?1:-1;f.hd=0;sfx('dash')}if(k<4)f.inv=Math.max(f.inv,2);if(k>=6&&k<10&&!f.hd&&hit(f,o,box(f,m.rg,BAND.mid),m.dmg*pw,'mid',2,{kd:m.kd&&c===m.n-1,chip:1,hs:m.cyc+6}))f.hd=1}else if(u>=m.n*m.cyc+m.rec)f.st='idle';break}
+  case'warp':{f.vx=0;const u=t-m.st,c=Math.floor(u/m.cyc),k=u-c*m.cyc;if(u<0)f.inv=Math.max(f.inv,2);else if(c<m.cnt){if(k===0){const sd=Math.sign(o.x-f.x)||f.dir;f.x=Math.max(XL(),Math.min(XR(),o.x+sd*32*s));f.dir=o.x>=f.x?1:-1;f.hd=0;sfx('dash')}if(k<4)f.inv=Math.max(f.inv,2);if(k>=6&&k<10&&!f.hd&&hit(f,o,box(f,m.rg,BAND.mid),m.dmg*pw,'mid',2,{kd:m.kd&&c===m.cnt-1,chip:1,hs:m.cyc+6}))f.hd=1}else if(u>=m.cnt*m.cyc+m.rec)f.st='idle';break}
   case'counter':f.vx=0;if(t>=m.st+m.dur+m.rec)f.st='idle';break;
   case'sway':f.vx=t<14?-1.3*f.dir:t<20?2.2*f.dir:f.vx*.6;if(t>=2&&t<14)f.inv=Math.max(f.inv,2);if(t>=16&&t<20&&!f.hd&&hit(f,o,box(f,28,BAND.mid),m.dmg*pw,'mid',3,{}))f.hd=1;if(t>=34)f.st='idle';break;
   case'throw':f.vx=0;if(t===m.st){const dx=Math.abs(o.x-f.x);if(dx<(m.rg+22)*s&&o.y>=GY&&o.inv<=0&&!['down','ko','held'].includes(o.st)){f.thr=1;o.st='held';o.t=0;o.tech=0;o.atk=null;o.vx=0;sfx('block');if(!M.adv)throwSlam(f,o,m,pw)}else sfx('swing')}
@@ -970,7 +970,7 @@ function poseOf(f){
   case'curse':return t<m.st?lerpP(ip,PO.crossed,t/m.st):PO.roar;
   case'mist':return t<m.st+m.rec?PO[m.pose||'crossed']:ip;
   case'clone':return t<m.st?lerpP(ip,PO.charge,t/m.st):PO.win;
-  case'warp':{const u=t-m.st,k=u%m.cyc;return u<0?PO.crouch:u<m.n*m.cyc?(k<6?PO.crouch:Math.floor(u/m.cyc)%2?PO.kick:PO.punch):ip}
+  case'warp':{const u=t-m.st,k=u%m.cyc;return u<0?PO.crouch:u<m.cnt*m.cyc?(k<6?PO.crouch:Math.floor(u/m.cyc)%2?PO.kick:PO.punch):ip}
   case'wind':return t<m.st?lerpP(ip,PO.charge,t/m.st):t<m.st+m.dur?PO[m.pose]:ip;
   case'reflect':return t<m.st+m.dur?PO.parry:ip;
   case'rain':return t<m.st?lerpP(ip,PO[m.pose||'logup'],t/m.st):t<m.st+m.rec?PO[m.pose||'logup']:ip}}
@@ -1001,7 +1001,7 @@ function drawFighter(f){
   if(m.kind==='log'&&t<m.st){g.save();g.translate(f.x,f.y-84*sc);g.fillStyle='#7a4b24';g.fillRect(-22,-4,44,8);g.fillStyle='#c08a55';g.fillRect(20,-4,3,8);g.restore()}}
  if(f.inv>0&&f.st!=='sp'&&fc%4<2)g.globalAlpha=.55;
  if(f.st==='sp'&&m.ty==='sandwarp'&&f.t<m.st)g.globalAlpha=.12;
- if(f.st==='sp'&&m.ty==='warp'){const u=f.t-m.st;if(u<0||(u%m.cyc<4&&u<m.n*m.cyc))g.globalAlpha=.15}
+ if(f.st==='sp'&&m.ty==='warp'){const u=f.t-m.st;if(u<0||(u%m.cyc<4&&u<m.cnt*m.cyc))g.globalAlpha=.15}
  if(f.mist>0&&!f._g){const me=!M.demo&&(M.me===1?f===M.B:f===M.A);g.globalAlpha=me?.32:.06+(f.st==='atk'||f.st==='sp'?.08:0);if(f.y>=GY&&(Math.abs(f.vx)>.3||f.st!=='idle')){g.save();g.globalAlpha=1;g.strokeStyle='rgba(210,235,255,.85)';g.lineWidth=1.5;for(let k=0;k<2;k++){const r=((fc+k*10)%20)/20;g.beginPath();g.ellipse(f.x,GY+1,6+r*16,1.5+r*3,0,0,7);g.stroke()}g.restore()}}
  if(f.sink>0)y+=9;
  drawF(g,f.x,y,f.c,dir,poseOf(f),{rot,fl:f.flash>0&&f.flash%2,t:fc,cer:f.st==='win'||(M.ph==='intro'&&M.pt<72)});
