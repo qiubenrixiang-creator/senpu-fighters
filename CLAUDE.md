@@ -15,7 +15,7 @@ GitHub Pages（`main` ブランチのルート）で公開。claude.ai のアー
 ## コードの地図（game.js、1つのブロックスコープのスクリプト）
 `/* ---------- 名前 ---------- */` で区切っている：
 settings（CFG、localStorage 'senpu.cfg' に保存）・moves & fighters（CH：見た目、技 mv{s,f,d,x}、声の高さ vp）・
-drawing a fighter（骨格ポーズ PO）・stages（paint, stageFx）・audio（SFX, kiai, SONGS ステップシーケンサー, music()）・
+drawing a fighter（骨格ポーズ PO）・stages（paint, stageFx）・audio（SFX, 録音音声 SMP/BUF/play・sfx, アナウンス say, 掛け声 voice/syl（女性は CH の fem）, SONGS ステップシーケンサー, music()）・
 game state（newMatch/resetRound, hit, startSp, combo）・command input・CPU（ai）・input（キーボード、仮想スティック、ボタン）・
 loop（fightStep。通信対戦のため決定的に動かす＝ゲーム処理で Math.random を使わない）・render・screens・
 training & tutorial（M.train：相手の動き・入力表示・体力自動回復、M.tut：buildTut の手順）・online versus（NET、presence によるロックステップ）。

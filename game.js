@@ -41,7 +41,7 @@ const CH=[
       f:{n:'岩砕き',ds:'踏み込み正拳・ガードを崩す',ty:'strike',st:10,act:4,rec:16,rg:30,dmg:12,kb:4,band:BAND.mid,gb:1,lunge:3.2,pose:'punch',role:'mid'},
       d:{n:'受け流し',ds:'攻撃を受け止めて反撃',ty:'counter',st:3,dur:20,rec:16,dmg:14,role:'close'},
       x:{n:'蒼波烈弾',ds:'巨大な気弾でダウンを奪う',ty:'proj',st:14,rec:28,spd:5,dmg:24,r:14,big:1,kd:1,role:'far',col:'150,235,255'}}},
- {n:'MEI',jp:'メイ',from:'韓国',sty:'テコンドー',tag:'跳ねる稲妻',vp:540,spd:2.05,pow:.85,hp:90,sc:.95,hair:'pony',idle:'meiIdle',intro:'highkick',win:'highkick',bob:2,
+ {n:'MEI',fem:1,jp:'メイ',from:'韓国',sty:'テコンドー',tag:'跳ねる稲妻',vp:540,spd:2.05,pow:.85,hp:90,sc:.95,hair:'pony',idle:'meiIdle',intro:'highkick',win:'highkick',bob:2,
   q:'足は手の三倍強い。覚えておいて！',
   col:{gi:'#f7f7f7',gi2:'#111111',belt:'#111111',skin:'#f6cfa8',hair:'#2b160e',pants:'#f7f7f7',arm:'gi',feet:'skin',fist:'skin'},
   mv:{s:{n:'旋風連脚',ds:'回転しながら前進する連続蹴り',ty:'dash',st:6,dur:26,spd:3.1,dmg:4,iv:8,rg:26,band:BAND.sp,rec:14,pose:'spin',spin:1,role:'mid'},
@@ -55,7 +55,7 @@ const CH=[
       f:{n:'プランチャ',ds:'飛びかかって押しつぶす（立ちガード必須）',ty:'drop',st:6,vy:-5.6,vx:3.4,dmg:14,kd:1,h:'air',rg:20,band:BAND.body,pose:'plancha',rot:1,rec:16,role:'mid'},
       d:{n:'つかみ投げ',ds:'ガードできない投げ',ty:'throw',st:5,rg:26,dmg:18,rec:24,role:'close'},
       x:{n:'闘技場の嵐',ds:'超威力のガード不能投げ',ty:'throw',st:3,rg:44,dmg:30,rec:30,role:'close'}}},
- {n:'ZARA',jp:'ザラ',from:'モロッコ',sty:'ボクシング',tag:'砂漠の拳姫',vp:450,spd:1.85,pow:1.05,hp:95,sc:1,hair:'bun',idle:'zIdle',intro:'gloves',win:'gloves',bob:1.5,robe:'#0f7c80',
+ {n:'ZARA',fem:1,jp:'ザラ',from:'モロッコ',sty:'ボクシング',tag:'砂漠の拳姫',vp:450,spd:1.85,pow:1.05,hp:95,sc:1,hair:'bun',idle:'zIdle',intro:'gloves',win:'gloves',bob:1.5,robe:'#0f7c80',
   q:'リングの外でも、私の勝ち。',
   col:{gi:'#0f7c80',gi2:'#e0b040',belt:'#e0b040',skin:'#8d5a3b',hair:'#120c0a',pants:'#e9c46a',shin:'skin',arm:'skin',feet:'#e8452c',fist:'#d01f2e',glove:1},
   mv:{s:{n:'昇陽拳',ds:'無敵で突き上げる対空拳',ty:'rise',vy:-7.4,dmg:12,role:'aa'},
@@ -386,10 +386,10 @@ function sfx(k){if(quiet())return;try{const m=SMP[k];if(m){const[names,vol,rate]
   if(play(names[Math.floor(Math.random()*names.length)],vol,rate*(.95+Math.random()*.1))){if(k==='big'||k==='slam')tn(90,32,.28,'sine',.28);return}}
  SFX[k]()}catch(e){}}
 /* announcer */
-function say(n){if(quiet()||(M&&M.demo))return false;try{return play('v_'+n,.9,1)}catch(e){return false}}
+function say(n){if(quiet()||(M&&M.demo))return false;try{return play('v_'+n,.9,n.includes('round')?1.25:1)}catch(e){return false}}
 const VOW={a:[800,1250],i:[320,2300],u:[350,900],e:[500,1900],o:[480,850]};
 /* one syllable: pitch from f0 to f1, vowel gliding v0 -> v1 */
-function syl(c,t,d,f0,f1,v0,v1,vol,vib){const fem=c.vp>=380,k=fem?1.17:1,base=fem?c.vp*.62:Math.max(95,c.vp*.72),o=AC.createOscillator(),g=AC.createGain();
+function syl(c,t,d,f0,f1,v0,v1,vol,vib){const fem=!!c.fem,k=fem?1.17:1,base=fem?c.vp*.62:Math.max(95,c.vp*.72),o=AC.createOscillator(),g=AC.createGain();
  o.type='sawtooth';o.frequency.setValueAtTime(base*f0,t);o.frequency.exponentialRampToValueAtTime(base*f1,t+d);
  if(vib){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=9;lg.gain.value=base*.045;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+d)}
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.018);g.gain.setValueAtTime(vol*.85,t+d*.65);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(OUT);
@@ -662,7 +662,7 @@ function fightStep(){
  }else if(M.ph==='ko'){
   const w=winner();
   if(M.pt>=80&&!M.won){const F=w===0?A:w===1?B:null;if(!F)M.won=1;else if(F.y>=GY&&['idle','walk','crouch','rec','stun','atk','sp'].includes(F.st)){F.st='win';F.t=0;F.vx=0;M.won=1;
-   const me=M.me||0;msg(M.demo?(w?'P2':'P1')+' WINS':(w===me?'YOU WIN':'YOU LOSE'),90);if(!M.demo){say(w===me?'you_win':'you_lose');voice(F.c,'win')}if(w===me&&F.hp===F.c.hp&&!M.demo)setTimeout(()=>{msg('PERFECT!',60);say('flawless_victory')},900)}}
+   const me=M.me||0;msg(M.demo?(w?'P2':'P1')+' WINS':(w===me?'YOU WIN':'YOU LOSE'),90);if(!M.demo){say(w===me?'you_win':'you_lose');voice(F.c,'win')}if(w===me&&F.hp===F.c.hp&&!M.demo)setTimeout(()=>{msg('PERFECT!',60);say('flawless_victory')},1300)}}
   if(M.pt>=190){if(w>=0)M.wins[w]++;if(M.wins[0]>=M.need||M.wins[1]>=M.need||M.round>=M.need*2+1)endMatch(M.wins[0]>M.wins[1]?0:1);else{M.round++;resetRound()}}
  }
  for(const f of[A,B]){if(f.comboT>0)f.comboT--}
