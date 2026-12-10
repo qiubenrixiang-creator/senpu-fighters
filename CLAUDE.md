@@ -20,5 +20,5 @@ game state (newMatch/resetRound, hit, startSp) · command input · CPU (ai) · i
 loop (fightStep, deterministic — no Math.random in game logic, required for online lockstep) · render · screens · online versus (NET, lockstep over room presence).
 
 ## Plans
-- Add Mongolia (Bukh) and Brazil (Capoeira) fighters.
+- 8 fighters (indexes 0-7); stage index = opponent index. Arcade ladder = 5 random opponents.
 - Online play on GitHub Pages would need a different transport than the claude.ai room capability.
