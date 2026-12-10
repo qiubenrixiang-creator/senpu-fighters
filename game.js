@@ -20,7 +20,7 @@ const CFGS=[
  ['layout','ボタンの位置',[['r','右手でボタン'],['l','左手でボタン']]],
  ['rounds','勝利ラウンド',[[1,'1本先取'],[2,'2本先取'],[3,'3本先取']]],
  ['time','制限時間',[[30,'30秒'],[60,'60秒'],[99,'99秒'],[0,'無制限']]],
- ['adv','ダッシュ・投げ抜け・怒り',[[1,'あり'],[0,'なし']]]
+ ['adv','ダッシュ・投げ抜け',[[1,'あり'],[0,'なし']]]
 ];
 
 /* ---------- moves & fighters ---------- */
@@ -436,18 +436,16 @@ function setDuck(v){duck=v;if(BGG)BGG.gain.setTargetAtTime(CFG.bgm*duck,AC.curre
 /* ---------- game state ---------- */
 let mode='title',M=null,PR=[],FX=[],stop=0,shake=0,freeze=0,frz=null,fc=0,pick=0,ladder=[],li=0,msgS='',msgT=0,cfgBack='title';
 const mkF=(ci,x,dir)=>({c:CH[ci],ci,x,y:GY,vx:0,vy:0,dir,hp:CH[ci].hp,tr:1,st:'idle',t:0,atk:null,at:0,hd:0,aa:0,stun:0,gauge:0,guard:false,flash:0,inv:0,land:0,cr:0,blk:0,ai:null,m:null,mk:'',hist:[],armor:0,thr:0,bonus:1});
-function newMatch(c1,c2,demo){const L=[[.3,.36,.42,.48,.55],[.42,.52,.62,.72,.82],[.7,.77,.84,.9,.95]];M={c1,c2,demo,round:1,wins:[0,0],stage:c2,adv:demo?1:CFG.adv?1:0,rg:[0,0],need:demo?2:CFG.rounds,lvl:demo?.55:L[CFG.cpu][Math.min(li,4)]};resetRound()}
+function newMatch(c1,c2,demo){const L=[[.3,.36,.42,.48,.55],[.42,.52,.62,.72,.82],[.7,.77,.84,.9,.95]];M={c1,c2,demo,round:1,wins:[0,0],stage:c2,adv:demo?1:CFG.adv?1:0,need:demo?2:CFG.rounds,lvl:demo?.55:L[CFG.cpu][Math.min(li,4)]};resetRound()}
 function resetRound(){const g1=M.A?M.A.gauge:0,g2=M.B?M.B.gauge:0;M.A=mkF(M.c1,150,1);M.B=mkF(M.c2,330,-1);M.A.gauge=g1;M.B.gauge=g2;M.A.player=!M.demo;M.B.player=!!M.net;if(M.im){M.A.imode=M.im[0];M.B.imode=M.im[1]}PR=[];FX=[];M.ph='intro';M.pt=0;M.time=M.demo?60:M.tm!==undefined?M.tm:(CFG.time||Infinity);M.tick=0;M.slow=0;M.won=0}
 function msg(s,t){msgS=s;msgT=t}
-function throwSlam(f,o,m,pw){f.thr=2;combo(f,o,m.dmg*pw*(f.rage>0?1.25:1));o.hp=Math.max(0,o.hp-m.dmg*pw*(f.rage>0?1.25:1));rageChk(o);knock(o,f.dir,-5.5,3);gain(f,m.dmg);spark(o.x,o.y-40,'#ffb347',14);sfx('slam');stop=8;shake=7;hype=1}
-function rageChk(d){if(!M||!M.adv||M.train||d.hp<=0||d.hp>d.c.hp*.3)return;const k=d===M.A?0:1;if(M.rg[k])return;M.rg[k]=1;d.rage=600;d.gauge=Math.min(100,d.gauge+30);spark(d.x,d.y-40,'#ff3030',18);sfx('armor');if(!M.demo)msg('怒り爆発！',60)}
+function throwSlam(f,o,m,pw){f.thr=2;combo(f,o,m.dmg*pw);o.hp=Math.max(0,o.hp-m.dmg*pw);knock(o,f.dir,-5.5,3);gain(f,m.dmg);spark(o.x,o.y-40,'#ffb347',14);sfx('slam');stop=8;shake=7;hype=1}
 /* dash: tap forward twice quickly; backstep: tap back twice */
 function dashIn(f,I){const fw=f.dir>0?I.r:I.l,bk=f.dir>0?I.l:I.r,free=['idle','walk'].includes(f.st)&&f.y>=GY&&!I.u&&!I.d;
- if(fw&&!f.pf){if(free&&f.lf&&f.n-f.lf<=12&&f.ld===1){f.st='dash';f.t=0;f.lf=0;sfx('jump')}else{f.lf=f.n;f.ld=1}}
- if(bk&&!f.pb){if(free&&f.lf&&f.n-f.lf<=12&&f.ld===-1){f.st='bstep';f.t=0;f.vy=-2.2;f.lf=0;sfx('jump')}else{f.lf=f.n;f.ld=-1}}
+ if(fw&&!f.pf){if(free&&f.lfF&&f.n-f.lfF<=22){f.st='dash';f.t=0;f.lfF=0;sfx('dash')}else f.lfF=f.n}
+ if(bk&&!f.pb){if(free&&f.lfB&&f.n-f.lfB<=22){f.st='bstep';f.t=0;f.vy=-2.2;f.lfB=0;sfx('swing')}else f.lfB=f.n}
  f.pf=fw;f.pb=bk}
-function rageFx(f){if(f.rage>0&&fc%4===0)FX.push({x:f.x+(Math.random()-.5)*30,y:f.y-20-Math.random()*60,vx:0,vy:-1.2,l:18,c:fc%8?'#ff3030':'#ffb347',s:3})}
-function combo(a,d,dmg){const cont=d.st==='stun'&&!d.blk;a.combo=cont?(a.combo||1)+1:1;a.cdmg=(cont?a.cdmg||0:0)+dmg;a.comboT=a.combo>=2||(M&&M.train)?80:0;if(AC&&a.combo>=2&&a.combo<=12&&!(M&&M.demo))tn(500+a.combo*60,900+a.combo*80,.07,'square',.04)}
+function combo(a,d,dmg){const cont=d.st==='stun'&&!d.blk;a.combo=cont?(a.combo||1)+1:1;a.cdmg=(cont?a.cdmg||0:0)+dmg;a.comboT=a.combo>=2||(M&&M.train)?80:0}
 const gain=(f,v)=>{if(!(f.st==='sp'&&f.mk==='x'))f.gauge=Math.min(100,f.gauge+v)};
 const isCr=d=>d.st==='crouch'||(d.st==='atk'&&AT[d.atk].cr)||(d.st==='stun'&&d.cr);
 function box(f,rg,b){const s=f.c.sc,x1=f.x+f.dir*4*s,x2=f.x+f.dir*(8+rg)*s;return[Math.min(x1,x2),Math.max(x1,x2),f.y+b[0]*s,f.y+b[1]*s]}
@@ -470,10 +468,8 @@ function hit(a,d,bx,dmg,h,kb,o){
  const ok=can&&!(h==='low'&&!cr)&&!(h==='air'&&cr);
  if(ok&&M&&M.tut&&d===M.A)M.tut.c.blk=(M.tut.c.blk||0)+1;
  if(ok){d.st='stun';d.stun=o.gb?28:(o.bs||11);d.blk=1;d.cr=cr;d.t=0;d.vx=sg*kb*.9;if(o.chip)d.hp=Math.max(1,d.hp-o.chip);spark(px,py,o.gb?'#ffd23f':'#8fd3ff',o.gb?12:6);sfx(o.gb?'gb':'block');stop=o.gb?7:3;gain(a,dmg*.5);gain(d,dmg*.6);if(o.gb&&!M.demo)msg('GUARD BREAK',40);return 1}
- if(a.rage>0)dmg*=1.25;
  combo(a,d,dmg);if(M&&M.tut&&a===M.A)M.tut.c.hit=(M.tut.c.hit||0)+1;
  d.hp=Math.max(0,d.hp-dmg);gain(a,dmg*1.6);gain(d,dmg*.9);d.flash=6;d.t=0;d.atk=null;d.blk=0;
- rageChk(d);
  if(o.kd||!gr||d.hp<=0)knock(d,sg);
  else{d.st='stun';d.stun=o.hs||15;d.cr=cr;d.vx=sg*kb}
  spark(px,py,dmg>9?'#ffb347':'#fff3a0',dmg>9?14:9);sfx(dmg>9?'big':dmg>=7?'mid':'hit');stop=dmg>9?8:5;shake=dmg>9?6:3;hype=1;
@@ -524,7 +520,7 @@ function spUpd(f,o){
  }
 }
 function upd(f,o,I){
- f.t++;f.n=(f.n||0)+1;if(f.flash>0)f.flash--;if(f.inv>0)f.inv--;if(f.rage>0)f.rage--;
+ f.t++;f.n=(f.n||0)+1;if(f.flash>0)f.flash--;if(f.inv>0)f.inv--;
  if(M.adv)dashIn(f,I);
  const n=numOf(f,I);if(!f.hist.length||f.hist[f.hist.length-1].n!==n){f.hist.push({n,t:fc});if(f.hist.length>16)f.hist.shift()}
  const s=f.st;
@@ -558,7 +554,7 @@ function ai(f,o,lv){
  const S=f.ai||(f.ai={t:0,h:{},ak:0}),I={l:0,r:0,u:0,d:0,p:0,k:0,s:0};
  const dx=o.x-f.x,ds=Math.abs(dx),tw=dx>0?'r':'l',aw=dx>0?'l':'r',R=Math.random();
  if(f.st==='held'){if(R<lv*.14)I.p=1;return I}
- if(M.adv&&!M.net&&['idle','walk'].includes(f.st)&&f.y>=GY){if(ds>150&&R<.012+lv*.01){f.dir=dx>0?1:-1;f.st='dash';f.t=0;sfx('jump');return I}if(ds<70&&(o.st==='atk'||o.st==='sp')&&R<lv*.04){f.dir=dx>0?1:-1;f.st='bstep';f.t=0;f.vy=-2.2;sfx('jump');return I}}
+ if(M.adv&&!M.net&&['idle','walk'].includes(f.st)&&f.y>=GY){if(ds>150&&R<.012+lv*.01){f.dir=dx>0?1:-1;f.st='dash';f.t=0;sfx('dash');return I}if(ds<70&&(o.st==='atk'||o.st==='sp')&&R<lv*.04){f.dir=dx>0?1:-1;f.st='bstep';f.t=0;f.vy=-2.2;sfx('swing');return I}}
  if(f.st==='jump'&&S.ak&&ds<60&&f.vy>-2){S.ak=0;I.k=1;return I}
  if(S.t>0){S.t--;return Object.assign(I,S.h)}
  S.h={};S.t=Math.round(3+(1-lv)*16+Math.random()*8);
@@ -587,11 +583,14 @@ addEventListener('keyup',e=>{if(KM[e.code])KB[KM[e.code]]=0});
 const pad=$('pad'),sz=$('sz'),stick=$('stick'),knob=$('knob');let sid=null,sx=0,sy=0;
 function restStick(){const r=sz.getBoundingClientRect();stick.style.left=(CFG.layout==='l'?r.width-96:96)+'px';stick.style.top=(r.height-86)+'px';knob.style.transform=''}
 function stickAt(cx,cy){const r=sz.getBoundingClientRect();stick.style.left=(cx-r.left)+'px';stick.style.top=(cy-r.top)+'px'}
-sz.addEventListener('pointerdown',e=>{e.preventDefault();au();sid=e.pointerId;try{sz.setPointerCapture(sid)}catch(_){}sx=e.clientX;sy=e.clientY;stickAt(sx,sy)});
+sz.addEventListener('pointerdown',e=>{e.preventDefault();au();sid=e.pointerId;pk=0;off=0;try{sz.setPointerCapture(sid)}catch(_){}sx=e.clientX;sy=e.clientY;stickAt(sx,sy)});
 sz.addEventListener('pointermove',e=>{if(e.pointerId!==sid)return;let dx=e.clientX-sx,dy=e.clientY-sy;const d=Math.hypot(dx,dy);
  if(d>44){sx+=dx*(1-44/d)*.6;sy+=dy*(1-44/d)*.6;stickAt(sx,sy);dx=e.clientX-sx;dy=e.clientY-sy}
  const dd=Math.hypot(dx,dy),k=Math.min(1,40/(dd||1));knob.style.transform=`translate(${dx*k}px,${dy*k}px)`;
- if(dd<14){ST.l=ST.r=ST.u=ST.d=0;return}ST.r=dx>dd*.38?1:0;ST.l=dx<-dd*.38?1:0;ST.u=dy<-dd*.45?1:0;ST.d=dy>dd*.38?1:0});
+ if(dd<14){pk=0;off=0;ST.l=ST.r=ST.u=ST.d=0;return}
+ const ax=Math.abs(dx);if(off){if(ax>low+12){off=0;pk=ax}else low=Math.min(low,ax)}else{pk=Math.max(pk,ax);if(pk>24&&ax<pk*.6){off=1;low=ax}}
+ ST.r=!off&&dx>dd*.38?1:0;ST.l=!off&&dx<-dd*.38?1:0;ST.u=dy<-dd*.45?1:0;ST.d=dy>dd*.5?1:0});
+let pk=0,low=0,off=0;
 const sEnd=e=>{if(e.pointerId!==sid)return;sid=null;ST.l=ST.r=ST.u=ST.d=0;restStick()};
 sz.addEventListener('pointerup',sEnd);sz.addEventListener('pointercancel',sEnd);
 for(const b of document.querySelectorAll('.b')){
@@ -631,7 +630,7 @@ function fightStep(){
    const me=M.me||0;msg(M.demo?(w?'P2':'P1')+' WINS':(w===me?'YOU WIN':'YOU LOSE'),90);if(w===me&&F.hp===F.c.hp&&!M.demo)setTimeout(()=>msg('PERFECT!',60),900)}}
   if(M.pt>=190){if(w>=0)M.wins[w]++;if(M.wins[0]>=M.need||M.wins[1]>=M.need||M.round>=M.need*2+1)endMatch(M.wins[0]>M.wins[1]?0:1);else{M.round++;resetRound()}}
  }
- for(const f of[A,B]){if(f.comboT>0)f.comboT--;rageFx(f)}
+ for(const f of[A,B]){if(f.comboT>0)f.comboT--}
  for(const p of FX){p.l--;if(!p.ring){p.x+=p.vx;p.y+=p.vy;p.vy+=.15}}
  FX=FX.filter(p=>p.l>0);
 }
@@ -782,7 +781,7 @@ function startVs(){music('select');
 function beginFight(){if(mode!=='vs')return;mode='fight';show('');$('pz').style.display='';pad.classList.add('on');if(!coarse)for(const id of['sz','bP','bK','bS'])$(id).style.display='none';PQ.p=PQ.k=PQ.s=0;applyPad();setDuck(1);music('st'+M.stage)}
 $('vs').onclick=()=>{clearTimeout(vsTimer);beginFight()};
 function toTitle(){music('title');setDuck(1);mode='title';pad.classList.remove('on');demo();show('title')}
-function togglePause(){if(mode==='fight'){mode='pause';buildTrainUI();$('pmv').hidden=!!(M&&M.train&&!M.tut);$('quit').textContent=M&&M.tut?'チュートリアルをやめる':M&&M.train?'練習をやめる':'タイトルへ';$('pmv').innerHTML='<div class="tg" style="color:#ffd23f;margin-bottom:4px">'+CH[pick].jp+'の技</div>'+movesHTML(pick);$('ctl2').textContent=ctlT()+(M&&M.adv?'／前に2回：ダッシュ・後ろに2回：バックステップ・つかまれた瞬間にPかK：投げ抜け・体力が残りわずかで1回だけ「怒り」（攻撃力アップ）':'');show('pause');setDuck(.3)}else if(mode==='pause'){mode='fight';show('');setDuck(1);last=performance.now()}}
+function togglePause(){if(mode==='fight'){mode='pause';buildTrainUI();$('pmv').hidden=!!(M&&M.train&&!M.tut);$('quit').textContent=M&&M.tut?'チュートリアルをやめる':M&&M.train?'練習をやめる':'タイトルへ';$('pmv').innerHTML='<div class="tg" style="color:#ffd23f;margin-bottom:4px">'+CH[pick].jp+'の技</div>'+movesHTML(pick);$('ctl2').textContent=ctlT()+(M&&M.adv?'／前に2回：ダッシュ・後ろに2回：バックステップ・つかまれた瞬間にPかK：投げ抜け':'');show('pause');setDuck(.3)}else if(mode==='pause'){mode='fight';show('');setDuck(1);last=performance.now()}}
 $('pz').onclick=()=>{ui();togglePause()};$('resume').onclick=()=>{ui();togglePause()};$('quit').onclick=()=>{ui();toTitle()};
 /* settings */
 function buildCfg(){const L=$('cfgL');L.innerHTML='';for(const[key,label,opts]of CFGS){const r=document.createElement('div');r.className='cr';const lb=document.createElement('span');lb.textContent=label;const sg=document.createElement('div');sg.className='seg';
