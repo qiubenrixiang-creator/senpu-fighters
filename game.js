@@ -323,13 +323,17 @@ function stageFx(i,t){
 }
 
 /* ---------- audio ---------- */
-let AC=null,NB=null,OUT=null,BGG=null,BGM=null,want=null,nextT=0,step=0,drone=[],duck=1;
-function au(){try{if(!AC){if(!CFG.se&&!CFG.bgm)return;AC=new(window.AudioContext||window.webkitAudioContext)();const cp=AC.createDynamicsCompressor();cp.connect(AC.destination);OUT=AC.createGain();OUT.connect(cp);BGG=AC.createGain();BGG.connect(cp);setInterval(sched,25)}
+let CP=null,schedT=0,AC=null,NB=null,OUT=null,BGG=null,BGM=null,want=null,nextT=0,step=0,drone=[],duck=1;
+function au(){try{if(!AC){if(!CFG.se&&!CFG.bgm)return;AC=new(window.AudioContext||window.webkitAudioContext)();CP=AC.createDynamicsCompressor();CP.connect(AC.destination);OUT=AC.createGain();BGG=AC.createGain();NB=null;if(!schedT)schedT=setInterval(sched,25)}
  loadSounds();applyVol();if(want&&!BGM)startSong(want)}catch(e){}}
 /* "off" must really be silent: iOS can ignore plain .value changes, so clear the schedule, stop the sources and sleep the device */
 function setGain(n,v){const t=AC.currentTime;n.gain.cancelScheduledValues(t);n.gain.setValueAtTime(v,t)}
 function applyVol(){if(!AC)return;setGain(OUT,CFG.se);setGain(BGG,CFG.bgm*duck);if(!CFG.bgm)stopSong();
- if(!CFG.se&&!CFG.bgm){if(AC.state==='running')AC.suspend()}else if(AC.state!=='running'&&!document.hidden)AC.resume()}
+ /* an "off" path is unplugged from the speaker, not only turned down */
+ for(const[n,on]of[[OUT,CFG.se],[BGG,CFG.bgm]]){try{n.disconnect()}catch(e){}if(on)n.connect(CP)}
+ /* both off: shut the audio engine down completely (au() makes a new one when a sound is turned back on) */
+ if(!CFG.se&&!CFG.bgm){stopSong();const a=AC;AC=null;OUT=BGG=CP=NB=null;try{a.close()}catch(e){}return}
+ if(AC.state!=='running'&&!document.hidden)AC.resume()}
 function nbuf(){if(!NB){NB=AC.createBuffer(1,AC.sampleRate|0,AC.sampleRate);const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}return NB}
 function osc(ty,f,t,d,v,dest,o){o=o||{};const s=AC.createOscillator(),n=AC.createGain(),a=o.a||.004;s.type=ty;
  s.frequency.setValueAtTime(o.bend?f*Math.pow(2,o.bend/12):f,t);if(o.bend)s.frequency.exponentialRampToValueAtTime(f,t+(o.bt||.04));if(o.to)s.frequency.exponentialRampToValueAtTime(Math.max(20,o.to),t+d);if(o.det)s.detune.value=o.det;
@@ -379,7 +383,7 @@ const CALLS=['round_1','round_2','round_3','round_4','round_5','final_round','fi
 const BUF={};let loading=0;
 function loadSounds(){if(loading||!AC)return;loading=1;const v=document.querySelector('script[src*="game.js"]').src.split('v=')[1]||'';
  for(const n of [...new Set(Object.values(SMP).flatMap(x=>x[0])),...CALLS.map(n=>'v_'+n)])
-  fetch('sounds/'+n+'.wav?v='+v).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>AC.decodeAudioData(a,b=>{BUF[n]=b},()=>{})).catch(()=>{})}
+  fetch('sounds/'+n+'.wav?v='+v).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>{if(!AC)throw 0;AC.decodeAudioData(a,b=>{BUF[n]=b},()=>{loading=0})}).catch(()=>{loading=0})}
 function play(n,vol,rate){const b=BUF[n];if(!b||!AC)return false;const sc=AC.createBufferSource(),gn=AC.createGain();sc.buffer=b;sc.playbackRate.value=rate||1;gn.gain.value=vol;sc.connect(gn).connect(OUT);sc.start();return true}
 const quiet=()=>!AC||!CFG.se||(M&&M.demo&&mode!=='fight');
 function sfx(k){if(quiet())return;try{const m=SMP[k];if(m){const[names,vol,rate]=m;
@@ -801,7 +805,7 @@ function toTitle(){music('title');setDuck(1);mode='title';pad.classList.remove('
 function togglePause(){if(mode==='fight'){mode='pause';buildTrainUI();$('pmv').hidden=!!(M&&M.train&&!M.tut);$('quit').textContent=M&&M.tut?'チュートリアルをやめる':M&&M.train?'練習をやめる':'タイトルへ';$('pmv').innerHTML='<div class="tg" style="color:#ffd23f;margin-bottom:4px">'+CH[pick].jp+'の技</div>'+movesHTML(pick);$('ctl2').textContent=ctlT()+(M&&M.adv?'／前に2回：ダッシュ・後ろに2回：バックステップ・つかまれた瞬間にPかK：投げ抜け':'');show('pause');setDuck(.3)}else if(mode==='pause'){mode='fight';show('');setDuck(1);last=performance.now()}}
 $('pz').onclick=()=>{ui();togglePause()};$('resume').onclick=()=>{ui();togglePause()};$('quit').onclick=()=>{ui();toTitle()};
 /* settings */
-function buildCfg(){const L=$('cfgL');L.innerHTML='';for(const[key,label,opts]of CFGS){const r=document.createElement('div');r.className='cr';const lb=document.createElement('span');lb.textContent=label;const sg=document.createElement('div');sg.className='seg';
+function buildCfg(){const L=$('cfgL');L.innerHTML='';{const p=document.createElement('p');p.className='hint';p.style.order=99;p.textContent='このゲームの版：v'+VER;setTimeout(()=>L.appendChild(p),0)}for(const[key,label,opts]of CFGS){const r=document.createElement('div');r.className='cr';const lb=document.createElement('span');lb.textContent=label;const sg=document.createElement('div');sg.className='seg';
  for(const[v,t]of opts){const b=document.createElement('button');b.textContent=t;b.className=CFG[key]===v?'on':'';b.onclick=()=>{CFG[key]=v;saveCfg();au();ui();buildCfg()};sg.appendChild(b)}r.append(lb,sg);L.appendChild(r)}
  const h=document.createElement('p');h.className='hint';h.textContent='コマンド入力：↓↘→＋SP／→↓↘＋SP／↓↙←＋SP、ゲージMAXで↓↘→↓↘→＋SP。ボタン＋方向：SP／→＋SP／↓＋SP、ゲージMAXでSPのみ。iPhoneは消音スイッチ（マナーモード）がオンだと音が出ません。';L.appendChild(h)}
 function openCfg(from){cfgBack=from;mode='cfg';buildCfg();show('cfg')}
