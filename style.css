@@ -113,3 +113,6 @@ h2{margin:0;font:normal clamp(16px,4.5vh,24px) 'DotGothic16';color:var(--gold);t
  #pz{width:56px;height:56px}
 }
 @media (max-height:400px){#cfgL{gap:3px 12px}#cfgL .seg{gap:3px}#cfgL .seg button{min-height:34px;padding:1px 6px;font-size:12px}#cfgL .cr{font-size:12px;grid-template-columns:6.6em 1fr}#cfgL .hint{font-size:11px}#cfg h2{font-size:15px}}
+
+#res.ending #resS{font-size:clamp(13px,4vh,17px);line-height:1.7;max-width:680px;font-weight:normal;white-space:pre-line}
+#cards .card[hidden],.nchars button[hidden]{display:none}
