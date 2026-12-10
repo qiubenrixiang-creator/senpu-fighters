@@ -116,3 +116,5 @@ h2{margin:0;font:normal clamp(16px,4.5vh,24px) 'DotGothic16';color:var(--gold);t
 
 #res.ending #resS{font-size:clamp(13px,4vh,17px);line-height:1.7;max-width:680px;font-weight:normal;white-space:pre-line}
 #cards .card[hidden],.nchars button[hidden]{display:none}
+#cards.two{gap:4px}#cards.two .card{padding:2px 2px 3px}#cards.two .card canvas{height:min(9vh,64px)}#cards.two .card .sub{display:none}#cards.two .card .nm{font-size:8px}
+.nchars.two{gap:3px}.nchars.two button{font-size:7px;padding:1px}.nchars.two canvas{height:min(6.5vh,40px)}
