@@ -887,28 +887,64 @@ $('prTut').onclick=()=>{ui('ok');openPractice('tut')};
 $('prTrain').onclick=()=>{ui('ok');openPractice('train')};
 $('prBack').onclick=()=>{ui('back');mode='title';show('title')};
 
-/* online transport outside claude.ai: WebRTC data channel via the public PeerJS broker */
+/* online transport outside claude.ai.
+   Every update goes over all links at once and the newest one wins:
+   two public MQTT relays (works between any two networks) plus a direct WebRTC channel (faster, when it can connect). */
 const PEER_SRC='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+const RELAYS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 let peerP=null;
 function loadPeer(){if(!peerP)peerP=new Promise((res,rej)=>{if(window.Peer)return res(window.Peer);const sc=document.createElement('script');sc.src=PEER_SRC;sc.crossOrigin='anonymous';sc.onload=()=>window.Peer?res(window.Peer):rej({code:'load'});sc.onerror=()=>{peerP=null;rej({code:'load'})};document.head.appendChild(sc)});return peerP}
-const PEER={kind:'peer',join(name,role){return loadPeer().then(Peer=>new Promise((res,rej)=>{
- const hostId='senpu-fighters-v1-'+name,opts={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}};
- const me=role==='host'?new Peer(hostId,opts):new Peer(opts);let mine={},other=null,conn=null,hs=[],settled=0;
- const snap=()=>{const a=[{peer:'me',sameTab:true,isMe:true,presence:Object.assign({},mine)}];if(other&&conn&&conn.open)a.push({peer:conn.peer,sameTab:false,isMe:false,presence:other});return a};
+const TE=new TextEncoder(),TD=new TextDecoder();
+function mqttPacket(head,body){const len=[];let n=body.length;do{let d=n%128;n=Math.floor(n/128);if(n)d|=128;len.push(d)}while(n);return new Uint8Array([head,...len,...body])}
+const mqttStr=t=>{const b=TE.encode(t);return[b.length>>8,b.length&255,...b]};
+/* minimal MQTT 3.1.1 over WebSocket (QoS 0), reconnects by itself */
+function relayLink(url,subs,pubTopic,onText,onUp){let ws=null,up=false,dead=false,buf=new Uint8Array(0),ping=0,retry=0;
+ const raw=d=>{if(ws&&ws.readyState===1)ws.send(d)};
+ const open=()=>{clearTimeout(retry);if(dead||(ws&&ws.readyState<2))return;buf=new Uint8Array(0);let w;try{w=new WebSocket(url,'mqtt')}catch(e){return}ws=w;w.binaryType='arraybuffer';
+  w.onopen=()=>raw(mqttPacket(0x10,[...mqttStr('MQTT'),4,2,0,30,...mqttStr('sf'+Math.random().toString(36).slice(2,12))]));
+  w.onmessage=e=>{if(ws!==w)return;const a=new Uint8Array(e.data),b=new Uint8Array(buf.length+a.length);b.set(buf);b.set(a,buf.length);buf=b;
+   for(;;){let i=1,m=1,len=0,d;do{if(i>=buf.length)return;d=buf[i++];len+=(d&127)*m;m*=128}while(d&128&&i<5);if(buf.length<i+len)return;
+    const type=buf[0]>>4,body=buf.subarray(i,i+len);buf=buf.slice(i+len);
+    if(type===2){raw(mqttPacket(0x82,[0,1,...subs.flatMap(t=>[...mqttStr(t),0])]));clearInterval(ping);ping=setInterval(()=>raw(new Uint8Array([0xc0,0])),15000)}
+    else if(type===9){up=true;onUp()}
+    else if(type===3){const tl=body[0]*256+body[1];onText(TD.decode(body.subarray(2+tl)))}}};
+  w.onerror=()=>{};
+  w.onclose=()=>{if(ws!==w)return;up=false;clearInterval(ping);if(!dead)retry=setTimeout(open,1000)}};
+ open();
+ return{send(t){if(up)raw(mqttPacket(0x30,[...mqttStr(pubTopic),...TE.encode(t)]))},wake:open,isUp:()=>up,
+  close(){dead=true;up=false;clearInterval(ping);clearTimeout(retry);const w=ws;ws=null;if(w)setTimeout(()=>{try{w.close()}catch(e){}},300)}}}
+const PEER={kind:'peer',join(name,role){return new Promise((res,rej)=>{
+ const myId=Math.random().toString(36).slice(2,10),opp=role==='host'?'guest':'host',base='senpu-fighters/2/'+name+'/';
+ let mine={},other=null,otherId=null,last=0,heard=0,seq=0,hs=[],settled=0,gone=false,taken=false,links=[],me=null,conn=null,beat=0,tm=0;
+ const snap=()=>{const a=[{peer:'me',sameTab:true,isMe:true,presence:Object.assign({},mine)}];if(other)a.push({peer:otherId,sameTab:false,isMe:false,presence:other});return a};
  const fire=()=>{const ps=snap();for(const f of hs)try{f({peers:ps})}catch(e){}};
- const send=()=>{if(conn&&conn.open)try{conn.send(mine)}catch(e){}};
- const done=(ok,v)=>{if(settled)return;settled=1;clearTimeout(tm);if(ok)res(v);else{try{me.destroy()}catch(e){}rej(v)}};
- const attach=c=>{if(conn&&conn.open){try{c.close()}catch(e){}return}conn=c;
-  c.on('data',d=>{if(d&&typeof d==='object'&&!Array.isArray(d)){other=d;fire()}});
-  c.on('open',()=>{send();fire();if(role!=='host')done(1,api)});
-  c.on('close',()=>{if(conn===c){conn=null;other=null;fire()}});c.on('error',()=>{})};
- const api={presence(p){for(const k in p){if(p[k]===null)delete mine[k];else mine[k]=p[k]}send();fire();return Promise.resolve()},peers:snap,
+ const send=bye=>{if(gone)return;const msg=JSON.stringify({i:myId,r:role,n:++seq,s:mine,bye:bye?1:0});for(const l of links)l.send(msg);if(conn&&conn.open)try{conn.send(msg)}catch(e){}};
+ const recv=t=>{if(gone)return;let m;try{m=JSON.parse(t)}catch(e){return}if(!m||typeof m!=='object'||m.i===myId||typeof m.s!=='object'||!m.s)return;
+  if(m.r===role){if(role==='host'&&!settled&&!m.bye)taken=true;return}
+  if(m.r!==opp)return;
+  if(otherId&&m.i!==otherId)return;
+  if(!otherId){if(m.bye)return;otherId=m.i;last=0}
+  if(m.n<=last)return;last=m.n;heard=Date.now();
+  if(m.bye){other=null;otherId=null;fire();return}
+  const first=!other;other=m.s;fire();if(first){send();if(role!=='host')done(true)}};
+ const wake=()=>{if(document.hidden||gone)return;heard=Date.now();for(const l of links)l.wake();if(me&&me.disconnected&&!me.destroyed)try{me.reconnect()}catch(e){}send()};
+ const close=()=>{send(true);gone=true;hs=[];clearInterval(beat);clearTimeout(tm);document.removeEventListener('visibilitychange',wake);for(const l of links)l.close();try{conn&&conn.close()}catch(e){}try{me&&me.destroy()}catch(e){}};
+ const api={get direct(){return!!(conn&&conn.open)},presence(p){for(const k in p){if(p[k]===null)delete mine[k];else mine[k]=p[k]}send();fire();return Promise.resolve()},peers:snap,
   onPeers(f){hs.push(f);setTimeout(()=>f({peers:snap()}),0);return()=>{hs=hs.filter(x=>x!==f)}},
-  leave(){hs=[];try{conn&&conn.close()}catch(e){}try{me.destroy()}catch(e){}return Promise.resolve()}};
- me.on('error',e=>{const t=e&&e.type;done(0,{code:t==='unavailable-id'?'taken':t==='peer-unavailable'?'notfound':t==='browser-incompatible'?'browser':'network'})});
- me.on('open',()=>{if(role==='host'){me.on('connection',attach);done(1,api)}else attach(me.connect(hostId,{reliable:true}))});
- const tm=setTimeout(()=>done(0,{code:'timeout'}),15000)}))}};
-const NETERR={taken:'その合言葉は使用中です。',notfound:'その合言葉の部屋が見つかりません。合言葉を確認してください。',timeout:'つながりませんでした。2人とも同じWi-Fiにつなぐか、時間をおいて試してください。',load:'通信の準備に失敗しました。インターネット接続を確認してください。',browser:'このブラウザは通信対戦に対応していません。',network:'通信エラーが起きました。もう一度試してください。'};
+  leave(){close();return Promise.resolve()}};
+ const done=(ok,code)=>{if(settled||gone)return;settled=1;clearTimeout(tm);if(ok)res(api);else{close();rej({code})}};
+ const attach=c=>{if(conn&&conn.open){try{c.close()}catch(e){}return}conn=c;c.on('data',d=>{if(typeof d==='string')recv(d)});c.on('open',()=>send());c.on('close',()=>{if(conn===c)conn=null});c.on('error',()=>{})};
+ const direct=()=>{loadPeer().then(Peer=>{if(gone)return;const hostId='senpu-fighters-v2-'+name,opts={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}};
+  me=role==='host'?new Peer(hostId,opts):new Peer(opts);me.on('error',()=>{});me.on('disconnected',()=>setTimeout(()=>{if(!gone&&me.disconnected&&!me.destroyed&&!document.hidden)try{me.reconnect()}catch(e){}},1000));
+  me.on('open',()=>{if(role!=='host'&&!conn)attach(me.connect(hostId,{reliable:true}))});if(role==='host')me.on('connection',attach)}).catch(()=>{})};
+ let waiting=0;
+ const up=()=>{send();if(role==='host'&&!waiting){waiting=1;setTimeout(()=>{if(taken)done(false,'taken');else{done(true);direct()}},1500)}else if(role!=='host'&&!waiting){waiting=1;direct()}};
+ const subs=role==='host'?[base+'guest',base+'host']:[base+'host'];
+ links=RELAYS.map(u=>relayLink(u,subs,base+role,recv,up));
+ beat=setInterval(()=>{send();if(other&&Date.now()-heard>20000){other=null;otherId=null;fire()}},1000);
+ document.addEventListener('visibilitychange',wake);
+ tm=setTimeout(()=>done(false,links.some(l=>l.isUp())?'notfound':'network'),20000)})}};
+const NETERR={taken:'その合言葉は使用中です。',notfound:'部屋が見つかりません。合言葉と、相手がゲームの画面を開いたままかを確認してください。',timeout:'つながりませんでした。時間をおいて試してください。',load:'通信の準備に失敗しました。インターネット接続を確認してください。',browser:'このブラウザは通信対戦に対応していません。',network:'通信エラーが起きました。もう一度試してください。'};
 let roomP=null;
 function getRoom(){if(!roomP)roomP=(async()=>{try{if(window.claude&&typeof window.claude.use==='function')return await window.claude.use('room')}catch(e){}return null})();return roomP}
 const encLocal=()=>{const l=KB.l||ST.l,r=KB.r||ST.r,u=KB.u||ST.u,d=KB.d||ST.d,n=(d?0:u?6:3)+(l?1:r?3:2),b=(EDGE.p?1:0)|(EDGE.k?2:0)|(EDGE.s?4:0);EDGE.p=EDGE.k=EDGE.s=0;return(n-1)*8+b};
@@ -930,27 +966,30 @@ function sendInp(){const N=NET;if(!N.nr)return;const st=Math.max(0,N.lf-40);let 
  const p={inp:{m:N.id,s:st,a}};if(N.kk)p.k=N.kk;N.nr.presence(p).catch(()=>{})}
 function setNetStat(t){$('nStat').textContent=t}
 function others(){if(!NET.nr)return[];return NET.nr.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.v===1)}
+function verMismatch(P){return String(P.ver||'')!==VER}
 function onNet(){const N=NET,os=others();
  let o=null;if(N.role==='host')o=os.filter(p=>p.presence.role==='guest').sort((a,b)=>a.peer<b.peer?-1:1)[0];else o=os.find(p=>p.presence.role==='host');
  if(N.role==='guest'&&os.filter(p=>p.presence.role==='guest').length&&!N.oppPeer&&!o){}
  if(N.oppPeer&&(!o||o.peer!==N.oppPeer)){N.oppPeer=null;N.opp=null;if(N.run)netAbort('相手との接続が切れました')}
  if(!o){N.opp=null;renderNetRoom();return}
  N.oppPeer=o.peer;const P=o.presence,ci=P.ci|0;
- const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;N.opp={ci:ci>=0&&ci<CH.length?ci:0,rdy:P.rdy?1:0,im:P.im==='cmd'?'cmd':'btn',lo:Math.min(18,Math.max(-SX+18,num(P.lo,18))),hi:Math.max(W-18,Math.min(W+SX-18,num(P.hi,W-18)))};
+ const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;N.opp={ci:ci>=0&&ci<CH.length?ci:0,rdy:P.rdy?1:0,bad:verMismatch(P),im:P.im==='cmd'?'cmd':'btn',lo:Math.min(18,Math.max(-SX+18,num(P.lo,18))),hi:Math.max(W-18,Math.min(W+SX-18,num(P.hi,W-18)))};
+ if(!N.run&&verMismatch(P)){renderNetRoom();return}
  if(N.run&&P.inp&&P.inp.m===N.id){const st=Math.max(0,P.inp.s|0),a=String(P.inp.a||'');for(let i=0;i<a.length&&i<64;i++){const c=a.charCodeAt(i)-48;if(c>=0&&c<72&&N.rem[st+i]===undefined)N.rem[st+i]=c}}
  if(N.run&&P.k&&P.k.m===N.id&&N.hash[P.k.f]!==undefined&&N.hash[P.k.f]!==P.k.h)N.bad=true;
  if(N.role==='guest'&&!N.run&&mode==='net-lobby'&&N.rdy&&P.go&&typeof P.go==='object'&&P.go.id&&P.go.id!==N.lastGo&&(P.go.cB|0)===N.ci)startNet(P.go);
- if(N.role==='host'&&!N.run&&mode==='net-lobby'&&N.rdy&&N.opp.rdy){const go={lo:Math.max(EL,N.opp.lo),hi:Math.min(ER,N.opp.hi),id:Math.random().toString(36).slice(2,9),r:CFG.rounds,t:CFG.time,x:CFG.adv?1:0,d:N.delay,cA:N.ci,cB:N.opp.ci,imA:CFG.input,imB:N.opp.im};N.nr.presence({go}).catch(()=>{});startNet(go)}
+ if(N.role==='host'&&!N.run&&mode==='net-lobby'&&N.rdy&&N.opp.rdy){const go={lo:Math.max(EL,N.opp.lo),hi:Math.min(ER,N.opp.hi),id:Math.random().toString(36).slice(2,9),r:CFG.rounds,t:CFG.time,x:CFG.adv?1:0,d:N.nr.direct===false?Math.max(N.delay,12):N.delay,cA:N.ci,cB:N.opp.ci,imA:CFG.input,imB:N.opp.im};N.nr.presence({go}).catch(()=>{});startNet(go)}
  renderNetRoom()}
 function renderNetRoom(){const N=NET;if(!N.nr)return;
- $('nShow').textContent=N.code;
+ $('nShow').textContent=N.code;$('nShare').hidden=N.role!=='host';
  const op=$('nOpp');if(!N.opp){op.className='';op.textContent=N.role==='host'?'相手を待っています…（合言葉を伝えてください）':'部屋の相手を探しています…'}
+ else if(N.opp.bad){op.className='';op.textContent='相手とゲームのバージョンが違います。2人とも再読み込みしてください。'}
  else{op.className='ok';op.textContent='相手が入りました：'+CH[N.opp.ci].jp+(N.opp.rdy?'（準備OK）':'（キャラ選択中）')}
  for(const b of $('nChars').children)b.classList.toggle('on',+b.dataset.i===N.ci);
  $('nReady').textContent=N.rdy?'準備OK を取り消す':'準備OK';$('nReady').className='btn'+(N.rdy?' ghost':'');
  $('nDelayRow').style.display=N.role==='host'?'':'none';
  for(const b of $('nDelayRow').querySelectorAll('button'))b.classList.toggle('on',+b.dataset.d===N.delay)}
-function netPresence(){const N=NET;if(N.nr)N.nr.presence({v:1,role:N.role,ci:N.ci,im:CFG.input,lo:EL,hi:ER,rdy:N.rdy,go:null,inp:null,k:null}).catch(()=>{})}
+function netPresence(){const N=NET;if(N.nr)N.nr.presence({v:1,ver:VER,role:N.role,ci:N.ci,im:CFG.input,lo:EL,hi:ER,rdy:N.rdy,go:null,inp:null,k:null}).catch(()=>{})}
 async function enterRoom(code,role,tries){const N=NET,room=(await getRoom())||PEER;
  setNetStat(role==='host'?'部屋を作っています…':'部屋をさがしています…（最大15秒）');$('nCreate').disabled=$('nJoin').disabled=true;
  try{if(N.nr){await N.nr.leave().catch(()=>{});N.nr=null}N.nr=await room.join('senpu-'+code,role)}
@@ -958,7 +997,7 @@ async function enterRoom(code,role,tries){const N=NET,room=(await getRoom())||PE
  $('nCreate').disabled=$('nJoin').disabled=false;
  N.code=code;N.role=role;N.rdy=0;N.opp=null;N.oppPeer=null;N.ci=pick;
  N.nr.onPeers(()=>onNet(),e=>setNetStat('通信エラー：'+(e&&e.code||'')));
- netPresence();$('nStart').hidden=true;$('nRoom').hidden=false;setNetStat(role==='host'?'部屋を作りました。':'部屋に入りました。');mode='net-lobby';renderNetRoom()}
+ netPresence();$('nStart').hidden=true;$('nRoom').hidden=false;setNetStat(role==='host'?'合言葉を送ったら、この画面に戻って待ってください。':'部屋に入りました。');mode='net-lobby';renderNetRoom()}
 function startNet(go){const N=NET;N.id=String(go.id).slice(0,12);N.lastGo=N.id;N.d=Math.min(15,Math.max(3,go.d|0||8));N.sim=0;N.lf=N.d;N.loc={};N.rem={};N.wait=0;N.tick=0;N.hash={};N.kk=null;N.bad=false;
  for(let f=0;f<N.d;f++){N.loc[f]=32;N.rem[f]=32}
  N.buf=[{p:0,k:0,s:0},{p:0,k:0,s:0}];N.me=N.role==='host'?0:1;EDGE.p=EDGE.k=EDGE.s=0;
@@ -972,6 +1011,8 @@ function netEnd(w){const me=NET.me;music(w===me?'win':'lose');const o=CH[NET.me?
 function netAbort(t){if(!NET.run)return;netResult('中断',t,!!NET.opp)}
 function backToLobby(){const N=NET;N.rdy=0;N.run=false;netPresence();mode='net-lobby';$('pz').style.display='';show('net');music('select');renderNetRoom()}
 async function leaveNet(){const N=NET;N.run=false;if(N.nr){try{await N.nr.leave()}catch(e){}N.nr=null}N.role=null;$('pz').style.display='';toTitle()}
+$('nShare').onclick=()=>{ui();const text='旋風ファイターズで対戦しよう！ 合言葉：'+NET.code+'\n'+location.origin+location.pathname,say=t=>{const b=$('nShare');b.textContent=t;setTimeout(()=>b.textContent='合言葉を送る',2000)};
+ if(navigator.share)navigator.share({text}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>say('コピーしました')).catch(()=>say('コピーできません'));else say('コピーできません')};
 function openNet(){mode='net-lobby';show('net');music('select');$('nStart').hidden=true;$('nRoom').hidden=!NET.nr;
  if(NET.nr){renderNetRoom();return}
  setNetStat('接続を確認しています…');getRoom().then(r=>{if(mode!=='net-lobby')return;setNetStat('部屋を作るか、相手から聞いた合言葉を入れてください。');$('nStart').hidden=false})}
@@ -983,7 +1024,12 @@ $('nJoin').onclick=()=>{const v=$('nCode').value.replace(/[^0-9]/g,'');if(v.leng
 $('nReady').onclick=()=>{ui();NET.rdy=NET.rdy?0:1;NET.nr&&NET.nr.presence({rdy:NET.rdy,lo:EL,hi:ER,go:null}).catch(()=>{});renderNetRoom();onNet()};
 $('nBack').onclick=()=>{ui('back');leaveNet()};
 if(VER)$('ver').textContent='v'+VER;
+function checkUpdate(){if(!VER||!/\.github\.io$/.test(location.hostname))return;
+ fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const v=(/game\.js\?v=([0-9.]+)/.exec(h)||[])[1];
+  if(v&&v!==VER&&mode==='title'&&sessionStorage.getItem('senpu.up')!==v){sessionStorage.setItem('senpu.up',v);location.replace(location.pathname+'?v='+v)}}).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 fit();applyPad();demo();music('title');requestAnimationFrame(frame);
+try{checkUpdate()}catch(e){}
 for(const ev of['pointerdown','touchend','keydown'])document.addEventListener(ev,()=>au(),true);
 if(document.fonts)document.fonts.load('16px "Press Start 2P"').then(()=>document.fonts.load('16px "DotGothic16"')).then(()=>{CH.forEach((c,i)=>portrait(cards.children[i].querySelector('canvas'),i,c.idle,0,BGC[i]))}).catch(()=>{});
 }

@@ -3,7 +3,7 @@
 iPhone横画面向けのオリジナル2D格闘ゲーム。静的サイト（ビルド不要・外部ライブラリなし。通信対戦のPeerJSのみ必要時に読み込み）。
 GitHub Pages（`main` ブランチのルート）で公開。claude.ai のアーティファクトにも同じものを公開している
 （slug d1bdb37e-8d28-4f6c-b74d-1757632b2336。index.html・style.css・game.js の3つを publish_files で公開）。
-通信対戦は、claude.ai版では room 機能（`{room:{}}`）、それ以外（GitHub Pages）では PeerJS/WebRTC（unpkg から読み込み、公開PeerJSサーバー経由、game.js の `PEER`）を使う。どちらも同じ presence 形式のAPIで動く。
+通信対戦は、claude.ai版では room 機能（`{room:{}}`）、それ以外（GitHub Pages）では game.js の `PEER`：公開MQTT中継2つ（broker.emqx.io / broker.hivemq.com）と PeerJS/WebRTC の直接接続に同じ内容を送り、先に届いた方を使う（PeerJSのTURNサーバーは名前解決できないため、離れた回線は中継が頼り）。どちらも同じ presence 形式のAPIで動く。
 
 ## ルール
 - キャラ・ステージ・曲はオリジナルにする（既存ゲームの名前・キャラ・絵・曲を再現しない）。外部の音声素材は CC0 のものだけを使い、CREDITS.md に出典を記録する（`sounds/`。読み込み前は合成音で代用）。
