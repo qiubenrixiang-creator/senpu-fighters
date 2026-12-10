@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>旋風ファイターズ</title>
+<meta name="claude:search" content="A retro pixel-art 2D fighting game made for playing on a phone held sideways. Pick one of six original fighters from Japan, Korea, Mexico, Morocco, Thailand and Scotland, each with three special moves and a super, then beat the others in arcade mode. Includes a settings screen for button or command-style special inputs, CPU difficulty, button size and side, rounds and time. Arcade versus fighter in the style of 90s street brawling games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1.3.0">
+</head>
+<body>
+<canvas id="c" width="480" height="270"></canvas>
+
+<div id="title" class="scr on" style="background:linear-gradient(90deg,rgba(7,5,13,.25),rgba(7,5,13,.7) 30%,rgba(7,5,13,.7) 70%,rgba(7,5,13,.25))">
+  <div class="logo"><span class="l1">旋風</span><span class="l2">ファイターズ</span><span class="en">SENPU FIGHTERS</span></div>
+  <div class="row"><button class="btn blink" id="go">タップしてスタート</button><button class="btn ghost" id="toNet">通信対戦</button><button class="btn ghost" id="toCfg">設定</button></div>
+  <p class="hint">1人用アーケードモード ・ 5人抜きで全国制覇 <span id="ver" style="opacity:.6"></span></p>
+</div>
+
+<div id="sel" class="scr dim">
+  <h2>ファイターを選べ</h2>
+  <div id="cards"></div>
+  <div id="det"></div>
+  <div class="row"><button class="btn ghost" id="selBack">もどる</button><button class="btn" id="selOk">このファイターで戦う</button></div>
+</div>
+
+<div id="vs" class="scr dim">
+  <div class="vsrow">
+    <div class="vsc"><canvas id="vsA" width="96" height="96"></canvas><span id="vsAn"></span></div>
+    <div class="vsx">VS</div>
+    <div class="vsc"><canvas id="vsB" width="96" height="96"></canvas><span id="vsBn"></span></div>
+  </div>
+  <h2 id="vsS"></h2>
+  <p class="hint" id="vsStep"></p>
+</div>
+
+<div id="res" class="scr dim">
+  <div id="resT"></div>
+  <p id="resQ"></p>
+  <h2 id="resS"></h2>
+  <div class="row" id="resB"></div>
+</div>
+
+<div id="pause" class="scr dim">
+  <h2>ポーズ</h2>
+  <div id="pmv"></div>
+  <div class="row"><button class="btn" id="resume">つづける</button><button class="btn ghost" id="pCfg">設定</button><button class="btn ghost" id="quit">タイトルへ</button></div>
+  <p class="hint" id="ctl2"></p>
+</div>
+
+<div id="net" class="scr dim">
+  <h2>通信対戦（お試し版）</h2>
+  <div class="box">
+    <p class="hint" id="nStat">接続を確認しています…</p>
+    <div id="nStart" class="row" hidden><button class="btn" id="nCreate">部屋を作る</button><input id="nCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" aria-label="合言葉（4桁の数字）"><button class="btn ghost" id="nJoin">合言葉で入る</button></div>
+    <div id="nRoom" hidden style="width:100%;display:grid;gap:6px;justify-items:center">
+      <div class="ncode">合言葉<b id="nShow"></b></div>
+      <p id="nOpp"></p>
+      <div class="nchars" id="nChars"></div>
+      <div class="row" id="nDelayRow"></div>
+      <button class="btn" id="nReady">準備OK</button>
+    </div>
+  </div>
+  <div class="row"><button class="btn ghost" id="nBack">もどる</button></div>
+  <p class="hint">相手もclaude.aiにログインしてこのページを開いている必要があります。部屋を作った人が合言葉を伝えてください。通信が遅れると動きが一瞬止まることがあります。</p>
+</div>
+
+<div id="cfg" class="scr dim">
+  <h2>設定</h2>
+  <div class="cfgl" id="cfgL"></div>
+  <button class="btn" id="cfgOk">決定</button>
+</div>
+
+<div id="pad">
+  <div id="sz"><div id="stick"><div id="knob"></div></div></div>
+  <div class="b" id="bP" data-k="p">P<small>パンチ</small></div>
+  <div class="b" id="bK" data-k="k">K<small>キック</small></div>
+  <div class="b" id="bS" data-k="s">SP<small>必殺技</small></div>
+  <button id="pz" aria-label="ポーズ">II</button>
+</div>
+
+<div id="rot"><div class="ph"></div><div>iPhoneを横向きにしてね</div><small>画面の縦向きロックがオンの場合は<br>コントロールセンターで解除してください</small></div>
+
+<script src="game.js?v=1.3.0"></script>
+</body>
+</html>
