@@ -324,8 +324,12 @@ function stageFx(i,t){
 
 /* ---------- audio ---------- */
 let AC=null,NB=null,OUT=null,BGG=null,BGM=null,want=null,nextT=0,step=0,drone=[],duck=1;
-function au(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const cp=AC.createDynamicsCompressor();cp.connect(AC.destination);OUT=AC.createGain();OUT.connect(cp);BGG=AC.createGain();BGG.connect(cp);setInterval(sched,25)}
- OUT.gain.value=CFG.se;BGG.gain.value=CFG.bgm*duck;if(AC.state!=='running')AC.resume();if(want&&!BGM)startSong(want)}catch(e){}}
+function au(){try{if(!AC){if(!CFG.se&&!CFG.bgm)return;AC=new(window.AudioContext||window.webkitAudioContext)();const cp=AC.createDynamicsCompressor();cp.connect(AC.destination);OUT=AC.createGain();OUT.connect(cp);BGG=AC.createGain();BGG.connect(cp);setInterval(sched,25)}
+ applyVol();if(want&&!BGM)startSong(want)}catch(e){}}
+/* "off" must really be silent: iOS can ignore plain .value changes, so clear the schedule, stop the sources and sleep the device */
+function setGain(n,v){const t=AC.currentTime;n.gain.cancelScheduledValues(t);n.gain.setValueAtTime(v,t)}
+function applyVol(){if(!AC)return;setGain(OUT,CFG.se);setGain(BGG,CFG.bgm*duck);if(!CFG.bgm)stopSong();
+ if(!CFG.se&&!CFG.bgm){if(AC.state==='running')AC.suspend()}else if(AC.state!=='running'&&!document.hidden)AC.resume()}
 function nbuf(){if(!NB){NB=AC.createBuffer(1,AC.sampleRate|0,AC.sampleRate);const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}return NB}
 function osc(ty,f,t,d,v,dest,o){o=o||{};const s=AC.createOscillator(),n=AC.createGain(),a=o.a||.004;s.type=ty;
  s.frequency.setValueAtTime(o.bend?f*Math.pow(2,o.bend/12):f,t);if(o.bend)s.frequency.exponentialRampToValueAtTime(f,t+(o.bt||.04));if(o.to)s.frequency.exponentialRampToValueAtTime(Math.max(20,o.to),t+d);if(o.det)s.detune.value=o.det;
@@ -368,8 +372,8 @@ const SFX={
  gb:()=>{nz(.22,.7,900,.6);tn(420,90,.28,'sawtooth',.13)},
  roar:()=>{tn(110,90,1,'sawtooth',.15);tn(165,140,1,'sawtooth',.08);tn(220,200,1,'square',.05);nz(1,.4,300,.4)}
 };
-function sfx(k){if(!AC||(M&&M.demo&&mode!=='fight'))return;try{SFX[k]()}catch(e){}}
-function kiai(c,big){if(!AC||(M&&M.demo&&mode!=='fight'))return;try{const f=c.vp*(big?1.25:1),t=AC.currentTime;osc('square',f,t,big?.24:.13,.06,OUT,{to:f*.55,lp:2400});osc('sawtooth',f*1.5,t,big?.2:.1,.025,OUT,{to:f*.8,lp:1800})}catch(e){}}
+function sfx(k){if(!AC||!CFG.se||(M&&M.demo&&mode!=='fight'))return;try{SFX[k]()}catch(e){}}
+function kiai(c,big){if(!AC||!CFG.se||(M&&M.demo&&mode!=='fight'))return;try{const f=c.vp*(big?1.25:1),t=AC.currentTime;osc('square',f,t,big?.24:.13,.06,OUT,{to:f*.55,lp:2400});osc('sawtooth',f*1.5,t,big?.2:.1,.025,OUT,{to:f*.8,lp:1800})}catch(e){}}
 const ui=(k)=>{au();sfx(k||'sel')};
 /* music: tiny step sequencer */
 const NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -425,13 +429,13 @@ function sched(){if(!AC||!BGM||AC.state!=='running')return;const S=BGM,sd=60/S.b
   play(S.L,S.li);play(S.B,'bass');play(S.H,S.hi);
   if(S.dr)for(const p of S.dr){const ch=p[step%p.length];if(DR[ch])DR[ch](nextT)}
   nextT+=sd;step++}}
-function stopSong(){BGM=null;if(!AC)return;for(const[o,gn]of drone){try{gn.gain.setTargetAtTime(.0001,AC.currentTime,.05);o.stop(AC.currentTime+.4)}catch(e){}}drone=[]}
-function startSong(name){stopSong();const S=SONGS[name];if(!S)return;
+function stopSong(){BGM=null;if(!AC)return;for(const[o,gn]of drone){try{setGain(gn,0);o.stop();gn.disconnect()}catch(e){}}drone=[]}
+function startSong(name){stopSong();const S=SONGS[name];if(!S||!CFG.bgm)return;
  if(!S.L){S.L=parse(S.lead.join(' '));if(S.roots)S.B=S.roots.flatMap(r=>BP[S.bass].map(x=>x==='-'?-1:x==='.'?-2:midi(r)+x));if(S.harm)S.H=parse(S.harm.join(' '))}
  BGM=S;step=0;nextT=AC.currentTime+.06;
  if(S.drone)for(const n of S.drone){const o=AC.createOscillator(),gn=AC.createGain(),b=AC.createBiquadFilter();o.type='sawtooth';o.frequency.value=hz(midi(n));b.type='lowpass';b.frequency.value=900;gn.gain.setValueAtTime(.0001,AC.currentTime);gn.gain.exponentialRampToValueAtTime(.022,AC.currentTime+.5);o.connect(b).connect(gn).connect(BGG);o.start();drone.push([o,gn])}}
 function music(name){want=name;if(!AC)return;if(BGM&&BGM.name===name)return;try{startSong(name)}catch(e){}}
-function setDuck(v){duck=v;if(BGG)BGG.gain.setTargetAtTime(CFG.bgm*duck,AC.currentTime,.08)}
+function setDuck(v){duck=v;if(BGG)setGain(BGG,CFG.bgm*duck)}
 
 /* ---------- game state ---------- */
 let mode='title',M=null,PR=[],FX=[],stop=0,shake=0,freeze=0,frz=null,fc=0,pick=0,ladder=[],li=0,msgS='',msgT=0,cfgBack='title';
@@ -583,14 +587,14 @@ addEventListener('keyup',e=>{if(KM[e.code])KB[KM[e.code]]=0});
 const pad=$('pad'),sz=$('sz'),stick=$('stick'),knob=$('knob');let sid=null,sx=0,sy=0;
 function restStick(){const r=sz.getBoundingClientRect();stick.style.left=(CFG.layout==='l'?r.width-96:96)+'px';stick.style.top=(r.height-86)+'px';knob.style.transform=''}
 function stickAt(cx,cy){const r=sz.getBoundingClientRect();stick.style.left=(cx-r.left)+'px';stick.style.top=(cy-r.top)+'px'}
-sz.addEventListener('pointerdown',e=>{e.preventDefault();au();sid=e.pointerId;pk=0;off=0;try{sz.setPointerCapture(sid)}catch(_){}sx=e.clientX;sy=e.clientY;stickAt(sx,sy)});
+sz.addEventListener('pointerdown',e=>{e.preventDefault();au();sid=e.pointerId;pk=0;off=0;eng=0;try{sz.setPointerCapture(sid)}catch(_){}sx=e.clientX;sy=e.clientY;stickAt(sx,sy)});
 sz.addEventListener('pointermove',e=>{if(e.pointerId!==sid)return;let dx=e.clientX-sx,dy=e.clientY-sy;const d=Math.hypot(dx,dy);
  if(d>44){sx+=dx*(1-44/d)*.6;sy+=dy*(1-44/d)*.6;stickAt(sx,sy);dx=e.clientX-sx;dy=e.clientY-sy}
  const dd=Math.hypot(dx,dy),k=Math.min(1,40/(dd||1));knob.style.transform=`translate(${dx*k}px,${dy*k}px)`;
- if(dd<14){pk=0;off=0;ST.l=ST.r=ST.u=ST.d=0;return}
- const ax=Math.abs(dx);if(off){if(ax>low+12){off=0;pk=ax}else low=Math.min(low,ax)}else{pk=Math.max(pk,ax);if(pk>24&&ax<pk*.6){off=1;low=ax}}
+ if(dd<14){pk=0;off=0;eng=0;ST.l=ST.r=ST.u=ST.d=0;return}
+ const ax=Math.abs(dx);const now=performance.now();if(!eng)eng=now;if(off){if(ax>low+12){off=0;pk=ax;eng=now}else low=Math.min(low,ax)}else{pk=Math.max(pk,ax);if(pk>24&&ax<pk*.6&&now-eng<170){off=1;low=ax}}
  ST.r=!off&&dx>dd*.38?1:0;ST.l=!off&&dx<-dd*.38?1:0;ST.u=dy<-dd*.45?1:0;ST.d=dy>dd*.5?1:0});
-let pk=0,low=0,off=0;
+let pk=0,low=0,off=0,eng=0;
 const sEnd=e=>{if(e.pointerId!==sid)return;sid=null;ST.l=ST.r=ST.u=ST.d=0;restStick()};
 sz.addEventListener('pointerup',sEnd);sz.addEventListener('pointercancel',sEnd);
 for(const b of document.querySelectorAll('.b')){
@@ -791,7 +795,7 @@ function openCfg(from){cfgBack=from;mode='cfg';buildCfg();show('cfg')}
 $('toCfg').onclick=()=>{ui();openCfg('title')};
 $('pCfg').onclick=()=>{ui();openCfg('pause')};
 $('cfgOk').onclick=()=>{ui();applyPad();if(cfgBack==='pause'){mode='fight';togglePause()}else{mode='title';show('title')}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='fight')togglePause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='fight')togglePause();if(AC)AC.suspend()}else applyVol()});
 function fit(){VW=Math.max(W,Math.min(SW,Math.round(H*innerWidth/innerHeight/2)*2));OX=(VW-W)/2;if(cv.width!==VW)cv.width=VW;const s=Math.min(innerWidth/VW,innerHeight/H);cv.style.width=Math.floor(VW*s)+'px';cv.style.height=Math.floor(H*s)+'px';
  const cs=getComputedStyle(document.documentElement),gap=(innerWidth-VW*s)/2,ins=v=>Math.max(0,(parseFloat(cs.getPropertyValue(v))||0)-gap)/s;
  EL=Math.round(-OX+Math.max(18,ins('--sal')+14));ER=Math.round(W+OX-Math.max(18,ins('--sar')+14));restStick()}
