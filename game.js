@@ -325,7 +325,7 @@ function stageFx(i,t){
 /* ---------- audio ---------- */
 let AC=null,NB=null,OUT=null,BGG=null,BGM=null,want=null,nextT=0,step=0,drone=[],duck=1;
 function au(){try{if(!AC){if(!CFG.se&&!CFG.bgm)return;AC=new(window.AudioContext||window.webkitAudioContext)();const cp=AC.createDynamicsCompressor();cp.connect(AC.destination);OUT=AC.createGain();OUT.connect(cp);BGG=AC.createGain();BGG.connect(cp);setInterval(sched,25)}
- applyVol();if(want&&!BGM)startSong(want)}catch(e){}}
+ loadSounds();applyVol();if(want&&!BGM)startSong(want)}catch(e){}}
 /* "off" must really be silent: iOS can ignore plain .value changes, so clear the schedule, stop the sources and sleep the device */
 function setGain(n,v){const t=AC.currentTime;n.gain.cancelScheduledValues(t);n.gain.setValueAtTime(v,t)}
 function applyVol(){if(!AC)return;setGain(OUT,CFG.se);setGain(BGG,CFG.bgm*duck);if(!CFG.bgm)stopSong();
@@ -372,8 +372,38 @@ const SFX={
  gb:()=>{nz(.22,.7,900,.6);tn(420,90,.28,'sawtooth',.13)},
  roar:()=>{tn(110,90,1,'sawtooth',.15);tn(165,140,1,'sawtooth',.08);tn(220,200,1,'square',.05);nz(1,.4,300,.4)}
 };
-function sfx(k){if(!AC||!CFG.se||(M&&M.demo&&mode!=='fight'))return;try{SFX[k]()}catch(e){}}
-function kiai(c,big){if(!AC||!CFG.se||(M&&M.demo&&mode!=='fight'))return;try{const f=c.vp*(big?1.25:1),t=AC.currentTime;osc('square',f,t,big?.24:.13,.06,OUT,{to:f*.55,lp:2400});osc('sawtooth',f*1.5,t,big?.2:.1,.025,OUT,{to:f*.8,lp:1800})}catch(e){}}
+/* recorded sounds: Kenney (kenney.nl), CC0 - see CREDITS.md. Synth sounds remain the fallback while loading. */
+const SMP={hit:[['hit0','hit1','hit2'],.55,1],mid:[['big0','big1'],.65,1.08],big:[['big2','big0'],.85,.86],block:[['block0','block1'],.45,1],
+ slam:[['slam0'],.9,.9],land:[['land0'],.5,1],gb:[['gb0'],.7,1],parry:[['parry0'],.55,1.1],armor:[['armor0'],.5,1],ko:[['ko0'],.7,1]};
+const CALLS=['round_1','round_2','round_3','round_4','round_5','final_round','fight','time','you_win','you_lose','flawless_victory','prepare_yourself'];
+const BUF={};let loading=0;
+function loadSounds(){if(loading||!AC)return;loading=1;const v=document.querySelector('script[src*="game.js"]').src.split('v=')[1]||'';
+ for(const n of [...new Set(Object.values(SMP).flatMap(x=>x[0])),...CALLS.map(n=>'v_'+n)])
+  fetch('sounds/'+n+'.wav?v='+v).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>AC.decodeAudioData(a,b=>{BUF[n]=b},()=>{})).catch(()=>{})}
+function play(n,vol,rate){const b=BUF[n];if(!b||!AC)return false;const sc=AC.createBufferSource(),gn=AC.createGain();sc.buffer=b;sc.playbackRate.value=rate||1;gn.gain.value=vol;sc.connect(gn).connect(OUT);sc.start();return true}
+const quiet=()=>!AC||!CFG.se||(M&&M.demo&&mode!=='fight');
+function sfx(k){if(quiet())return;try{const m=SMP[k];if(m){const[names,vol,rate]=m;
+  if(play(names[Math.floor(Math.random()*names.length)],vol,rate*(.95+Math.random()*.1))){if(k==='big'||k==='slam')tn(90,32,.28,'sine',.28);return}}
+ SFX[k]()}catch(e){}}
+/* announcer */
+function say(n){if(quiet()||(M&&M.demo))return false;try{return play('v_'+n,.9,1)}catch(e){return false}}
+const VOW={a:[800,1250],i:[320,2300],u:[350,900],e:[500,1900],o:[480,850]};
+/* one syllable: pitch from f0 to f1, vowel gliding v0 -> v1 */
+function syl(c,t,d,f0,f1,v0,v1,vol,vib){const fem=c.vp>=380,k=fem?1.17:1,base=fem?c.vp*.62:Math.max(95,c.vp*.72),o=AC.createOscillator(),g=AC.createGain();
+ o.type='sawtooth';o.frequency.setValueAtTime(base*f0,t);o.frequency.exponentialRampToValueAtTime(base*f1,t+d);
+ if(vib){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=9;lg.gain.value=base*.045;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+d)}
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.018);g.gain.setValueAtTime(vol*.85,t+d*.65);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(OUT);
+ [0,1].forEach(n=>{const b=AC.createBiquadFilter(),m=AC.createGain();b.type='bandpass';b.Q.value=n?9:6;b.frequency.setValueAtTime(VOW[v0][n]*k,t);b.frequency.linearRampToValueAtTime(VOW[v1||v0][n]*k,t+d*.8);m.gain.value=n?.7:1;o.connect(b).connect(m).connect(g)});
+ o.start(t);o.stop(t+d+.02);noise(t,.04,vol*.35,2400*k,'bandpass',1,OUT)}
+function voice(c,kind){if(quiet())return;try{const t=AC.currentTime+.01;
+ if(kind==='s')syl(c,t,.2,1.25,.95,'a','a',.5);
+ else if(kind==='f'){syl(c,t,.11,1.05,1.15,'e','e',.45);syl(c,t+.13,.2,1.35,1.2,'i','a',.5)}
+ else if(kind==='d'){syl(c,t,.1,.9,.85,'u','u',.45);syl(c,t+.12,.16,1,.75,'o','u',.45)}
+ else if(kind==='x'){syl(c,t,.18,.95,1.1,'u','o',.5);syl(c,t+.2,.6,1.45,1.25,'o','a',.65,1)}
+ else if(kind==='atk')syl(c,t,.1,1.15,.9,'e','a',.28);
+ else if(kind==='hurt')syl(c,t,.14,1.05,.7,'u','o',.38);
+ else if(kind==='ko')syl(c,t,.8,1.2,.55,'a','o',.55,1);
+ else if(kind==='win'){syl(c,t,.14,1.1,1.2,'i','e',.45);syl(c,t+.18,.36,1.45,1.3,'a','a',.55,1)}}catch(e){}}
 const ui=(k)=>{au();sfx(k||'sel')};
 /* music: tiny step sequencer */
 const NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -476,6 +506,7 @@ function hit(a,d,bx,dmg,h,kb,o){
  d.hp=Math.max(0,d.hp-dmg);gain(a,dmg*1.6);gain(d,dmg*.9);d.flash=6;d.t=0;d.atk=null;d.blk=0;
  if(o.kd||!gr||d.hp<=0)knock(d,sg);
  else{d.st='stun';d.stun=o.hs||15;d.cr=cr;d.vx=sg*kb}
+ if(d.hp<=0)voice(d.c,'ko');else if(dmg>9)voice(d.c,'hurt');
  spark(px,py,dmg>9?'#ffb347':'#fff3a0',dmg>9?14:9);sfx(dmg>9?'big':dmg>=7?'mid':'hit');stop=dmg>9?8:5;shake=dmg>9?6:3;hype=1;
  return 2;
 }
@@ -493,12 +524,12 @@ function resolveMv(f,I){
  return null;
 }
 function startSp(f,mv){const m=f.c.mv[mv];if(M&&M.tut&&f===M.A)M.tut.c['sp'+mv]=1;f.st='sp';f.t=0;f.hd=0;f.vx=0;f.m=m;f.mk=mv;f.armor=m.armor?1:0;f.thr=0;f.bonus=f.player&&(f.imode||CFG.input)==='cmd'?1.1:1;
- kiai(f.c,mv==='x');if(mv==='x'){f.gauge=0;freeze=40;frz=f;sfx(m.ty==='screen'?'roar':'super')}else{const se={dash:'dash',drop:'leap',rise:'rise',counter:'stance',sway:'sway',throw:'grab'}[m.ty];if(se)sfx(se)}}
+ voice(f.c,mv);if(mv==='x'){f.gauge=0;freeze=40;frz=f;sfx(m.ty==='screen'?'roar':'super')}else{const se={dash:'dash',drop:'leap',rise:'rise',counter:'stance',sway:'sway',throw:'grab'}[m.ty];if(se)sfx(se)}}
 function act(f,o,I){
  f.dir=o.x>=f.x?1:-1;
  const fw=f.dir>0?I.r:I.l,bk=f.dir>0?I.l:I.r;f.guard=!!bk;
  if(I.s){I.used=1;const mv=I.mv||resolveMv(f,I);if(mv&&(mv!=='x'||f.gauge>=100)){startSp(f,mv);return}}
- if(I.p||I.k){I.used=1;f.atk=(I.d?'c':'')+(I.p?'P':'K');f.st='atk';f.t=0;f.hd=0;return}
+ if(I.p||I.k){I.used=1;if(I.k)voice(f.c,'atk');f.atk=(I.d?'c':'')+(I.p?'P':'K');f.st='atk';f.t=0;f.hd=0;return}
  if(I.u){f.st='jump';f.vy=-6.4;f.vx=(fw?2.3:bk?-2.3:0)*f.dir;f.atk=null;f.aa=0;f.t=0;sfx('jump');return}
  if(I.d){f.st='crouch';f.vx=0;return}
  if(fw||bk){f.st='walk';f.vx=(fw?1:-.7)*f.c.spd*f.dir}else{f.st='idle';f.vx=0}
@@ -622,16 +653,16 @@ function fightStep(){
  for(const p of PR)for(const q of PR)if(p!==q&&p.o!==q.o&&!p.dead&&!q.dead&&Math.abs(p.x-q.x)<p.r+q.r&&Math.abs(p.y-q.y)<p.r+q.r){if(p.s&&!q.s)q.dead=1;else if(q.s&&!p.s)p.dead=1;else p.dead=q.dead=1;spark((p.x+q.x)/2,p.y,'#bfe9ff',10)}
  PR=PR.filter(p=>!p.dead);
  push(A,B);
- if(M.ph==='intro'){if(M.pt===2){msg('ROUND '+M.round,68);sfx('round')}if(M.pt===70){msg('FIGHT!',40);sfx('go')}if(M.pt>=92)M.ph='fight'}
+ if(M.ph==='intro'){if(M.pt===2){msg('ROUND '+M.round,68);const last=M.need>1&&M.wins[0]===M.need-1&&M.wins[1]===M.need-1;if(!say(last?'final_round':'round_'+Math.min(5,M.round)))sfx('round')}if(M.pt===70){msg('FIGHT!',40);if(!say('fight'))sfx('go')}if(M.pt>=92)M.ph='fight'}
  else if(M.ph==='fight'&&M.train)trainTick(A,B);
  else if(M.ph==='fight'){
   if(++M.tick>=60){M.tick=0;M.time--;if(M.time<=5&&M.time>0)sfx('warn')}
   if(A.hp<=0||B.hp<=0){M.ph='ko';M.pt=0;M.slow=54;msg('K.O.',110);sfx('ko');shake=8}
-  else if(M.time<=0){M.ph='ko';M.pt=0;msg('TIME',90)}
+  else if(M.time<=0){M.ph='ko';M.pt=0;msg('TIME',90);say('time')}
  }else if(M.ph==='ko'){
   const w=winner();
   if(M.pt>=80&&!M.won){const F=w===0?A:w===1?B:null;if(!F)M.won=1;else if(F.y>=GY&&['idle','walk','crouch','rec','stun','atk','sp'].includes(F.st)){F.st='win';F.t=0;F.vx=0;M.won=1;
-   const me=M.me||0;msg(M.demo?(w?'P2':'P1')+' WINS':(w===me?'YOU WIN':'YOU LOSE'),90);if(w===me&&F.hp===F.c.hp&&!M.demo)setTimeout(()=>msg('PERFECT!',60),900)}}
+   const me=M.me||0;msg(M.demo?(w?'P2':'P1')+' WINS':(w===me?'YOU WIN':'YOU LOSE'),90);if(!M.demo){say(w===me?'you_win':'you_lose');voice(F.c,'win')}if(w===me&&F.hp===F.c.hp&&!M.demo)setTimeout(()=>{msg('PERFECT!',60);say('flawless_victory')},900)}}
   if(M.pt>=190){if(w>=0)M.wins[w]++;if(M.wins[0]>=M.need||M.wins[1]>=M.need||M.round>=M.need*2+1)endMatch(M.wins[0]>M.wins[1]?0:1);else{M.round++;resetRound()}}
  }
  for(const f of[A,B]){if(f.comboT>0)f.comboT--}
@@ -780,7 +811,7 @@ function startVs(){music('select');
  mode='vs';const o=ladder[li];newMatch(pick,o,false);M.ph='intro';M.pt=-1;
  portrait($('vsA'),pick,CH[pick].intro,0,BGC[pick]);portrait($('vsB'),o,CH[o].intro,1,BGC[o]);
  $('vsAn').textContent=CH[pick].n;$('vsBn').textContent=CH[o].n;$('vsS').textContent='STAGE：'+STG[o];$('vsStep').textContent=`第${li+1}戦 / 全${ladder.length}戦 ・ ${CH[o].jp}（${CH[o].from}・${CH[o].sty}）`;
- show('vs');clearTimeout(vsTimer);vsTimer=setTimeout(beginFight,2300);
+ show('vs');say('prepare_yourself');clearTimeout(vsTimer);vsTimer=setTimeout(beginFight,2300);
 }
 function beginFight(){if(mode!=='vs')return;mode='fight';show('');$('pz').style.display='';pad.classList.add('on');if(!coarse)for(const id of['sz','bP','bK','bS'])$(id).style.display='none';PQ.p=PQ.k=PQ.s=0;applyPad();setDuck(1);music('st'+M.stage)}
 $('vs').onclick=()=>{clearTimeout(vsTimer);beginFight()};

@@ -6,7 +6,7 @@ GitHub Pages（`main` ブランチのルート）で公開。claude.ai のアー
 通信対戦は、claude.ai版では room 機能（`{room:{}}`）、それ以外（GitHub Pages）では PeerJS/WebRTC（unpkg から読み込み、公開PeerJSサーバー経由、game.js の `PEER`）を使う。どちらも同じ presence 形式のAPIで動く。
 
 ## ルール
-- キャラ・ステージ・曲・効果音はすべてオリジナルにする（既存ゲームの名前・キャラ・絵・曲を再現しない）。
+- キャラ・ステージ・曲はオリジナルにする（既存ゲームの名前・キャラ・絵・曲を再現しない）。外部の音声素材は CC0 のものだけを使い、CREDITS.md に出典を記録する（`sounds/`。読み込み前は合成音で代用）。
 - ユーザーは日本語を話す。画面の文字も報告も日本語で書く。
 - 更新のたびに `node tools/bump.js X.Y.Z "内容"`（index.html の `?v=` と CHANGELOG を更新）→ commit → push。
 - テスト用の一時コードは本物のコードと同じ行に書かない。公開前に `node tools/check.js` が通ること（v1.4.0 はテスト用の行と一緒にゲームループを消して動かなくなった）。
