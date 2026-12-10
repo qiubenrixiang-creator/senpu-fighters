@@ -17,7 +17,8 @@
 | `game.js` | ゲーム本体（キャラ・技・ステージ・音・CPU・通信対戦） |
 | `CHANGELOG.md` | 更新履歴 |
 | `tools/serve.js` | パソコンで試すための簡易サーバー |
-| `tools/bump.js` | バージョン番号を上げる道具 |
+| `tools/bump.js` | バージョン番号を上げる道具（先に自動チェックを実行） |
+| `tools/check.js` | 公開前の自動チェック（テスト用コードの消し忘れ・動かなくなる不具合など） |
 
 `game.js` の中は `/* ---------- 〇〇 ---------- */` の見出しで区切ってあります（settings／moves & fighters／drawing a fighter／stages／audio／game state／CPU／input／loop／render／screens／online versus）。
 

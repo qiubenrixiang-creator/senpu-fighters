@@ -3,6 +3,7 @@
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const [ver, note] = process.argv.slice(2);
+require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'check.js')], { stdio: 'inherit' });
 if (!/^\d+\.\d+\.\d+$/.test(ver || '')) { console.error('バージョンを 1.4.0 の形で指定してください'); process.exit(1); }
 const idx = path.join(root, 'index.html');
 const html = fs.readFileSync(idx, 'utf8');

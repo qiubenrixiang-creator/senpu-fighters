@@ -9,6 +9,7 @@ Published on GitHub Pages from the `main` branch root. Also mirrored as a claude
 - Characters, stages, music and SE must stay original (no recreation of existing games' names, characters, art or music).
 - The user speaks Japanese; UI text is Japanese.
 - Every release: `node tools/bump.js X.Y.Z "note"` (updates `?v=` in index.html + CHANGELOG), then commit and push.
+- Never put temporary test hooks on the same line as real code; `node tools/check.js` must pass before release (v1.4.0 shipped without the game loop because a hook line was deleted).
 - Test locally with `node tools/serve.js` (http://localhost:5173/), at a phone-landscape viewport such as 844x390.
 
 ## Code map (game.js, one block-scoped script)
