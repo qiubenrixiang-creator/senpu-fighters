@@ -9,4 +9,4 @@
 
 ライセンス：Creative Commons Zero（CC0） http://creativecommons.org/publicdomain/zero/1.0/
 
-キャラクターの掛け声と曲は、このゲームのコードで合成しているオリジナルです。
+曲と一部の効果音は、このゲームのコードで合成しているオリジナルです。

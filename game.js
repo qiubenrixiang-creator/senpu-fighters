@@ -387,23 +387,6 @@ function sfx(k){if(quiet())return;try{const m=SMP[k];if(m){const[names,vol,rate]
  SFX[k]()}catch(e){}}
 /* announcer */
 function say(n){if(quiet()||(M&&M.demo))return false;try{return play('v_'+n,.9,n.includes('round')?1.25:1)}catch(e){return false}}
-const VOW={a:[800,1250],i:[320,2300],u:[350,900],e:[500,1900],o:[480,850]};
-/* one syllable: pitch from f0 to f1, vowel gliding v0 -> v1 */
-function syl(c,t,d,f0,f1,v0,v1,vol,vib){const fem=!!c.fem,k=fem?1.17:1,base=fem?c.vp*.62:Math.max(95,c.vp*.72),o=AC.createOscillator(),g=AC.createGain();
- o.type='sawtooth';o.frequency.setValueAtTime(base*f0,t);o.frequency.exponentialRampToValueAtTime(base*f1,t+d);
- if(vib){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=9;lg.gain.value=base*.045;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+d)}
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.018);g.gain.setValueAtTime(vol*.85,t+d*.65);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(OUT);
- [0,1].forEach(n=>{const b=AC.createBiquadFilter(),m=AC.createGain();b.type='bandpass';b.Q.value=n?9:6;b.frequency.setValueAtTime(VOW[v0][n]*k,t);b.frequency.linearRampToValueAtTime(VOW[v1||v0][n]*k,t+d*.8);m.gain.value=n?.7:1;o.connect(b).connect(m).connect(g)});
- o.start(t);o.stop(t+d+.02);noise(t,.04,vol*.35,2400*k,'bandpass',1,OUT)}
-function voice(c,kind){if(quiet())return;try{const t=AC.currentTime+.01;
- if(kind==='s')syl(c,t,.2,1.25,.95,'a','a',.5);
- else if(kind==='f'){syl(c,t,.11,1.05,1.15,'e','e',.45);syl(c,t+.13,.2,1.35,1.2,'i','a',.5)}
- else if(kind==='d'){syl(c,t,.1,.9,.85,'u','u',.45);syl(c,t+.12,.16,1,.75,'o','u',.45)}
- else if(kind==='x'){syl(c,t,.18,.95,1.1,'u','o',.5);syl(c,t+.2,.6,1.45,1.25,'o','a',.65,1)}
- else if(kind==='atk')syl(c,t,.1,1.15,.9,'e','a',.28);
- else if(kind==='hurt')syl(c,t,.14,1.05,.7,'u','o',.38);
- else if(kind==='ko')syl(c,t,.8,1.2,.55,'a','o',.55,1);
- else if(kind==='win'){syl(c,t,.14,1.1,1.2,'i','e',.45);syl(c,t+.18,.36,1.45,1.3,'a','a',.55,1)}}catch(e){}}
 const ui=(k)=>{au();sfx(k||'sel')};
 /* music: tiny step sequencer */
 const NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -506,7 +489,6 @@ function hit(a,d,bx,dmg,h,kb,o){
  d.hp=Math.max(0,d.hp-dmg);gain(a,dmg*1.6);gain(d,dmg*.9);d.flash=6;d.t=0;d.atk=null;d.blk=0;
  if(o.kd||!gr||d.hp<=0)knock(d,sg);
  else{d.st='stun';d.stun=o.hs||15;d.cr=cr;d.vx=sg*kb}
- if(d.hp<=0)voice(d.c,'ko');else if(dmg>9)voice(d.c,'hurt');
  spark(px,py,dmg>9?'#ffb347':'#fff3a0',dmg>9?14:9);sfx(dmg>9?'big':dmg>=7?'mid':'hit');stop=dmg>9?8:5;shake=dmg>9?6:3;hype=1;
  return 2;
 }
@@ -524,12 +506,12 @@ function resolveMv(f,I){
  return null;
 }
 function startSp(f,mv){const m=f.c.mv[mv];if(M&&M.tut&&f===M.A)M.tut.c['sp'+mv]=1;f.st='sp';f.t=0;f.hd=0;f.vx=0;f.m=m;f.mk=mv;f.armor=m.armor?1:0;f.thr=0;f.bonus=f.player&&(f.imode||CFG.input)==='cmd'?1.1:1;
- voice(f.c,mv);if(mv==='x'){f.gauge=0;freeze=40;frz=f;sfx(m.ty==='screen'?'roar':'super')}else{const se={dash:'dash',drop:'leap',rise:'rise',counter:'stance',sway:'sway',throw:'grab'}[m.ty];if(se)sfx(se)}}
+ if(mv==='x'){f.gauge=0;freeze=40;frz=f;sfx(m.ty==='screen'?'roar':'super')}else{const se={dash:'dash',drop:'leap',rise:'rise',counter:'stance',sway:'sway',throw:'grab'}[m.ty];if(se)sfx(se)}}
 function act(f,o,I){
  f.dir=o.x>=f.x?1:-1;
  const fw=f.dir>0?I.r:I.l,bk=f.dir>0?I.l:I.r;f.guard=!!bk;
  if(I.s){I.used=1;const mv=I.mv||resolveMv(f,I);if(mv&&(mv!=='x'||f.gauge>=100)){startSp(f,mv);return}}
- if(I.p||I.k){I.used=1;if(I.k)voice(f.c,'atk');f.atk=(I.d?'c':'')+(I.p?'P':'K');f.st='atk';f.t=0;f.hd=0;return}
+ if(I.p||I.k){I.used=1;f.atk=(I.d?'c':'')+(I.p?'P':'K');f.st='atk';f.t=0;f.hd=0;return}
  if(I.u){f.st='jump';f.vy=-6.4;f.vx=(fw?2.3:bk?-2.3:0)*f.dir;f.atk=null;f.aa=0;f.t=0;sfx('jump');return}
  if(I.d){f.st='crouch';f.vx=0;return}
  if(fw||bk){f.st='walk';f.vx=(fw?1:-.7)*f.c.spd*f.dir}else{f.st='idle';f.vx=0}
@@ -662,7 +644,7 @@ function fightStep(){
  }else if(M.ph==='ko'){
   const w=winner();
   if(M.pt>=80&&!M.won){const F=w===0?A:w===1?B:null;if(!F)M.won=1;else if(F.y>=GY&&['idle','walk','crouch','rec','stun','atk','sp'].includes(F.st)){F.st='win';F.t=0;F.vx=0;M.won=1;
-   const me=M.me||0;msg(M.demo?(w?'P2':'P1')+' WINS':(w===me?'YOU WIN':'YOU LOSE'),90);if(!M.demo){say(w===me?'you_win':'you_lose');voice(F.c,'win')}if(w===me&&F.hp===F.c.hp&&!M.demo)setTimeout(()=>{msg('PERFECT!',60);say('flawless_victory')},1300)}}
+   const me=M.me||0;msg(M.demo?(w?'P2':'P1')+' WINS':(w===me?'YOU WIN':'YOU LOSE'),90);if(!M.demo){say(w===me?'you_win':'you_lose')}if(w===me&&F.hp===F.c.hp&&!M.demo)setTimeout(()=>{msg('PERFECT!',60);say('flawless_victory')},1300)}}
   if(M.pt>=190){if(w>=0)M.wins[w]++;if(M.wins[0]>=M.need||M.wins[1]>=M.need||M.round>=M.need*2+1)endMatch(M.wins[0]>M.wins[1]?0:1);else{M.round++;resetRound()}}
  }
  for(const f of[A,B]){if(f.comboT>0)f.comboT--}
@@ -935,14 +917,15 @@ const PEER={kind:'peer',join(name,role){return new Promise((res,rej)=>{
  const done=(ok,code)=>{if(settled||gone)return;settled=1;clearTimeout(tm);if(ok)res(api);else{close();rej({code})}};
  const attach=c=>{if(conn&&conn.open){try{c.close()}catch(e){}return}conn=c;c.on('data',d=>{if(typeof d==='string')recv(d)});c.on('open',()=>send());c.on('close',()=>{if(conn===c)conn=null});c.on('error',()=>{})};
  const direct=()=>{loadPeer().then(Peer=>{if(gone)return;const hostId='senpu-fighters-v2-'+name,opts={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}};
-  me=role==='host'?new Peer(hostId,opts):new Peer(opts);me.on('error',()=>{});me.on('disconnected',()=>setTimeout(()=>{if(!gone&&me.disconnected&&!me.destroyed&&!document.hidden)try{me.reconnect()}catch(e){}},1000));
-  me.on('open',()=>{if(role!=='host'&&!conn)attach(me.connect(hostId,{reliable:true}))});if(role==='host')me.on('connection',attach)}).catch(()=>{})};
+  me=role==='host'?new Peer(hostId,opts):new Peer(opts);me.on('error',e=>{if(role==='host'&&e&&e.type==='unavailable-id'&&!links.some(l=>l.isUp()))done(false,'taken')});me.on('disconnected',()=>setTimeout(()=>{if(!gone&&me.disconnected&&!me.destroyed&&!document.hidden)try{me.reconnect()}catch(e){}},1000));
+  me.on('open',()=>{if(role==='host'&&!waiting)done(true);if(role!=='host'&&!conn)attach(me.connect(hostId,{reliable:true}))});if(role==='host')me.on('connection',attach)}).catch(()=>{})};
  let waiting=0;
- const up=()=>{send();if(role==='host'&&!waiting){waiting=1;setTimeout(()=>{if(taken)done(false,'taken');else{done(true);direct()}},1500)}else if(role!=='host'&&!waiting){waiting=1;direct()}};
+ const up=()=>{send();if(role==='host'&&!waiting){waiting=1;setTimeout(()=>{done(!taken,'taken')},1500)}};
  const subs=role==='host'?[base+'guest',base+'host']:[base+'host'];
  links=RELAYS.map(u=>relayLink(u,subs,base+role,recv,up));
  beat=setInterval(()=>{send();if(other&&Date.now()-heard>20000){other=null;otherId=null;fire()}},1000);
  document.addEventListener('visibilitychange',wake);
+ direct();
  tm=setTimeout(()=>done(false,links.some(l=>l.isUp())?'notfound':'network'),20000)})}};
 const NETERR={taken:'その合言葉は使用中です。',notfound:'部屋が見つかりません。合言葉と、相手がゲームの画面を開いたままかを確認してください。',timeout:'つながりませんでした。時間をおいて試してください。',load:'通信の準備に失敗しました。インターネット接続を確認してください。',browser:'このブラウザは通信対戦に対応していません。',network:'通信エラーが起きました。もう一度試してください。'};
 let roomP=null;
@@ -982,7 +965,7 @@ function onNet(){const N=NET,os=others();
  renderNetRoom()}
 function renderNetRoom(){const N=NET;if(!N.nr)return;
  $('nShow').textContent=N.code;$('nShare').hidden=N.role!=='host';
- const op=$('nOpp');if(!N.opp){op.className='';op.textContent=N.role==='host'?'相手を待っています…（合言葉を伝えてください）':'部屋の相手を探しています…'}
+ const op=$('nOpp');if(!N.opp){op.className='';op.textContent=N.role==='host'?'相手を待っています…（合言葉を送ったら、この画面に戻ってください）':'部屋の相手を探しています…'}
  else if(N.opp.bad){op.className='';op.textContent='相手とゲームのバージョンが違います。2人とも再読み込みしてください。'}
  else{op.className='ok';op.textContent='相手が入りました：'+CH[N.opp.ci].jp+(N.opp.rdy?'（準備OK）':'（キャラ選択中）')}
  for(const b of $('nChars').children)b.classList.toggle('on',+b.dataset.i===N.ci);
@@ -991,7 +974,7 @@ function renderNetRoom(){const N=NET;if(!N.nr)return;
  for(const b of $('nDelayRow').querySelectorAll('button'))b.classList.toggle('on',+b.dataset.d===N.delay)}
 function netPresence(){const N=NET;if(N.nr)N.nr.presence({v:1,ver:VER,role:N.role,ci:N.ci,im:CFG.input,lo:EL,hi:ER,rdy:N.rdy,go:null,inp:null,k:null}).catch(()=>{})}
 async function enterRoom(code,role,tries){const N=NET,room=(await getRoom())||PEER;
- setNetStat(role==='host'?'部屋を作っています…':'部屋をさがしています…（最大15秒）');$('nCreate').disabled=$('nJoin').disabled=true;
+ setNetStat(role==='host'?'部屋を作っています…':'部屋をさがしています…（最大20秒）');$('nCreate').disabled=$('nJoin').disabled=true;
  try{if(N.nr){await N.nr.leave().catch(()=>{});N.nr=null}N.nr=await room.join('senpu-'+code,role)}
  catch(e){$('nCreate').disabled=$('nJoin').disabled=false;const c=e&&e.code;if(c==='taken'&&role==='host'&&(tries||0)<3)return enterRoom(String(1000+Math.floor(Math.random()*9000)),'host',(tries||0)+1);setNetStat(NETERR[c]||('部屋に入れませんでした（'+(c||'error')+'）。もう一度試してください。'));return}
  $('nCreate').disabled=$('nJoin').disabled=false;
@@ -1011,7 +994,7 @@ function netEnd(w){const me=NET.me;music(w===me?'win':'lose');const o=CH[NET.me?
 function netAbort(t){if(!NET.run)return;netResult('中断',t,!!NET.opp)}
 function backToLobby(){const N=NET;N.rdy=0;N.run=false;netPresence();mode='net-lobby';$('pz').style.display='';show('net');music('select');renderNetRoom()}
 async function leaveNet(){const N=NET;N.run=false;if(N.nr){try{await N.nr.leave()}catch(e){}N.nr=null}N.role=null;$('pz').style.display='';toTitle()}
-$('nShare').onclick=()=>{ui();const text='旋風ファイターズで対戦しよう！ 合言葉：'+NET.code+'\n'+location.origin+location.pathname,say=t=>{const b=$('nShare');b.textContent=t;setTimeout(()=>b.textContent='合言葉を送る',2000)};
+$('nShare').onclick=()=>{ui();const text='旋風ファイターズで対戦しよう！ 合言葉：'+NET.code+'\n'+location.origin+location.pathname+'?v='+VER,say=t=>{const b=$('nShare');b.textContent=t;setTimeout(()=>b.textContent='合言葉を送る',2000)};
  if(navigator.share)navigator.share({text}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>say('コピーしました')).catch(()=>say('コピーできません'));else say('コピーできません')};
 function openNet(){mode='net-lobby';show('net');music('select');$('nStart').hidden=true;$('nRoom').hidden=!NET.nr;
  if(NET.nr){renderNetRoom();return}
