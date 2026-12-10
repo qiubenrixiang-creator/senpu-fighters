@@ -118,3 +118,4 @@ h2{margin:0;font:normal clamp(16px,4.5vh,24px) 'DotGothic16';color:var(--gold);t
 #cards .card[hidden],.nchars button[hidden]{display:none}
 #cards.two{gap:4px}#cards.two .card{padding:2px 2px 3px}#cards.two .card canvas{height:min(9vh,64px)}#cards.two .card .sub{display:none}#cards.two .card .nm{font-size:8px}
 .nchars.two{gap:3px}.nchars.two button{font-size:7px;padding:1px}.nchars.two canvas{height:min(6.5vh,40px)}
+.codew{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.codew input{font:16px 'DotGothic16',sans-serif;width:9em;max-width:55%;padding:4px 8px;background:#1a1233;color:#fff;border:2px solid #3d2f6b;border-radius:0}.codew button{font:inherit;font-size:14px;min-height:34px;padding:2px 12px;background:#2a1d55;color:#fff;border:2px solid #5a4a9b;cursor:pointer}.codew small{flex-basis:100%;color:var(--gold);min-height:1em}#cfgL .cr.code{grid-column:1/-1}

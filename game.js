@@ -816,7 +816,7 @@ const KB={l:0,r:0,u:0,d:0},ST={l:0,r:0,u:0,d:0},PQ={p:0,k:0,s:0},EDGE={p:0,k:0,s
 function pin(){const I={l:KB.l||ST.l,r:KB.r||ST.r,u:KB.u||ST.u,d:KB.d||ST.d,p:PQ.p>0,k:PQ.k>0,s:PQ.s>0};for(const k in PQ)if(PQ[k]>0)PQ[k]--;return I}
 function press(k){au();if(mode==='fight')PQ[k]=8;if(mode==='net')EDGE[k]=1}
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'},KB2={KeyJ:'p',KeyZ:'p',KeyK:'k',KeyX:'k',KeyL:'s',KeyC:'s'};
-addEventListener('keydown',e=>{if(KM[e.code]){KB[KM[e.code]]=1;e.preventDefault()}if(KB2[e.code]&&!e.repeat)press(KB2[e.code]);if(e.code==='Escape'&&(mode==='fight'||mode==='pause'))togglePause();if((e.code==='Enter'||e.code==='Space')&&mode==='title')$('go').click()});
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(KM[e.code]){KB[KM[e.code]]=1;e.preventDefault()}if(KB2[e.code]&&!e.repeat)press(KB2[e.code]);if(e.code==='Escape'&&(mode==='fight'||mode==='pause'))togglePause();if((e.code==='Enter'||e.code==='Space')&&mode==='title')$('go').click()});
 addEventListener('keyup',e=>{if(KM[e.code])KB[KM[e.code]]=0});
 const pad=$('pad'),sz=$('sz'),stick=$('stick'),knob=$('knob');let sid=null,sx=0,sy=0;
 function restStick(){const r=sz.getBoundingClientRect();stick.style.left=(CFG.layout==='l'?r.width-96:96)+'px';stick.style.top=(r.height-86)+'px';knob.style.transform=''}
@@ -896,6 +896,18 @@ function endMatch(w){
  else{music('lose');$('resQ').textContent=op.jp+'「'+op.q+'」';$('resT').textContent='YOU LOSE';$('resS').textContent='もう一度挑む？';bt.push(['コンティニュー',startVs],['タイトルへ',toTitle,1])}
  resBtns(bt);show('res');
 }
+const CODE_ALL='SENPUALL',CODE_LOCK='LOCKBOSS';
+const normCode=t=>String(t||'').normalize('NFKC').toUpperCase().replace(/[\s・.\-_]/g,'');
+function useCode(t){const c=normCode(t);if(!c)return'';
+ const bosses=CH.map((k,i)=>i).filter(i=>CH[i].boss);
+ if(c===CODE_ALL){for(const b of bosses)if(!UNL.includes(b))UNL.push(b);saveUnl();return'全員そろった！ ボス'+bosses.length+'人が使えるようになりました'}
+ if(c===CODE_LOCK){UNL=[];saveUnl();return'ボスをまた「未解放」にもどしました'}
+ const b=bosses.find(i=>normCode(CH[i].n)===c||normCode(CH[i].jp)===c);
+ if(b===undefined)return'コードがちがいます';
+ if(UNL.includes(b))return CH[b].jp+'はもう使えます';
+ UNL.push(b);saveUnl();return CH[b].jp+'が使えるようになりました！'}
+{let tc=0,tt=0;const vl=$('ver').parentNode;vl.addEventListener('click',()=>{if(mode!=='title')return;const n=performance.now();tc=n-tt<700?tc+1:1;tt=n;if(tc>=7){tc=0;const m=useCode(CODE_ALL);ui();const v=$('ver'),o=v.textContent;v.textContent='★ '+m;setTimeout(()=>v.textContent=o,3500)}})}
+function saveUnl(){try{localStorage.setItem('senpu.unlock',JSON.stringify(UNL))}catch(e){}refreshLocks()}
 function unlockBoss(b){if(!UNL.includes(b)){UNL.push(b);try{localStorage.setItem('senpu.unlock',JSON.stringify(UNL))}catch(e){}}refreshLocks()}
 function showEnding(b){const pages=ENDS[pick]||[];const fresh=!UNL.includes(b);unlockBoss(b);let k=0;$('res').classList.add('ending');
  const page=()=>{$('resQ').textContent='';
@@ -1073,6 +1085,11 @@ $('pz').onclick=()=>{ui();togglePause()};$('resume').onclick=()=>{ui();togglePau
 /* settings */
 function buildCfg(){const L=$('cfgL');L.innerHTML='';{const p=document.createElement('p');p.className='hint';p.style.order=99;p.textContent='このゲームの版：v'+VER;setTimeout(()=>L.appendChild(p),0)}for(const[key,label,opts]of CFGS){const r=document.createElement('div');r.className='cr';const lb=document.createElement('span');lb.textContent=label;const sg=document.createElement('div');sg.className='seg';
  for(const[v,t]of opts){const b=document.createElement('button');b.textContent=t;b.className=CFG[key]===v?'on':'';b.onclick=()=>{CFG[key]=v;saveCfg();au();ui();buildCfg()};sg.appendChild(b)}r.append(lb,sg);L.appendChild(r)}
+ {const r=document.createElement('div');r.className='cr code';const lb=document.createElement('span');lb.textContent='ひみつのコード';const w=document.createElement('div');w.className='codew';
+  const inp=document.createElement('input');inp.type='text';inp.id='codeIn';inp.autocomplete='off';inp.autocapitalize='characters';inp.spellcheck=false;inp.maxLength=20;inp.placeholder='コードを入力';
+  const b=document.createElement('button');b.textContent='決定';b.id='codeGo';const out=document.createElement('small');out.id='codeOut';
+  const go=()=>{ui();out.textContent=useCode(inp.value);inp.value='';inp.blur()};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
+  w.append(inp,b,out);r.append(lb,w);L.appendChild(r)}
  const h=document.createElement('p');h.className='hint';h.textContent='コマンド入力：↓↘→＋SP／→↓↘＋SP／↓↙←＋SP、ゲージMAXで↓↘→↓↘→＋SP。ボタン＋方向：SP／→＋SP／↓＋SP、ゲージMAXでSPのみ。iPhoneは消音スイッチ（マナーモード）がオンだと音が出ません。';L.appendChild(h)}
 function openCfg(from){cfgBack=from;mode='cfg';buildCfg();show('cfg')}
 $('toCfg').onclick=()=>{ui();openCfg('title')};
