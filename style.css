@@ -79,6 +79,8 @@ h2{margin:0;font:normal clamp(16px,4.5vh,24px) 'DotGothic16';color:var(--gold);t
 /* SP MAX button: only while the gauge is full */
 #bX{display:none;background:rgba(255,80,40,.85);font-size:12px;right:calc(env(safe-area-inset-right) + 104px*var(--bs)*var(--k));bottom:calc(env(safe-area-inset-bottom) + 150px*var(--bs)*var(--k));animation:pu .35s infinite alternate}
 #bX.on{display:flex}
+#bG{background:rgba(46,180,110,.6);width:calc(58px*var(--bs)*var(--k));height:calc(58px*var(--bs)*var(--k));font:700 13px sans-serif;right:calc(env(safe-area-inset-right) + 16px*var(--bs)*var(--k));bottom:calc(env(safe-area-inset-bottom) + 40px*var(--bs)*var(--k))}
+#pad.lh #bG{right:auto;left:calc(env(safe-area-inset-left) + 16px*var(--bs)*var(--k))}
 #pad.lh #bX{right:auto;left:calc(env(safe-area-inset-left) + 104px*var(--bs)*var(--k))}
 @keyframes pu{to{box-shadow:0 0 22px 6px rgba(255,210,63,.9)}}
 #pz{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 8px);width:44px;height:44px;pointer-events:auto;background:rgba(0,0,0,.45);color:#fff;border:2px solid rgba(255,255,255,.6);font:12px 'Press Start 2P',monospace}
