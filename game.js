@@ -137,10 +137,10 @@ CH.push({n:'YAK',jp:'ヤック',from:'タイ',sty:'守護神像',tag:'寺院を�
 CH.push({n:'MORAG',jp:'モラグ',from:'スコットランド',sty:'霧の剣術',tag:'湖の霧の騎士',boss:1,of:5,vp:120,spd:1.6,pow:1.15,hp:140,sc:1.12,hair:'short',beard:1,kilt:1,aura:'170,210,230',eye:'#9fe8ff',idle:'dIdle',intro:'crossed',win:'crossed',bob:1,
   q:'霧の中で、お前には何が見える？',
   col:{gi:'#5a6a78',belt:'#2a3440',skin:'#c9d6e0',hair:'#2a3440',pants:'skin',shin:'#5a6a78',arm:'gi',feet:'#2a3440',fist:'#5a6a78'},
-  mv:{s:{n:'白霧隠れ',ds:'霧のしぶきを左右に飛ばし、約3秒姿を消す。霧の中からの攻撃は威力1.35倍',ty:'mist',st:8,rec:10,dur:200,dmg:8,spd:4.2,r:9,role:'far',pose:'crossed'},
+  mv:{s:{n:'白霧隠れ',ds:'霧のしぶきを左右に飛ばし、約3秒完全に姿を消す。消えている間は速く動け、攻撃の威力1.5倍',ty:'mist',st:8,rec:10,dur:200,dmg:8,spd:4.2,r:9,role:'far',pose:'crossed'},
       f:{n:'霧走り斬り',ds:'霧のように相手をすり抜けながら斬る',ty:'dash',st:8,dur:22,spd:6.4,dmg:13,kd:1,single:1,pass:1,rg:20,rec:14,pose:'rush',role:'mid'},
       d:{n:'湖面の水鏡',ds:'攻撃を受け止め、霧になって相手の背後から斬る',ty:'counter',st:3,dur:24,rec:16,dmg:16,mirror:1,role:'close'},
-      x:{n:'霧の湖',ds:'霧の大波を左右に放ち、あたり一面が霧に。約6秒姿を消し、体力も回復',ty:'mist',st:10,rec:12,dur:360,fog:1,dmg:18,spd:6,r:16,kd:1,role:'far',pose:'roar'}}});
+      x:{n:'霧の湖',ds:'霧の大波を左右に放ち、約6秒完全に姿を消す。霧の間は速く動け、攻撃1.5倍、体力も回復',ty:'mist',st:10,rec:12,dur:360,fog:1,dmg:18,spd:6,r:16,kd:1,role:'far',pose:'roar'}}});
 CH.push({n:'MIRAGE',jp:'ミラージュ',from:'ブラジル',sty:'幻術',tag:'カーニバルの奇術師',boss:1,of:7,vp:260,spd:1.9,pow:1.1,hp:125,sc:1,hair:'locs',hat:1,hatc:'#7a1fae',cape:'#7a1fae',aura:'220,120,255',eye:'#ff7ad9',idle:'gIdle',intro:'bow',win:'bow',bob:2,
   q:'さあ、どれが本物か当ててごらん！',
   col:{gi:'#2a1a4a',gi2:'#ffd23f',belt:'#ffd23f',skin:'#c98e62',hair:'#1a1020',pants:'#2a1a4a',arm:'gi',feet:'#ffd23f',fist:'skin'},
@@ -661,7 +661,7 @@ function spark(x,y,c,n){if(!fxOk('p'+c))return;for(let k=0;k<n;k++){const a=Math
 function dust(x){if(!fxOk('d'))return;for(let k=0;k<6;k++)FX.push({x:x+(Math.random()-.5)*20,y:GY-2,vx:(Math.random()-.5)*1.5,vy:-Math.random(),l:16,c:'rgba(220,200,170,.8)',s:3})}
 function knock(d,sg,vy,vx){d.st='down';d.t=0;d.vy=vy||-3.6;d.vx=sg*(vx||2.2);d.y=Math.min(d.y,GY-1);d.land=0;d.atk=null;d.flash=6}
 function hit(a,d,bx,dmg,h,kb,o){
- o=o||{};if(d.inv>0||d.st==='down'||d.st==='ko')return 0;if(a.mist>0)dmg*=1.35;
+ o=o||{};if(d.inv>0||d.st==='down'||d.st==='ko')return 0;if(a.mist>0)dmg*=1.5;
  const hb=hurt(d);if(!ov(bx,hb))return 0;
  const sg=o.sg||(Math.sign(d.x-a.x)||a.dir),cr=isCr(d),gr=d.y>=GY;
  const px=sg>0?Math.max(bx[0],hb[0]):Math.min(bx[1],hb[1]),py=(Math.max(bx[2],hb[2])+Math.min(bx[3],hb[3]))/2;
@@ -772,7 +772,7 @@ function spUpd(f,o){
 }
 function upd(f,o,I){
  f.t++;f.n=(f.n||0)+1;if(f.flash>0)f.flash--;if(f.inv>0)f.inv--;
- if(f.mist>0)f.mist--;if(f.fog>0){f.fog--;if(f.hp>0)f.hp=Math.min(f.c.hp,f.hp+.06)}if(f.echo2>0)f.echo2--;if(f.pass>0)f.pass--;if(f.sink>0&&f.hp>1)f.hp-=.1;if(f.clone>0)f.clone--;if(f.sink>0){f.sink--;f.vx=0}
+ if(f.mist>0){f.mist--;if(f.st==='walk'&&f.y>=GY)f.x=Math.max(XL(),Math.min(XR(),f.x+f.vx*.4))}if(f.fog>0){f.fog--;if(f.hp>0)f.hp=Math.min(f.c.hp,f.hp+.06)}if(f.echo2>0)f.echo2--;if(f.pass>0)f.pass--;if(f.sink>0&&f.hp>1)f.hp-=.1;if(f.clone>0)f.clone--;if(f.sink>0){f.sink--;f.vx=0}
  if(M.adv)dashIn(f,I);
  const n=numOf(f,I);if(!f.hist.length||f.hist[f.hist.length-1].n!==n){f.hist.push({n,t:fc});if(f.hist.length>16)f.hist.shift()}
  const s=f.st;
@@ -795,7 +795,7 @@ function upd(f,o,I){
  f.x=Math.max(XL(),Math.min(XR(),f.x));
 }
 function push(a,b){
- if(a.pass>0||b.pass>0)return;
+ if(a.pass>0||b.pass>0||a.mist>0||b.mist>0)return;
  if(['down','ko'].includes(a.st)||['down','ko'].includes(b.st)||Math.abs(a.y-b.y)>46)return;
  const m=12*(a.c.sc+b.c.sc),d=b.x-a.x;
  if(Math.abs(d)<m){const sg=d>0?1:d<0?-1:a.dir,o=(m-Math.abs(d))/2;a.x-=o*sg;b.x+=o*sg;
@@ -808,6 +808,7 @@ function ai(f,o,lv){
  const dx=o.x-f.x,ds=Math.abs(dx),tw=dx>0?'r':'l',aw=dx>0?'l':'r',R=Math.random();
  if(f.st==='held'){if(R<lv*.14)I.p=1;return I}
  if(o.mist>0&&R<.4)return I;
+ if(f.mist>0&&f.st!=='sp'&&f.y>=GY){if(ds>60&&ds<150&&['idle','walk'].includes(f.st)&&R<.03+lv*.03){f.dir=dx>0?1:-1;startSp(f,'f');return I}if(ds>34){I[tw]=1;return I}if(['idle','walk','crouch'].includes(f.st)&&R<.25+lv*.2){f.dir=dx>0?1:-1;if(R<.1)I.d=1;I[R<.5?'k':'p']=1}return I}
  if(M.adv&&!M.net&&['idle','walk'].includes(f.st)&&f.y>=GY){if(ds>150&&R<.012+lv*.01){f.dir=dx>0?1:-1;f.st='dash';f.t=0;sfx('dash');return I}if(ds<70&&(o.st==='atk'||o.st==='sp')&&R<lv*.04){f.dir=dx>0?1:-1;f.st='bstep';f.t=0;f.vy=-2.2;sfx('swing');return I}}
  if(f.st==='jump'&&S.ak&&ds<60&&f.vy>-2){S.ak=0;I.k=1;return I}
  if(S.t>0){S.t--;return Object.assign(I,S.h)}
@@ -1002,7 +1003,7 @@ function drawFighter(f){
  if(f.inv>0&&f.st!=='sp'&&fc%4<2)g.globalAlpha=.55;
  if(f.st==='sp'&&m.ty==='sandwarp'&&f.t<m.st)g.globalAlpha=.12;
  if(f.st==='sp'&&m.ty==='warp'){const u=f.t-m.st;if(u<0||(u%m.cyc<4&&u<m.cnt*m.cyc))g.globalAlpha=.15}
- if(f.mist>0&&!f._g){const me=!M.demo&&(M.me===1?f===M.B:f===M.A);g.globalAlpha=me?.32:.06+(f.st==='atk'||f.st==='sp'?.08:0);if(f.y>=GY&&(Math.abs(f.vx)>.3||f.st!=='idle')){g.save();g.globalAlpha=1;g.strokeStyle='rgba(210,235,255,.85)';g.lineWidth=1.5;for(let k=0;k<2;k++){const r=((fc+k*10)%20)/20;g.beginPath();g.ellipse(f.x,GY+1,6+r*16,1.5+r*3,0,0,7);g.stroke()}g.restore()}}
+ if(f.mist>0&&!f._g){const me=!M.demo&&(M.me===1?f===M.B:f===M.A);g.globalAlpha=me?.32:0;if(me&&f.y>=GY&&(Math.abs(f.vx)>.3||f.st!=='idle')){g.save();g.globalAlpha=1;g.strokeStyle='rgba(210,235,255,.85)';g.lineWidth=1.5;for(let k=0;k<2;k++){const r=((fc+k*10)%20)/20;g.beginPath();g.ellipse(f.x,GY+1,6+r*16,1.5+r*3,0,0,7);g.stroke()}g.restore()}}
  if(f.sink>0)y+=9;
  drawF(g,f.x,y,f.c,dir,poseOf(f),{rot,fl:f.flash>0&&f.flash%2,t:fc,cer:f.st==='win'||(M.ph==='intro'&&M.pt<72)});
  g.globalAlpha=1;
