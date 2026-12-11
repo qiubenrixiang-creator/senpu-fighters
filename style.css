@@ -64,6 +64,10 @@ h2{margin:0;font:normal clamp(16px,4.5vh,24px) 'DotGothic16';color:var(--gold);t
 #pad.on{display:block}
 #sz{position:absolute;left:0;top:16%;bottom:0;width:46%;pointer-events:auto;touch-action:none}
 #stick{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:3px solid rgba(255,255,255,.4);background:radial-gradient(rgba(255,255,255,.12),rgba(255,255,255,.04));pointer-events:none}
+#stick .ar{display:none;position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;background:rgba(255,210,63,.75);clip-path:polygon(0 0,100% 50%,0 100%);transform:rotate(var(--a)) translateX(var(--R,74px));pointer-events:none}
+#stick.p8 .ar{display:block}
+#stick .ar.on{background:#fff;filter:drop-shadow(0 0 6px #fff)}
+#stick.p8{background:radial-gradient(rgba(255,255,255,.14),rgba(255,255,255,.05))}
 #knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.5);border:3px solid rgba(255,255,255,.8);pointer-events:none}
 .b{position:absolute;width:calc(70px*var(--bs)*var(--k));height:calc(70px*var(--bs)*var(--k));border-radius:50%;pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;font:13px 'Press Start 2P',monospace;border:3px solid rgba(255,255,255,.7);color:#fff;text-shadow:0 2px 0 #000;box-shadow:0 4px 0 rgba(0,0,0,.5)}
 .b small{font:10px 'DotGothic16';margin-top:5px}
@@ -116,6 +120,8 @@ h2{margin:0;font:normal clamp(16px,4.5vh,24px) 'DotGothic16';color:var(--gold);t
  .b{font-size:16px}
  #stick{width:160px;height:160px;margin:-80px 0 0 -80px}
  #knob{width:68px;height:68px;margin:-34px 0 0 -34px}
+ #stick{--R:96px}
+ #stick .ar{width:20px;height:20px;margin:-10px 0 0 -10px}
  #pz{width:56px;height:56px}
 }
 @media (max-height:400px){#cfgL{gap:3px 12px}#cfgL .seg{gap:3px}#cfgL .seg button{min-height:34px;padding:1px 6px;font-size:12px}#cfgL .cr{font-size:12px;grid-template-columns:6.6em 1fr}#cfgL .hint{font-size:12px}#cfg h2{font-size:15px}}

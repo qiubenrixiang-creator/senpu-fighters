@@ -8,9 +8,11 @@ const $=id=>document.getElementById(id);
 const coarse=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
 
 /* ---------- settings ---------- */
-const CFG={input:'btn',bgm:1,se:1,cpu:1,bsize:1,layout:'r',stk:'free',rounds:2,time:60,adv:1};
+const CFG={input:'btn',bgm:1,se:1,cpu:1,bsize:1,layout:'r',stk:'pad8',rounds:2,time:60,adv:1};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('senpu.cfg')||'{}'))}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem('senpu.cfg',JSON.stringify(CFG))}catch(e){}};
+/* v1.32.0: everyone starts once on the new 8-direction pad (it can be changed back in the settings) */
+try{if(!localStorage.getItem('senpu.pad8')){CFG.stk='pad8';localStorage.setItem('senpu.pad8','1');saveCfg()}}catch(e){}
 const CFGS=[
  ['input','技の出し方',[['btn','ボタン＋方向'],['cmd','コマンド（威力+10%）']]],
  ['bgm','BGM',[[0,'オフ'],[.5,'小'],[1,'中'],[1.6,'大']]],
@@ -18,7 +20,7 @@ const CFGS=[
  ['cpu','CPUの強さ',[[0,'やさしい'],[1,'ふつう'],[2,'むずかしい']]],
  ['bsize','ボタンの大きさ',[[.85,'小'],[1,'中'],[1.2,'大']]],
  ['layout','ボタンの位置',[['r','右手でボタン'],['l','左手でボタン']]],
- ['stk','スティック',[['free','さわった所に出る'],['fix','位置を固定']]],
+ ['stk','スティック',[['pad8','8方向パッド'],['free','さわった所に出る'],['fix','位置を固定']]],
  ['rounds','勝利ラウンド',[[1,'1本先取'],[2,'2本先取'],[3,'3本先取']]],
  ['time','制限時間',[[30,'30秒'],[60,'60秒'],[99,'99秒'],[0,'無制限']]],
  ['adv','ダッシュ・投げ抜け',[[1,'あり'],[0,'なし']]]
@@ -974,20 +976,28 @@ function ai(f,o,lv){
 /* ---------- input ---------- */
 const KB={l:0,r:0,u:0,d:0},ST={l:0,r:0,u:0,d:0},PQ={p:0,k:0,s:0,x:0},EDGE={p:0,k:0,s:0,x:0},HOLD={s:0};
 function pin(){const I={l:KB.l||ST.l,r:KB.r||ST.r,u:KB.u||ST.u,d:KB.d||ST.d,p:PQ.p>0,k:PQ.k>0,s:PQ.s>0,sh:HOLD.s};if(PQ.x>0){I.s=true;I.mv='x';I.sh=0}for(const k in PQ)if(PQ[k]>0)PQ[k]--;return I}
-function press(k){au();if(k==='g'){press('p');press('k');return}if(mode==='fight')PQ[k]=8;if(mode==='net')EDGE[k]=1}
+function press(k){au();if(k==='g'){press('p');press('k');return}if(mode==='fight')PQ[k]=BUFN;if(mode==='net')EDGE[k]=1}
+const BUFN=12;
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'},KB2={KeyJ:'p',KeyZ:'p',KeyK:'k',KeyX:'k',KeyL:'s',KeyC:'s',KeyV:'x',Semicolon:'x',KeyB:'g',KeyH:'g'};
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(KM[e.code]){KB[KM[e.code]]=1;e.preventDefault()}if(KB2[e.code]&&!e.repeat){press(KB2[e.code]);if(KB2[e.code]==='s')HOLD.s=1}if(e.code==='Escape'&&(mode==='fight'||mode==='pause'))togglePause();if((e.code==='Enter'||e.code==='Space')&&mode==='title')$('go').click()});
 addEventListener('keyup',e=>{if(KM[e.code])KB[KM[e.code]]=0;if(KB2[e.code]==='s')HOLD.s=0});
 addEventListener('blur',()=>{HOLD.s=0});
 const pad=$('pad'),sz=$('sz'),stick=$('stick'),knob=$('knob');let sid=null,sx=0,sy=0;
-function restStick(){const r=sz.getBoundingClientRect();stick.style.left=(CFG.layout==='l'?r.width-96:96)+'px';stick.style.top=(r.height-86)+'px';knob.style.transform=''}
+function restStick(){const r=sz.getBoundingClientRect(),p8=CFG.stk==='pad8',m=p8?Math.max(96,Math.round(stick.offsetWidth*.6+30)):96;stick.style.left=(CFG.layout==='l'?r.width-m:m)+'px';stick.style.top=(r.height-(p8?m:86))+'px';knob.style.transform='';stick.classList.toggle('p8',CFG.stk==='pad8');for(const a of AR)a.classList.remove('on')}
+/* 8-direction pad: eight arrows around a fixed ring; the ball snaps to one of 8 directions and that arrow lights */
+const AR=[0,1,2,3,4,5,6,7].map(i=>{const a=document.createElement('i');a.className='ar';a.style.setProperty('--a',(i*45)+'deg');stick.appendChild(a);return a});
+function pad8Move(dx,dy){const dd=Math.hypot(dx,dy);for(const a of AR)a.classList.remove('on');
+ if(dd<16){ST.l=ST.r=ST.u=ST.d=0;knob.style.transform='';return}
+ const s=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8,vx=[1,1,0,-1,-1,-1,0,1][s],vy=[0,1,1,1,0,-1,-1,-1][s],q=vx&&vy?.7071:1,R=stick.offsetWidth*.3;
+ ST.r=vx>0?1:0;ST.l=vx<0?1:0;ST.d=vy>0?1:0;ST.u=vy<0?1:0;knob.style.transform=`translate(${vx*q*R}px,${vy*q*R}px)`;AR[s].classList.add('on')}
 function stickAt(cx,cy){const r=sz.getBoundingClientRect();stick.style.left=(cx-r.left)+'px';stick.style.top=(cy-r.top)+'px'}
 /* stick: 'free' = appears where the thumb lands and follows it; 'fix' = stays in its place, direction is measured from its center */
 sz.addEventListener('pointerdown',e=>{e.preventDefault();au();sid=e.pointerId;pk=0;off=0;eng=0;try{sz.setPointerCapture(sid)}catch(_){}
- if(CFG.stk==='fix'){const r=stick.getBoundingClientRect();sx=r.left+r.width/2;sy=r.top+r.height/2;stickMove(e)}else{sx=e.clientX;sy=e.clientY;stickAt(sx,sy)}});
+ if(CFG.stk!=='free'){const r=stick.getBoundingClientRect();sx=r.left+r.width/2;sy=r.top+r.height/2;stickMove(e)}else{sx=e.clientX;sy=e.clientY;stickAt(sx,sy)}});
 sz.addEventListener('pointermove',e=>{if(e.pointerId===sid)stickMove(e)});
 function stickMove(e){let dx=e.clientX-sx,dy=e.clientY-sy;const d=Math.hypot(dx,dy);
- if(d>44&&CFG.stk!=='fix'){sx+=dx*(1-44/d)*.6;sy+=dy*(1-44/d)*.6;stickAt(sx,sy);dx=e.clientX-sx;dy=e.clientY-sy}
+ if(CFG.stk==='pad8'){pad8Move(dx,dy);return}
+ if(d>44&&CFG.stk==='free'){sx+=dx*(1-44/d)*.6;sy+=dy*(1-44/d)*.6;stickAt(sx,sy);dx=e.clientX-sx;dy=e.clientY-sy}
  const dd=Math.hypot(dx,dy),k=Math.min(1,40/(dd||1));knob.style.transform=`translate(${dx*k}px,${dy*k}px)`;
  if(dd<14){pk=0;off=0;eng=0;ST.l=ST.r=ST.u=ST.d=0;return}
  const ax=dd;const now=performance.now();if(!eng)eng=now;if(off){if(ax>low+12){off=0;pk=ax;eng=now}else low=Math.min(low,ax)}else{pk=Math.max(pk,ax);if(pk>24&&ax<pk*.6&&now-eng<170){off=1;low=ax}}
@@ -1479,7 +1489,7 @@ const NETERR={taken:'その合言葉は使用中です。',notfound:'部屋が�
 let roomP=null;
 function getRoom(){if(!roomP)roomP=(async()=>{try{if(window.claude&&typeof window.claude.use==='function')return await window.claude.use('room')}catch(e){}return null})();return roomP}
 const encLocal=()=>{let l=KB.l||ST.l,r=KB.r||ST.r,u=KB.u||ST.u,d=KB.d||ST.d,s=EDGE.s,h=HOLD.s;if(EDGE.x&&M){const f=NET.me?M.B:M.A;s=1;h=0;u=d=0;l=f.dir>0?1:0;r=f.dir>0?0:1}const n=(d?0:u?6:3)+(l?1:r?3:2),b=(EDGE.p?1:0)|(EDGE.k?2:0)|(s?4:0)|(h?8:0);EDGE.p=EDGE.k=EDGE.s=EDGE.x=0;return(n-1)*16+b};
-function dec(c,buf){const n=Math.floor(c/16)+1,b=c%16;if(b&1)buf.p=8;if(b&2)buf.k=8;if(b&4)buf.s=8;return{l:n%3===1?1:0,r:n%3===0?1:0,u:n>=7?1:0,d:n<=3?1:0,p:buf.p>0,k:buf.k>0,s:buf.s>0,sh:b&8?1:0}}
+function dec(c,buf){const n=Math.floor(c/16)+1,b=c%16;if(b&1)buf.p=BUFN;if(b&2)buf.k=BUFN;if(b&4)buf.s=BUFN;return{l:n%3===1?1:0,r:n%3===0?1:0,u:n>=7?1:0,d:n<=3?1:0,p:buf.p>0,k:buf.k>0,s:buf.s>0,sh:b&8?1:0}}
 const hashSt=()=>{let h=0;for(const f of[M.A,M.B])h=(h*31+Math.round(f.hp*10)*7+Math.round(f.x*10)*3+Math.round(f.y*10)+Math.round(f.gauge*10)*11+f.st.length*13+(f.curse?f.curse.t*17:0)+(f.t%997)*19)%1000000007;h=(h*31+PR.length*7+ZN.length*5+TP.length*3+stop+freeze*2)%1000000007;return h+M.round*13+M.wins[0]*5+M.wins[1]*3};
 /* rollback: keep the confirmed state (both inputs known) and re-run predicted frames up to the shown frame */
 const MAXR=30;
