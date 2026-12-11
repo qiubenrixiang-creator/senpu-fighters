@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id);
 const coarse=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
 
 /* ---------- settings ---------- */
-const CFG={input:'btn',bgm:1,se:1,cpu:1,bsize:1,layout:'r',rounds:2,time:60,adv:1};
+const CFG={input:'btn',bgm:1,se:1,cpu:1,bsize:1,layout:'r',stk:'free',rounds:2,time:60,adv:1};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('senpu.cfg')||'{}'))}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem('senpu.cfg',JSON.stringify(CFG))}catch(e){}};
 const CFGS=[
@@ -18,6 +18,7 @@ const CFGS=[
  ['cpu','CPUの強さ',[[0,'やさしい'],[1,'ふつう'],[2,'むずかしい']]],
  ['bsize','ボタンの大きさ',[[.85,'小'],[1,'中'],[1.2,'大']]],
  ['layout','ボタンの位置',[['r','右手でボタン'],['l','左手でボタン']]],
+ ['stk','スティック',[['free','さわった所に出る'],['fix','位置を固定']]],
  ['rounds','勝利ラウンド',[[1,'1本先取'],[2,'2本先取'],[3,'3本先取']]],
  ['time','制限時間',[[30,'30秒'],[60,'60秒'],[99,'99秒'],[0,'無制限']]],
  ['adv','ダッシュ・投げ抜け',[[1,'あり'],[0,'なし']]]
@@ -962,13 +963,16 @@ addEventListener('blur',()=>{HOLD.s=0});
 const pad=$('pad'),sz=$('sz'),stick=$('stick'),knob=$('knob');let sid=null,sx=0,sy=0;
 function restStick(){const r=sz.getBoundingClientRect();stick.style.left=(CFG.layout==='l'?r.width-96:96)+'px';stick.style.top=(r.height-86)+'px';knob.style.transform=''}
 function stickAt(cx,cy){const r=sz.getBoundingClientRect();stick.style.left=(cx-r.left)+'px';stick.style.top=(cy-r.top)+'px'}
-sz.addEventListener('pointerdown',e=>{e.preventDefault();au();sid=e.pointerId;pk=0;off=0;eng=0;try{sz.setPointerCapture(sid)}catch(_){}sx=e.clientX;sy=e.clientY;stickAt(sx,sy)});
-sz.addEventListener('pointermove',e=>{if(e.pointerId!==sid)return;let dx=e.clientX-sx,dy=e.clientY-sy;const d=Math.hypot(dx,dy);
- if(d>44){sx+=dx*(1-44/d)*.6;sy+=dy*(1-44/d)*.6;stickAt(sx,sy);dx=e.clientX-sx;dy=e.clientY-sy}
+/* stick: 'free' = appears where the thumb lands and follows it; 'fix' = stays in its place, direction is measured from its center */
+sz.addEventListener('pointerdown',e=>{e.preventDefault();au();sid=e.pointerId;pk=0;off=0;eng=0;try{sz.setPointerCapture(sid)}catch(_){}
+ if(CFG.stk==='fix'){const r=stick.getBoundingClientRect();sx=r.left+r.width/2;sy=r.top+r.height/2;stickMove(e)}else{sx=e.clientX;sy=e.clientY;stickAt(sx,sy)}});
+sz.addEventListener('pointermove',e=>{if(e.pointerId===sid)stickMove(e)});
+function stickMove(e){let dx=e.clientX-sx,dy=e.clientY-sy;const d=Math.hypot(dx,dy);
+ if(d>44&&CFG.stk!=='fix'){sx+=dx*(1-44/d)*.6;sy+=dy*(1-44/d)*.6;stickAt(sx,sy);dx=e.clientX-sx;dy=e.clientY-sy}
  const dd=Math.hypot(dx,dy),k=Math.min(1,40/(dd||1));knob.style.transform=`translate(${dx*k}px,${dy*k}px)`;
  if(dd<14){pk=0;off=0;eng=0;ST.l=ST.r=ST.u=ST.d=0;return}
  const ax=Math.abs(dx);const now=performance.now();if(!eng)eng=now;if(off){if(ax>low+12){off=0;pk=ax;eng=now}else low=Math.min(low,ax)}else{pk=Math.max(pk,ax);if(pk>24&&ax<pk*.6&&now-eng<170){off=1;low=ax}}
- ST.r=!off&&dx>dd*.38?1:0;ST.l=!off&&dx<-dd*.38?1:0;ST.u=dy<-dd*.45?1:0;ST.d=dy>dd*.5?1:0});
+ ST.r=!off&&dx>dd*.38?1:0;ST.l=!off&&dx<-dd*.38?1:0;ST.u=dy<-dd*.45?1:0;ST.d=dy>dd*.5?1:0}
 let pk=0,low=0,off=0,eng=0;
 const sEnd=e=>{if(e.pointerId!==sid)return;sid=null;ST.l=ST.r=ST.u=ST.d=0;restStick()};
 sz.addEventListener('pointerup',sEnd);sz.addEventListener('pointercancel',sEnd);
@@ -1395,17 +1399,18 @@ $('prBack').onclick=()=>{ui('back');mode='title';show('title')};
    Every update goes over all links at once and the newest one wins:
    two public MQTT relays (works between any two networks) plus a direct WebRTC channel (faster, when it can connect). */
 const PEER_SRC='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
-const RELAYS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+/* public MQTT relays; the last one is on the normal https port 443, for networks that block 8084/8884 (school, office, some mobile lines). [url, user, password] — shiftr.io's public broker uses the published login public/public */
+const RELAYS=[['wss://broker.emqx.io:8084/mqtt'],['wss://broker.hivemq.com:8884/mqtt'],['wss://public.cloud.shiftr.io/mqtt','public','public']];
 let peerP=null;
 function loadPeer(){if(!peerP)peerP=new Promise((res,rej)=>{if(window.Peer)return res(window.Peer);const sc=document.createElement('script');sc.src=PEER_SRC;sc.crossOrigin='anonymous';sc.onload=()=>window.Peer?res(window.Peer):rej({code:'load'});sc.onerror=()=>{peerP=null;rej({code:'load'})};document.head.appendChild(sc)});return peerP}
 const TE=new TextEncoder(),TD=new TextDecoder();
 function mqttPacket(head,body){const len=[];let n=body.length;do{let d=n%128;n=Math.floor(n/128);if(n)d|=128;len.push(d)}while(n);return new Uint8Array([head,...len,...body])}
 const mqttStr=t=>{const b=TE.encode(t);return[b.length>>8,b.length&255,...b]};
 /* minimal MQTT 3.1.1 over WebSocket (QoS 0), reconnects by itself */
-function relayLink(url,subs,pubTopic,onText,onUp){let ws=null,up=false,dead=false,buf=new Uint8Array(0),ping=0,retry=0;
+function relayLink(R,subs,pubTopic,onText,onUp){const[url,user,pw]=R;let ws=null,up=false,dead=false,buf=new Uint8Array(0),ping=0,retry=0;
  const raw=d=>{if(ws&&ws.readyState===1)ws.send(d)};
  const open=()=>{clearTimeout(retry);if(dead||(ws&&ws.readyState<2))return;buf=new Uint8Array(0);let w;try{w=new WebSocket(url,'mqtt')}catch(e){return}ws=w;w.binaryType='arraybuffer';
-  w.onopen=()=>raw(mqttPacket(0x10,[...mqttStr('MQTT'),4,2,0,30,...mqttStr('sf'+Math.random().toString(36).slice(2,12))]));
+  w.onopen=()=>raw(mqttPacket(0x10,[...mqttStr('MQTT'),4,user?0xC2:2,0,30,...mqttStr('sf'+Math.random().toString(36).slice(2,12)),...(user?[...mqttStr(user),...mqttStr(pw)]:[])]));
   w.onmessage=e=>{if(ws!==w)return;const a=new Uint8Array(e.data),b=new Uint8Array(buf.length+a.length);b.set(buf);b.set(a,buf.length);buf=b;
    for(;;){let i=1,m=1,len=0,d;do{if(i>=buf.length)return;d=buf[i++];len+=(d&127)*m;m*=128}while(d&128&&i<5);if(buf.length<i+len)return;
     const type=buf[0]>>4,body=buf.subarray(i,i+len);buf=buf.slice(i+len);
@@ -1433,7 +1438,7 @@ const PEER={kind:'peer',join(name,role){return new Promise((res,rej)=>{
   const first=!other;other=m.s;fire();if(first){send();if(role!=='host')done(true)}};
  const wake=()=>{if(document.hidden||gone)return;heard=Date.now();for(const l of links)l.wake();if(me&&me.disconnected&&!me.destroyed)try{me.reconnect()}catch(e){}send()};
  const close=()=>{send(true);gone=true;hs=[];clearInterval(beat);clearTimeout(tm);document.removeEventListener('visibilitychange',wake);for(const l of links)l.close();try{conn&&conn.close()}catch(e){}try{me&&me.destroy()}catch(e){}};
- const api={get direct(){return!!(conn&&conn.open)},presence(p){for(const k in p){if(p[k]===null)delete mine[k];else mine[k]=p[k]}send();fire();return Promise.resolve()},peers:snap,
+ const api={get direct(){return!!(conn&&conn.open)},get relays(){return links.filter(l=>l.isUp()).length},presence(p){for(const k in p){if(p[k]===null)delete mine[k];else mine[k]=p[k]}send();fire();return Promise.resolve()},peers:snap,
   onPeers(f){hs.push(f);setTimeout(()=>f({peers:snap()}),0);return()=>{hs=hs.filter(x=>x!==f)}},
   leave(){close();return Promise.resolve()}};
  const done=(ok,code)=>{if(settled||gone)return;settled=1;clearTimeout(tm);if(ok)res(api);else{close();rej({code})}};
@@ -1507,7 +1512,7 @@ function onNet(){const N=NET,os=others();
  renderNetRoom()}
 function renderNetRoom(){const N=NET;if(!N.nr)return;
  $('nShow').textContent=N.ranked?'ランダム':N.code;$('nShare').hidden=N.role!=='host'||!!N.ranked;
- const op=$('nOpp');if(!N.opp){op.className='';op.textContent=N.role==='host'?'相手を待っています…（合言葉を送ったら、この画面に戻ってください）':'部屋の相手を探しています…'}
+ const op=$('nOpp');if(!N.opp){op.className='';op.textContent=(N.role==='host'?'相手を待っています…（合言葉を送ったら、この画面に戻ってください）':'部屋の相手を探しています…')+(N.nr.relays!==undefined?'　通信の道：'+N.nr.relays+'/'+RELAYS.length+(N.nr.direct?'・直結':''):'')}
  else if(N.opp.bad){op.className='';op.textContent='相手とゲームのバージョンが違います。2人とも再読み込みしてください。'}
  else{op.className='ok';op.textContent='相手が入りました：'+N.opp.nm+'（'+CH[N.opp.ci].jp+'）'+(N.ranked?'　あなたは'+streak()+'連勝中':'')+(N.opp.rdy?'（準備OK）':'（キャラ選択中）')}
  for(const b of $('nChars').children)b.classList.toggle('on',+b.dataset.i===N.ci);
@@ -1521,7 +1526,7 @@ async function enterRoom(code,role,tries){const N=NET,room=(await getRoom())||PE
  catch(e){$('nCreate').disabled=$('nJoin').disabled=false;const c=e&&e.code;if(c==='taken'&&role==='host'&&(tries||0)<3)return enterRoom(String(1000+Math.floor(Math.random()*9000)),'host',(tries||0)+1);setNetStat(NETERR[c]||('部屋に入れませんでした（'+(c||'error')+'）。もう一度試してください。'));return}
  $('nCreate').disabled=$('nJoin').disabled=false;
  N.code=code;N.role=role;N.rdy=0;N.opp=null;N.oppPeer=null;N.ci=pick;
- N.nr.onPeers(()=>onNet(),e=>setNetStat('通信エラー：'+(e&&e.code||'')));
+ N.nr.onPeers(()=>onNet(),e=>setNetStat('通信エラー：'+(e&&e.code||'')));clearInterval(N.rt);N.rt=setInterval(()=>{if(mode==='net-lobby'&&N.nr&&!N.opp)renderNetRoom()},2000);
  netPresence();$('nStart').hidden=true;$('nRank').hidden=true;$('nMe').hidden=true;$('nRoom').hidden=false;setNetStat(role==='host'?'合言葉を送ったら、この画面に戻って待ってください。':'部屋に入りました。');mode='net-lobby';renderNetRoom()}
 function startNet(go){const N=NET;N.id=String(go.id).slice(0,12);N.lastGo=N.id;N.d=Math.min(10,Math.max(1,go.d|0||3));N.c=0;N.T=0;N.L=0;N.fxF=-1;N.pl={};N.lastR=64;N.pr=64;N.newRem=0;N.slow=0;N.rlf=0;N.ack=0;N.lf=N.d;N.loc={};N.rem={};N.wait=0;N.tick=0;N.hash={};N.kk=null;N.bad=false;
  for(let f=0;f<N.d;f++){N.loc[f]=64;N.rem[f]=64}
