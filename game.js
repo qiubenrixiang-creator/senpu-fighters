@@ -1146,7 +1146,14 @@ function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.t
 function portrait(cnv,ci,pose,flip,bg){const x=cnv.getContext('2d'),w=cnv.width;x.clearRect(0,0,w,w);const q=x.createLinearGradient(0,0,0,w);q.addColorStop(0,bg||'#3d2f6b');q.addColorStop(1,'#120a18');x.fillStyle=q;x.fillRect(0,0,w,w);x.save();x.scale(w/84,w/84);drawF(x,42,80,CH[ci],flip?-1:1,PO[pose],{t:0,cer:1});x.restore()}
 const NOT={btn:{s:'SP',f:'→＋SP',d:'↓＋SP',x:'MAX時 SP'},cmd:{s:'↓↘→＋SP',f:'→↓↘＋SP',d:'↓↙←＋SP',x:'↓↘→↓↘→＋SP'}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-function movesHTML(ci){const c=CH[ci],N=NOT[CFG.input];return '<div class="mvs">'+(c.trait?'<div class="trait">'+esc(c.trait)+'</div>':'')+['s','f','d','x'].map(k=>`<div class="mvr${k==='x'?' sx':''}"><b>${N[k]}</b><span>${k==='x'?'超必殺 ':''}${esc(c.mv[k].n)}<small>${esc(c.mv[k].ds)}</small></span></div>`).join('')+'</div>'}
+let mvTab='mv';
+function traitHTML(t){const i=t.indexOf('：'),head=i>0?t.slice(0,i):'',body=i>0?t.slice(i+1):t;
+ return '<div class="trait">'+(head?'<b>'+esc(head)+'</b>':'')+'<ul>'+body.split(/[。／]/).map(x=>x.trim()).filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'}
+function movesHTML(ci){const c=CH[ci],N=NOT[CFG.input],tab=c.trait?mvTab:'mv';
+ const tabs=c.trait?'<div class="mtabs">'+[['mv','技'],['tr','特徴']].map(([k,t])=>'<button class="mtab'+(tab===k?' on':'')+'" data-t="'+k+'">'+t+'</button>').join('')+'</div>':'';
+ const body=tab==='tr'?traitHTML(c.trait):['s','f','d','x'].map(k=>`<div class="mvr${k==='x'?' sx':''}"><b>${N[k]}</b><span>${k==='x'?'超必殺 ':''}${esc(c.mv[k].n)}<small>${esc(c.mv[k].ds)}</small></span></div>`).join('');
+ return '<div class="mvs" data-ci="'+ci+'">'+tabs+'<div class="mvb">'+body+'</div></div>'}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mtab');if(!t)return;e.stopPropagation();const box=t.closest('.mvs');if(!box||mvTab===t.dataset.t)return;mvTab=t.dataset.t;ui();box.outerHTML=movesHTML(+box.dataset.ci)});
 const cards=$('cards');
 CH.forEach((c,i)=>{const b=document.createElement('button');b.className='card'+(i===0?' on':'');b.dataset.i=i;
  b.innerHTML=`<canvas width="84" height="84"></canvas><div class="nm">${c.n}</div><div class="sub">${c.from}</div>`;

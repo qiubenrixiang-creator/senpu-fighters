@@ -26,6 +26,7 @@ training & tutorial（M.train：相手の動き・入力表示・体力自動回
 - ひみつのコード（v1.16.0〜、useCode）：設定画面の入力欄。ボスの英語名かカタカナ名（例 GENSAI／ゲンサイ）でそのボスを解放、SENPUALL で全員解放、LOCKBOSS でボスを未解放にもどす。タイトル下の小さな文字の行を素早く7回タップでも全員解放。
 - 通信対戦は巻き戻し（ロールバック）方式（v1.15.0〜）：確定状態 N.S（両者の入力がそろったフレーム N.c）を cloneSt で保存し、表示フレーム N.T まで相手の入力を予想（最後の方向・ボタンなし）して netResolve で毎画面再計算（最大 MAXR=30 フレーム）。再計算で同じフレームの効果音・演出を二重に出さないよう fxOk（フレームごとの記録 N.pl）で管理し、KO・ラウンド表示・アナウンスは確定フレームでだけ出す（PRED 中は不可）。試合終了も確定フレームのみ。入力は相手の受信済みフレーム N.ack から送り直す（中継で消えても止まらない）。新しい状態を増やしたら cloneSt で正しくコピー・参照の付け替えができるか確認すること。
 - 連勝ランキング（v1.20.0〜、GitHub Pages版のみ）：ランダムマッチ MM（公開MQTTのロビー topic senpu-fighters/2/lobby/VER で互いに相手を選んだら部屋 r+ID+ID に入る）。名前 senpu.name・連勝 senpu.streak・自己ベスト senpu.best（localStorage）。ランダムマッチは NET.ranked=1・ルール固定（2本先取・60秒・ダッシュあり）、勝つと rankSend で Supabase の streaks 表（name, streak, chars, created_at）に送る。途中でやめると連勝リセット。RANK.url/key が空ならランキングは「準備中」。Supabase プロジェクト mevbztrhdlsmtuxhedep（無料・ap-southeast-1）、公開用キー senpu_game（publishable）。表 public.streaks は RLS で anon に select/insert のみ（更新・削除不可、name 1〜10字・streak 1〜999 の check）。結果画面に「すぐ再戦」。対戦中の上部に通信状態（◎○△・直結/中継）。
+- 文字の見やすさ（v1.20.2〜）：画面の文字は12px以上・説明は明るい色。キャラ情報（#det・ポーズの #pmv）は「技／特徴」タブ（mvTab、movesHTML／traitHTML。trait は「見出し：本文」を。／で箇条書きに分ける）。入りきらないときは欄の中だけスクロール。
 - 予定：実機（遠距離）での通信対戦の体感確認。
 - ダッシュ（dash）・バックステップ（bstep）・投げ抜け（held 状態＋throwSlam）は M.adv（設定 adv、通信対戦ではホストの go.x）でオン／オフ。
 - 画面確認：iPhone SE 667x375〜Pro Max 932x430、iPad 1024x768〜1366x1024 で全画面のはみ出し・押せないボタンを確認してから公開する。メニュー表示中は #pad に .under を付けて仮想スティックが下のボタンをふさがないようにしている。
