@@ -1127,6 +1127,7 @@ function render(){
    txt('STEP '+(Math.min(T.i,T.n-1)+1)+'/'+T.n+'  '+st.h,240,38,10,T.okT?'#7bd389':'#ffd23f','center','"DotGothic16",sans-serif');
    st.t.forEach((l,k)=>txt(l,240,52+k*13,11,'#fff','center','"DotGothic16",sans-serif'))}
   if(mode==='net'&&NET.wait>20)txt('通信待ち…',W/2,236,12,'#8fd3ff','center','"DotGothic16",sans-serif');
+  if(mode==='net'&&NET.run){const lag=NET.T-NET.c,q=lag<=8?['通信 ◎','#7bd389']:lag<=18?['通信 ○','#ffd23f']:['通信 △','#ff6b6b'];txt(q[0]+(NET.nr&&NET.nr.direct?' 直結':' 中継'),W/2,50,8,q[1],'center','"DotGothic16",sans-serif')}
   if(mode==='net'&&NET.bad)txt('同期ずれを検出しました',W/2,40,10,'#ff6b6b','center','"DotGothic16",sans-serif');
   if(msgT>0&&mode!=='title'){msgT--;const big=msgS.length<8;txt(msgS,W/2,92,big?28:18,msgS==='K.O.'?'#ff4d4d':'#ffd23f')}
  }
@@ -1191,7 +1192,7 @@ function fit(){VW=Math.max(W,Math.min(SW,Math.round(H*innerWidth/innerHeight/2)*
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));
 
 /* ---------- online versus (lockstep over room presence) ---------- */
-const NET={room:null,nr:null,role:null,code:'',ci:0,rdy:0,delay:3,opp:null,run:false,id:'',lastGo:'',sim:0,lf:0,d:8,loc:{},rem:{},buf:null,me:0,wait:0,tick:0,hash:{},kk:null,bad:false,oppPeer:null};
+const NET={ranked:0,room:null,nr:null,role:null,code:'',ci:0,rdy:0,delay:3,opp:null,run:false,id:'',lastGo:'',sim:0,lf:0,d:8,loc:{},rem:{},buf:null,me:0,wait:0,tick:0,hash:{},kk:null,bad:false,oppPeer:null};
 
 /* ---------- training & tutorial ---------- */
 const DUMMY=[['stand','立つ'],['crouch','しゃがむ'],['jump','ジャンプ'],['guard','ガード'],['cguard','しゃがみガード'],['throw','投げてくる'],['cpu','CPU']];
@@ -1355,24 +1356,24 @@ function onNet(){const N=NET,os=others();
  if(N.oppPeer&&(!o||o.peer!==N.oppPeer)){N.oppPeer=null;N.opp=null;if(N.run)netAbort('相手との接続が切れました')}
  if(!o){N.opp=null;renderNetRoom();return}
  N.oppPeer=o.peer;const P=o.presence,ci=P.ci|0;
- const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;N.opp={ci:ci>=0&&ci<CH.length?ci:0,rdy:P.rdy?1:0,bad:verMismatch(P),im:P.im==='cmd'?'cmd':'btn',lo:Math.min(18,Math.max(-SX+18,num(P.lo,18))),hi:Math.max(W-18,Math.min(W+SX-18,num(P.hi,W-18)))};
+ const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;N.opp={nm:cleanName(P.nm)||'名無し',ci:ci>=0&&ci<CH.length?ci:0,rdy:P.rdy?1:0,bad:verMismatch(P),im:P.im==='cmd'?'cmd':'btn',lo:Math.min(18,Math.max(-SX+18,num(P.lo,18))),hi:Math.max(W-18,Math.min(W+SX-18,num(P.hi,W-18)))};
  if(!N.run&&verMismatch(P)){renderNetRoom();return}
  if(N.run&&P.inp&&P.inp.m===N.id){const st=Math.max(0,P.inp.s|0),a=String(P.inp.a||'');for(let i=0;i<a.length&&i<64;i++){const c=a.charCodeAt(i)-48;if(c>=0&&c<72&&N.rem[st+i]===undefined){N.rem[st+i]=c;N.newRem=1}}
   N.rlf=Math.max(N.rlf,st+Math.min(a.length,64));N.ack=Math.max(N.ack,P.inp.c|0);const fo=P.inp.f|0,ro=P.inp.r|0;if(fo>0&&!N.slow){const df=(N.lf-N.rlf)-(fo-ro);if(df>=4)N.slow=Math.min(6,Math.floor(df/2)-1)}}
  if(N.run&&P.k&&P.k.m===N.id&&N.hash[P.k.f]!==undefined&&N.hash[P.k.f]!==P.k.h)N.bad=true;
  if(N.role==='guest'&&!N.run&&mode==='net-lobby'&&N.rdy&&P.go&&typeof P.go==='object'&&P.go.id&&P.go.id!==N.lastGo&&(P.go.cB|0)===N.ci)startNet(P.go);
- if(N.role==='host'&&!N.run&&mode==='net-lobby'&&N.rdy&&N.opp.rdy){const go={lo:Math.max(EL,N.opp.lo),hi:Math.min(ER,N.opp.hi),id:Math.random().toString(36).slice(2,9),r:CFG.rounds,t:CFG.time,x:CFG.adv?1:0,d:N.delay,cA:N.ci,cB:N.opp.ci,imA:CFG.input,imB:N.opp.im};N.nr.presence({go}).catch(()=>{});startNet(go)}
+ if(N.role==='host'&&!N.run&&mode==='net-lobby'&&N.rdy&&N.opp.rdy&&!N.opp.bad){const go={lo:Math.max(EL,N.opp.lo),hi:Math.min(ER,N.opp.hi),id:Math.random().toString(36).slice(2,9),r:N.ranked?2:CFG.rounds,t:N.ranked?60:CFG.time,x:N.ranked?1:CFG.adv?1:0,d:N.delay,cA:N.ci,cB:N.opp.ci,imA:CFG.input,imB:N.opp.im};N.nr.presence({go}).catch(()=>{});startNet(go)}
  renderNetRoom()}
 function renderNetRoom(){const N=NET;if(!N.nr)return;
- $('nShow').textContent=N.code;$('nShare').hidden=N.role!=='host';
+ $('nShow').textContent=N.ranked?'ランダム':N.code;$('nShare').hidden=N.role!=='host'||!!N.ranked;
  const op=$('nOpp');if(!N.opp){op.className='';op.textContent=N.role==='host'?'相手を待っています…（合言葉を送ったら、この画面に戻ってください）':'部屋の相手を探しています…'}
  else if(N.opp.bad){op.className='';op.textContent='相手とゲームのバージョンが違います。2人とも再読み込みしてください。'}
- else{op.className='ok';op.textContent='相手が入りました：'+CH[N.opp.ci].jp+(N.opp.rdy?'（準備OK）':'（キャラ選択中）')}
+ else{op.className='ok';op.textContent='相手が入りました：'+N.opp.nm+'（'+CH[N.opp.ci].jp+'）'+(N.ranked?'　あなたは'+streak()+'連勝中':'')+(N.opp.rdy?'（準備OK）':'（キャラ選択中）')}
  for(const b of $('nChars').children)b.classList.toggle('on',+b.dataset.i===N.ci);
  $('nReady').textContent=N.rdy?'準備OK を取り消す':'準備OK';$('nReady').className='btn'+(N.rdy?' ghost':'');
  $('nDelayRow').style.display=N.role==='host'?'':'none';
  for(const b of $('nDelayRow').querySelectorAll('button'))b.classList.toggle('on',+b.dataset.d===N.delay)}
-function netPresence(){const N=NET;if(N.nr)N.nr.presence({v:1,ver:VER,role:N.role,ci:N.ci,im:CFG.input,lo:EL,hi:ER,rdy:N.rdy,go:null,inp:null,k:null}).catch(()=>{})}
+function netPresence(){const N=NET;if(N.nr)N.nr.presence({v:1,ver:VER,nm:myName(),rk:N.ranked,role:N.role,ci:N.ci,im:CFG.input,lo:EL,hi:ER,rdy:N.rdy,go:null,inp:null,k:null}).catch(()=>{})}
 async function enterRoom(code,role,tries){const N=NET,room=(await getRoom())||PEER;
  setNetStat(role==='host'?'部屋を作っています…':'部屋をさがしています…（最大20秒）');$('nCreate').disabled=$('nJoin').disabled=true;
  try{if(N.nr){await N.nr.leave().catch(()=>{});N.nr=null}N.nr=await room.join('senpu-'+code,role)}
@@ -1380,7 +1381,7 @@ async function enterRoom(code,role,tries){const N=NET,room=(await getRoom())||PE
  $('nCreate').disabled=$('nJoin').disabled=false;
  N.code=code;N.role=role;N.rdy=0;N.opp=null;N.oppPeer=null;N.ci=pick;
  N.nr.onPeers(()=>onNet(),e=>setNetStat('通信エラー：'+(e&&e.code||'')));
- netPresence();$('nStart').hidden=true;$('nRoom').hidden=false;setNetStat(role==='host'?'合言葉を送ったら、この画面に戻って待ってください。':'部屋に入りました。');mode='net-lobby';renderNetRoom()}
+ netPresence();$('nStart').hidden=true;$('nRank').hidden=true;$('nMe').hidden=true;$('nRoom').hidden=false;setNetStat(role==='host'?'合言葉を送ったら、この画面に戻って待ってください。':'部屋に入りました。');mode='net-lobby';renderNetRoom()}
 function startNet(go){const N=NET;N.id=String(go.id).slice(0,12);N.lastGo=N.id;N.d=Math.min(10,Math.max(1,go.d|0||3));N.c=0;N.T=0;N.L=0;N.fxF=-1;N.pl={};N.lastR=32;N.pr=32;N.newRem=0;N.slow=0;N.rlf=0;N.ack=0;N.lf=N.d;N.loc={};N.rem={};N.wait=0;N.tick=0;N.hash={};N.kk=null;N.bad=false;
  for(let f=0;f<N.d;f++){N.loc[f]=32;N.rem[f]=32}
  N.buf=[{p:0,k:0,s:0},{p:0,k:0,s:0}];N.me=N.role==='host'?0:1;EDGE.p=EDGE.k=EDGE.s=0;
@@ -1389,21 +1390,59 @@ function startNet(go){const N=NET;N.id=String(go.id).slice(0,12);N.lastGo=N.id;N
  N.S=snapNet();pick=N.me?cB:cA;N.run=true;mode='net';show('');pad.classList.add('on');$('pz').style.display='none';if(!coarse)for(const id of['sz','bP','bK','bS'])$(id).style.display='none';applyPad();setDuck(1);music('st'+M.stage)}
 function netResult(title,sub,again){mode='netres';NET.run=false;pad.classList.remove('on');$('resT').textContent=title;$('resQ').textContent='';$('resS').textContent=sub;
  const rb=$('resB');rb.innerHTML='';const add=(t,fn,gh)=>{const b=document.createElement('button');b.className='btn'+(gh?' ghost':'');b.textContent=t;b.onclick=()=>{ui();fn()};rb.appendChild(b)};
- if(again)add('もう一度戦う',backToLobby);add('通信対戦をやめる',leaveNet,1);show('res')}
-function netEnd(w){const me=NET.me;music(w===me?'win':'lose');const o=CH[NET.me?M.c1:M.c2];netResult(w===me?'YOU WIN':'YOU LOSE',(w===me?o.jp+'に勝利！':o.jp+'「'+o.q+'」'),true)}
+ if(again){add('すぐ再戦',()=>{backToLobby();NET.rdy=1;NET.nr&&NET.nr.presence({rdy:1,lo:EL,hi:ER,go:null}).catch(()=>{});renderNetRoom();onNet()});add('キャラを選び直す',backToLobby,1)}
+ if(NET.ranked&&rankOn())add('ランキング',()=>openRank('res'),1);add('通信対戦をやめる',leaveNet,1);show('res')}
+function netEnd(w){const me=NET.me,win=w===me;music(win?'win':'lose');const o=CH[NET.me?M.c1:M.c2];let sub=win?o.jp+'に勝利！':o.jp+'「'+o.q+'」';
+ if(NET.ranked&&myName()){if(win){const n=streak()+1;LS('senpu.streak',n);if(n>bestStreak())LS('senpu.best',n);rankSend(n,pick);sub+='　'+n+'連勝中！'}else{const n=streak();LS('senpu.streak',0);sub+=n?'　連勝ストップ（'+n+'連勝）':''}}
+ netResult(win?'YOU WIN':'YOU LOSE',sub,true)}
 function netAbort(t){if(!NET.run)return;netResult('中断',t,!!NET.opp)}
 function backToLobby(){const N=NET;N.rdy=0;N.run=false;netPresence();mode='net-lobby';$('pz').style.display='';show('net');music('select');renderNetRoom()}
-async function leaveNet(){const N=NET;N.run=false;if(N.nr){try{await N.nr.leave()}catch(e){}N.nr=null}N.role=null;$('pz').style.display='';toTitle()}
+async function leaveNet(){const N=NET;mmStop();if(N.run&&N.ranked)LS('senpu.streak',0);N.ranked=0;N.run=false;if(N.nr){try{await N.nr.leave()}catch(e){}N.nr=null}N.role=null;$('pz').style.display='';toTitle()}
 $('nShare').onclick=()=>{ui();const text='旋風ファイターズで対戦しよう！ 合言葉：'+NET.code+'\n'+location.origin+location.pathname+'?v='+VER,say=t=>{const b=$('nShare');b.textContent=t;setTimeout(()=>b.textContent='合言葉を送る',2000)};
  if(navigator.share)navigator.share({text}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>say('コピーしました')).catch(()=>say('コピーできません'));else say('コピーできません')};
-function openNet(){mode='net-lobby';show('net');music('select');$('nStart').hidden=true;$('nRoom').hidden=!NET.nr;
+/* ---- online win streak & ranking (Supabase REST; empty url/key = ranking off) ---- */
+const RANK={url:'',key:''};
+const rankOn=()=>!!(RANK.url&&RANK.key);
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,String(v))}catch(e){return null}};
+const myName=()=>(LS('senpu.name')||'').trim();
+const cleanName=t=>String(t||'').replace(/[\u0000-\u001f<>&"'`]/g,'').trim().slice(0,10);
+const streak=()=>Math.max(0,+LS('senpu.streak')||0),bestStreak=()=>Math.max(0,+LS('senpu.best')||0);
+function showStreak(){$('nStreak').textContent=myName()?'連勝中：'+streak()+'　自己ベスト：'+bestStreak():''}
+async function rankSend(n,ci){if(!rankOn()||!myName())return;try{await fetch(RANK.url+'/rest/v1/streaks',{method:'POST',headers:{apikey:RANK.key,Authorization:'Bearer '+RANK.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:myName(),streak:n,chars:CH[ci]?CH[ci].n:''})})}catch(e){}}
+async function rankGet(){const r=await fetch(RANK.url+'/rest/v1/streaks?select=name,streak,chars,created_at&order=streak.desc,created_at.asc&limit=300',{headers:{apikey:RANK.key,Authorization:'Bearer '+RANK.key}});if(!r.ok)throw new Error(r.status);
+ const a=await r.json(),seen=new Set(),out=[];for(const x of a){const n=cleanName(x.name);if(!n||seen.has(n))continue;seen.add(n);out.push({n,s:x.streak|0,c:String(x.chars||''),d:String(x.created_at||'').slice(0,10)});if(out.length>=20)break}return out}
+function openRank(from){mode='rank';show('rank');const L=$('rankL');L.textContent='';const p=t=>{const e=document.createElement('p');e.className='hint';e.textContent=t;L.appendChild(e)};
+ $('rankBack').onclick=()=>{ui('back');if(from==='res'){mode='netres';show('res')}else openNet()};
+ if(!rankOn()){p('ランキングは準備中です。');return}p('読み込み中…');
+ rankGet().then(list=>{L.textContent='';if(!list.length){p('まだ記録がありません。ランダムマッチで最初の記録を作ろう！');return}
+  const t=document.createElement('table');t.className='rk';const me=myName();
+  list.forEach((x,i)=>{const tr=document.createElement('tr');if(x.n===me)tr.className='me';for(const v of[(i+1)+'位',x.n,x.s+'連勝',x.c,x.d]){const td=document.createElement('td');td.textContent=v;tr.appendChild(td)}t.appendChild(tr)});
+  L.appendChild(t);p('同じ名前の記録は、いちばん良いものだけを表示しています。ランダムマッチの勝利だけが記録されます。')}).catch(()=>{L.textContent='';p('ランキングを読み込めませんでした。通信状態を確認してください。')})}
+/* random match: searchers announce themselves on a lobby topic and pair up when both choose each other */
+const MM={on:false,links:[],id:'',seen:{},want:'',beat:0,send:()=>{}};
+function mmStart(){if(MM.on)return;MM.on=true;MM.id=Math.random().toString(36).slice(2,10);MM.seen={};MM.want='';
+ const topic='senpu-fighters/2/lobby/'+VER;MM.send=()=>{const m=JSON.stringify({i:MM.id,w:MM.want});for(const l of MM.links)l.send(m)};
+ MM.links=RELAYS.map(u=>relayLink(u,[topic],topic,t=>{let m;try{m=JSON.parse(t)}catch(e){return}if(!m||typeof m.i!=='string'||m.i===MM.id||m.i.length>12)return;MM.seen[m.i]={w:String(m.w||''),at:Date.now()};mmPick()},()=>MM.send()));
+ MM.beat=setInterval(()=>{const now=Date.now();for(const k in MM.seen)if(now-MM.seen[k].at>4000)delete MM.seen[k];mmPick();MM.send();if(MM.on)setNetStat('対戦相手をさがしています…（いま待っている人：'+(Object.keys(MM.seen).length)+'人）')},1000);
+ $('nRandom').textContent='さがすのをやめる';$('nCreate').disabled=$('nJoin').disabled=true;setNetStat('対戦相手をさがしています…')}
+function mmPick(){if(!MM.on)return;const ids=Object.keys(MM.seen).filter(k=>!MM.seen[k].w||MM.seen[k].w===MM.id).sort(),t=ids[0]||'';
+ if(t!==MM.want){MM.want=t;MM.send()}
+ if(t&&MM.seen[t].w===MM.id){const a=[MM.id,t].sort(),role=MM.id===a[0]?'host':'guest';mmStop(true);NET.ranked=1;enterRoom('r'+a[0]+a[1],role)}}
+function mmStop(paired){if(!MM.on&&!MM.links.length)return;MM.on=false;clearInterval(MM.beat);const L=MM.links,snd=MM.send;MM.links=[];
+ if(paired){let k=0;const iv=setInterval(()=>{snd();if(++k>=5){clearInterval(iv);for(const l of L)l.close()}},400);MM.send=()=>{for(const l of L)l.send(JSON.stringify({i:MM.id,w:MM.want}))}}else for(const l of L)l.close();
+ $('nRandom').textContent='ランダムマッチ（連勝に挑戦）';$('nCreate').disabled=$('nJoin').disabled=false}
+function openNet(){mode='net-lobby';show('net');music('select');$('nStart').hidden=true;$('nRank').hidden=true;$('nMe').hidden=!!NET.nr;$('nRoom').hidden=!NET.nr;
  if(NET.nr){renderNetRoom();return}
- setNetStat('接続を確認しています…');getRoom().then(r=>{if(mode!=='net-lobby')return;setNetStat('部屋を作るか、相手から聞いた合言葉を入れてください。');$('nStart').hidden=false})}
+ setNetStat('接続を確認しています…');$('nName').value=myName();showStreak();getRoom().then(r=>{if(mode!=='net-lobby')return;setNetStat(r?'部屋を作るか、相手から聞いた合言葉を入れてください。':'ランダムマッチで連勝に挑戦するか、友だちと合言葉で対戦できます。');$('nStart').hidden=false;$('nRank').hidden=!!r;$('nMe').hidden=!!r})}
 CH.forEach((c,i)=>{const b=document.createElement('button');b.dataset.i=i;b.innerHTML='<canvas width="84" height="84"></canvas>'+c.n;portrait(b.querySelector('canvas'),i,c.idle,0,BGC[i]);b.onclick=()=>{if(NET.rdy)return;ui();NET.ci=i;pick=i;NET.nr&&NET.nr.presence({ci:i}).catch(()=>{});renderNetRoom()};$('nChars').appendChild(b)});
 [[2,'遅延 小'],[3,'遅延 中'],[5,'遅延 大']].forEach(([d,t])=>{const b=document.createElement('button');b.className='btn ghost';b.style.cssText='font-size:14px;min-height:40px;padding:4px 12px';b.dataset.d=d;b.textContent=t;b.onclick=()=>{ui();NET.delay=d;renderNetRoom()};$('nDelayRow').appendChild(b)});
 $('toNet').onclick=()=>{ui('ok');openNet()};
-$('nCreate').onclick=()=>{ui('ok');enterRoom(String(1000+Math.floor(Math.random()*9000)),'host')};
-$('nJoin').onclick=()=>{const v=$('nCode').value.replace(/[^0-9]/g,'');if(v.length!==4){setNetStat('合言葉は4桁の数字です。');return}ui('ok');enterRoom(v,'guest')};
+$('nName').onchange=$('nName').onblur=()=>{const v=cleanName($('nName').value);$('nName').value=v;if(v!==myName()){LS('senpu.name',v);LS('senpu.streak',0)}showStreak()};
+$('nName').addEventListener('keydown',e=>{if(e.key==='Enter')$('nName').blur()});
+$('nRandom').onclick=()=>{ui('ok');if(MM.on){mmStop();setNetStat('さがすのをやめました。');return}const v=cleanName($('nName').value);if(!v){setNetStat('ランダムマッチの前に、あなたの名前を入れてください（ランキングに表示されます）。');$('nName').focus();return}$('nName').onchange();mmStart()};
+$('nRankB').onclick=()=>{ui('ok');openRank('net')};
+$('nCreate').onclick=()=>{ui('ok');mmStop();NET.ranked=0;enterRoom(String(1000+Math.floor(Math.random()*9000)),'host')};
+$('nJoin').onclick=()=>{const v=$('nCode').value.replace(/[^0-9]/g,'');if(v.length!==4){setNetStat('合言葉は4桁の数字です。');return}ui('ok');mmStop();NET.ranked=0;enterRoom(v,'guest')};
 $('nReady').onclick=()=>{ui();NET.rdy=NET.rdy?0:1;NET.nr&&NET.nr.presence({rdy:NET.rdy,lo:EL,hi:ER,go:null}).catch(()=>{});renderNetRoom();onNet()};
 $('nBack').onclick=()=>{ui('back');leaveNet()};
 if(VER)$('ver').textContent='v'+VER;
