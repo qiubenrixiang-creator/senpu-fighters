@@ -35,7 +35,7 @@ const AT={
  fK:{s:7,a:4,r:16,d:6,rg:32,h:'mid',kb:1,po:'highkick',launch:1}
 };
 /* common grab for every fighter: P＋K together (or the つかみ button). Cannot be guarded, cannot grab a fighter in hit/block stun */
-const GRAB={n:'つかみ投げ',ds:'近くの相手をつかんで投げる（ガード不能）',ty:'throw',st:4,rg:24,dmg:12,rec:26,role:'close',ns:1};
+const GRAB={n:'つかみ投げ',ds:'近くの相手をつかんで投げ上げる（ガード不能）。浮いた相手にK・SP・ジャンプ攻撃で追撃できる',ty:'throw',st:4,rg:24,dmg:12,rec:26,role:'close',ns:1};
 const BAND={high:[-66,-50],mid:[-56,-30],mid2:[-46,-26],low:[-14,0],air:[-48,-4],sp:[-62,-8],up:[-92,-10],body:[-62,0],knee:[-62,-18]};
 const CH=[
  {n:'KAI',jp:'カイ',from:'日本',sty:'空手',tag:'静かな求道者',focus:1,trait:'溜め撃ち：SPを長押しすると蒼波弾に気が溜まる（3段階・手元の光が大きくなる）。指を離すと発射。溜めるほど大きく強くなる（最大約2倍）。3段階まで溜めた蒼波弾はガードを崩す',vp:330,spd:1.7,pow:1,hp:100,sc:1,hair:'spiky',idle:'idle',intro:'bow',win:'win',bob:1,
@@ -721,7 +721,7 @@ function newMatch(c1,c2,demo){const L=[[.3,.36,.42,.48,.55],[.42,.52,.62,.72,.82
 function resetRound(){const g1=M.A?M.A.gauge:0,g2=M.B?M.B.gauge:0;M.A=mkF(M.c1,150,1);M.B=mkF(M.c2,330,-1);M.A.gauge=g1;M.B.gauge=g2;if(M.cv){M.A.cv=M.cv[0];M.B.cv=M.cv[1]}M.A.player=!M.demo;M.B.player=!!M.net;if(M.im){M.A.imode=M.im[0];M.B.imode=M.im[1]}PR=[];ZN=[];TP=[];FX=[];M.ph='intro';M.pt=0;freeze=stop=0;frz=null;M.time=M.demo?60:M.tm!==undefined?M.tm:(CFG.time||Infinity);M.tick=0;M.slow=0;M.won=0}
 function msg(s,t){if(!fxOk('m'+s))return;msgS=s;msgT=t}
 function addCheer(f,v){if(f.roar>0)return;f.cheer=Math.min(100,(f.cheer||0)+v);if(f.cheer>=100){f.cheer=0;f.roar=600;sfx('roar');spark(f.x,f.y-80*f.c.sc,'#ffd23f',18);if(!M.demo)msg('大歓声！',40)}}
-function throwSlam(f,o,m,pw){if(m===GRAB&&M&&M.tut&&f===M.A)M.tut.c.grab=1;if(f.c.cheer)addCheer(f,30);f.thr=2;combo(f,o,m.dmg*pw);o.hp=Math.max(0,o.hp-m.dmg*pw);knock(o,f.dir,-5.5,3);gain(f,m.dmg);spark(o.x,o.y-40,'#ffb347',14);sfx('slam');stop=8;shake=7;hype=1}
+function throwSlam(f,o,m,pw){if(m===GRAB&&M&&M.tut&&f===M.A)M.tut.c.grab=1;if(f.c.cheer)addCheer(f,30);f.thr=2;combo(f,o,m.dmg*pw);o.hp=Math.max(0,o.hp-m.dmg*pw);if(m===GRAB&&o.hp>0){o.x=Math.max(XL(),Math.min(XR(),f.x+f.dir*30*f.c.sc));knock(o,f.dir,-5.6,.35);o.jug=1;f.cst=.8;f.slt=f.t;f.comboT=80}else knock(o,f.dir,-5.5,3);gain(f,m.dmg);spark(o.x,o.y-40,'#ffb347',14);sfx('slam');stop=8;shake=7;hype=1}
 /* dash: tap forward twice quickly; backstep: tap back twice */
 function dashIn(f,I){const fw=f.dir>0?I.r:I.l,bk=f.dir>0?I.l:I.r,free=['idle','walk'].includes(f.st)&&f.y>=GY&&!I.u&&!I.d;
  if(fw&&!f.pf){if(free&&f.lfF&&f.n-f.lfF<=22){f.st='dash';f.t=0;f.lfF=0;sfx('dash')}else f.lfF=f.n}
@@ -883,6 +883,7 @@ function spUpd(f,o){
   case'sway':f.vx=t<14?-1.3*f.dir:t<20?2.2*f.dir:f.vx*.6;if(t>=2&&t<14)f.inv=Math.max(f.inv,2);if(t>=16&&t<20&&!f.hd&&hit(f,o,box(f,28,BAND.mid),m.dmg*pw,'mid',3,{}))f.hd=1;if(t>=34)f.st='idle';break;
   case'throw':f.vx=0;if(t===m.st){const dx=Math.abs(o.x-f.x);if(dx<(m.rg+22)*s*(o.mark>0?1.6:1)&&o.y>=GY&&o.inv<=0&&!['down','ko','held'].includes(o.st)&&!(m.ns&&o.st==='stun')){f.thr=1;o.st='held';o.t=0;o.tech=0;o.atk=null;o.vx=0;sfx('block');if(!M.adv)throwSlam(f,o,m,pw)}else sfx('swing')}
    if(f.thr===1&&o.st==='held'){if(o.tech){f.thr=0;o.st='rec';o.stun=10;o.vx=-f.dir*3.2;f.st='rec';f.stun=12;f.vx=f.dir*-2.4;spark((f.x+o.x)/2,f.y-44,'#ffffff',12);sfx('parry');stop=6;if(M&&M.tut&&o===M.A)M.tut.c.tech=1;if(!M.demo&&!M.net)msg('投げ抜け！',40);break}if(t>=m.st+12)throwSlam(f,o,m,pw)}
+   if(m===GRAB&&f.thr===2&&t>=f.slt+8){f.st='idle';f.thr=0;break}
    if(t>=m.st+(f.thr?34:m.rec))f.st='idle';break;
   case'screen':f.vx=0;if(t===m.st){shake=12;for(let k=0;k<4;k++)FX.push({x:f.x,y:f.y-50,ring:2,l:20+k*6,c:'#ffd23f'});if(o.y>=GY-4)hit(f,o,[-SX,W+SX,0,H],m.dmg*pw,'mid',4,{kd:1,chip:6})}if(t>=m.st+m.rec)f.st='idle';break;
  }
@@ -938,6 +939,7 @@ function ai(f,o,lv){
  const S=f.ai||(f.ai={t:0,h:{},ak:0}),I={l:0,r:0,u:0,d:0,p:0,k:0,s:0};
  const dx=o.x-f.x,ds=Math.abs(dx),tw=dx>0?'r':'l',aw=dx>0?'l':'r',R=Math.random();
  if(f.st==='held'){if(R<lv*.14)I.p=1;return I}
+ if(o.jug>0&&o.st==='down'&&o.y<GY-6&&['idle','walk'].includes(f.st)&&f.y>=GY&&ds<90&&R<.3+lv*.5){if(R<.5){I.s=1;I.mv=['s','f','d'].find(k=>['strike','dash','rise'].includes(f.c.mv[k].ty))||'s'}else I.k=1;return I}
  if(f.st==='atk'&&f.atk==='fK'&&f.hd&&o.jug>0&&R<.3+lv*.6){I.u=1;I[tw]=1;return I}
  if(f.st==='jump'&&o.jug>0&&ds<70&&R<.5){I[R<.25?'p':'k']=1;return I}
  if(f.st==='atk'&&f.atk==='K'&&f.hd&&o.st==='stun'&&!o.blk&&f.y>=GY&&R<lv*.3){I.k=1;return I}
@@ -1370,7 +1372,7 @@ function buildTut(){const N=NOT[CFG.input],mv=CH[pick].mv,tc=coarse,pc=tc?'':'�
   {h:'ジャンプとしゃがみ',t:[tc?'上になぞるとジャンプ、下でしゃがむ':'↑キーでジャンプ、↓キーでしゃがむ','両方やってみよう'],ok:c=>c.j&&c.cr},
   {h:'パンチとキック',t:[tc?'Pボタンでパンチ、Kボタンでキック':'Zキーでパンチ、Xキーでキック','相手に3回当てよう'],ok:c=>(c.hit||0)>=3},
   {h:'ガード',t:['相手と反対の方向に入れ続けるとガード','相手のキックを2回ふせごう'],d:'attack',ok:c=>(c.blk||0)>=2},
-  {h:'つかみ',t:[tc?'相手に近づいて「つかみ」ボタン（PとKの同時押しでもOK）':'相手に近づいて B キー（ZとXの同時押しでもOK）','ガードしている相手も投げられる。1回投げよう'],d:'guard',ok:c=>c.grab},
+  {h:'つかみ',t:[tc?'相手に近づいて「つかみ」ボタン（PとKの同時押しでもOK）':'相手に近づいて B キー（ZとXの同時押しでもOK）','ガードしている相手も投げられる。投げたら浮いた相手にKかSPで追撃しよう'],d:'guard',ok:c=>c.grab},
   ...(CFG.adv?[{h:'ダッシュ',t:[tc?'前に2回すばやくはじく':'→キーをすばやく2回','後ろに2回でバックステップ（よける）'],ok:c=>c.dash&&c.bstep},
    {h:'投げ抜け',t:['つかまれた瞬間にPかKを押すと','投げをふりほどける。1回成功させよう'],d:'throw',ok:c=>c.tech}]:[]),
   {h:'必殺技 その1',t:[N.s+'：「'+mv.s.n+'」',pc||'出してみよう'],ok:c=>c.sps},
