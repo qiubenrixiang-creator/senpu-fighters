@@ -1401,7 +1401,7 @@ async function leaveNet(){const N=NET;mmStop();if(N.run&&N.ranked)LS('senpu.stre
 $('nShare').onclick=()=>{ui();const text='旋風ファイターズで対戦しよう！ 合言葉：'+NET.code+'\n'+location.origin+location.pathname+'?v='+VER,say=t=>{const b=$('nShare');b.textContent=t;setTimeout(()=>b.textContent='合言葉を送る',2000)};
  if(navigator.share)navigator.share({text}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>say('コピーしました')).catch(()=>say('コピーできません'));else say('コピーできません')};
 /* ---- online win streak & ranking (Supabase REST; empty url/key = ranking off) ---- */
-const RANK={url:'',key:''};
+const RANK={url:'https://mevbztrhdlsmtuxhedep.supabase.co',key:'sb_publishable_MJbfIQ1eFQxaLY-P7Sh8Tw_ozjDLiec'};
 const rankOn=()=>!!(RANK.url&&RANK.key);
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,String(v))}catch(e){return null}};
 const myName=()=>(LS('senpu.name')||'').trim();
