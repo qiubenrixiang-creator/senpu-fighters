@@ -52,8 +52,8 @@ const CH=[
       f:{n:'鶴落とし',ds:'跳んでかかと落とし（立ちガード必須）。当たったらSPでさらに2回まで跳んで追撃',ty:'drop',st:5,vy:-6,vx:2.6,dmg:9,chain:2,h:'air',kd:1,rg:24,pose:'heel',pose2:'heel2',rec:10,role:'mid'},
       d:{n:'旋輪掃脚',ds:'遠くまで届く下段払い',ty:'strike',st:7,act:5,rec:16,rg:44,dmg:8,kb:2,band:BAND.low,h:'low',kd:1,lunge:2.5,pose:'sweep',role:'close'},
       x:{n:'旋風百烈脚',ds:'高速回転の6連撃',ty:'dash',st:6,dur:44,spd:3.2,dmg:5,iv:7,kd:'last',rg:28,band:BAND.sp,rec:16,pose:'spin',spin:1,role:'mid'},
-      as:{n:'空中旋風脚',ds:'空中で回りながら進む連続蹴り',ty:'dash',st:2,dur:20,spd:2.6,dmg:5,iv:6,rg:26,band:BAND.sp,rec:4,pose:'spin',spin:1,hang:1,role:'mid'},
-      ad:{n:'稲妻落とし',ds:'空中から真下へ急降下するかかと落とし',ty:'drop',st:2,vy:7.5,vx:1.4,dmg:12,h:'air',kd:1,rg:26,pose:'heel',pose2:'heel2',rec:12,role:'mid'},
+      as:{n:'空中旋風脚',ds:'空中で回りながら進む連続蹴り（着地にスキ）',ty:'dash',st:3,dur:18,spd:2.6,dmg:4,iv:6,rg:26,band:BAND.sp,rec:12,pose:'spin',spin:1,hang:1,role:'mid'},
+      ad:{n:'稲妻落とし',ds:'空中から真下へ急降下するかかと落とし（着地にスキ）',ty:'drop',st:3,vy:7.5,vx:1.4,dmg:10,h:'air',kd:1,rg:26,pose:'heel',pose2:'heel2',rec:18,role:'mid'},
       ax:{n:'空中百烈脚',ds:'空中で放つ高速回転の連撃',ty:'dash',st:4,dur:40,spd:2.8,dmg:5,iv:6,kd:'last',rg:28,band:BAND.sp,rec:8,pose:'spin',spin:1,hang:1,role:'mid'}}},
  {n:'BRUNO',jp:'ブルーノ',from:'メキシコ',sty:'ルチャ',tag:'闘技場の英雄',cheer:1,trait:'歓声ゲージ（頭上）：技を当てると観客が盛り上がる。満タンで約10秒「大歓声」＝攻撃1.25倍・必殺技が攻撃を1回耐える。壁を背にしたプランチャは三角跳びで威力アップ',vp:170,spd:1.25,pow:1.3,hp:120,sc:1.12,hair:'mask',idle:'bIdle',intro:'flex',win:'flex',bob:1,cape:'#c1121f',
   q:'観客の声が聞こえるか？ これがルチャだ！',
@@ -712,7 +712,11 @@ const swatch=(ci,v)=>{const C=cOf(ci,v).col,m=C.gi&&C.gi!=='skin'?C.gi:C.pants;r
 function myCv(ci){try{const o=JSON.parse(localStorage.getItem('senpu.cv')||'{}');const v=o[ci]|0;return v<cvN(ci)?v:0}catch(e){return 0}}
 function setCv(ci,v){try{const o=JSON.parse(localStorage.getItem('senpu.cv')||'{}');o[ci]=v;localStorage.setItem('senpu.cv',JSON.stringify(o))}catch(e){}}
 const fixCv=(c1,c2,a,b)=>[a,c1===c2&&a===b?(b+1)%cvN(c2):b];
-const mkF=(ci,x,dir)=>({c:CH[ci],ci,x,y:GY,vx:0,vy:0,dir,hp:CH[ci].hp,tr:1,st:'idle',t:0,atk:null,at:0,hd:0,aa:0,stun:0,gauge:0,guard:false,flash:0,inv:0,land:0,cr:0,blk:0,ai:null,m:null,mk:'',hist:[],armor:0,thr:0,bonus:1});
+/* fair boss: in free versus, online and training a boss has less HP and power and a shorter clone, so it is closer to the regular fighters. The arcade boss fight keeps the full boss */
+const FAIRC={};
+function fairC(ci){const c=CH[ci];if(!c.boss)return c;if(!FAIRC[ci]){const mv={};for(const k in c.mv){mv[k]=Object.assign({},c.mv[k]);if(mv[k].ty==='clone')mv[k].dur=150}FAIRC[ci]=Object.assign({},c,{hp:Math.min(125,Math.round(c.hp*.8)),pow:Math.round(Math.min(1.08,c.pow*.9)*100)/100,mv,fair:1})}return FAIRC[ci]}
+const cOfM=ci=>(freeMode||(M&&(M.net||M.train)))?fairC(ci):CH[ci];
+const mkF=(ci,x,dir)=>({c:cOfM(ci),ci,x,y:GY,vx:0,vy:0,dir,hp:cOfM(ci).hp,tr:1,st:'idle',t:0,atk:null,at:0,hd:0,aa:0,stun:0,gauge:0,guard:false,flash:0,inv:0,land:0,cr:0,blk:0,ai:null,m:null,mk:'',hist:[],armor:0,thr:0,bonus:1});
 function newMatch(c1,c2,demo){const L=[[.3,.36,.42,.48,.55],[.42,.52,.62,.72,.82],[.7,.77,.84,.9,.95]];M={c1,c2,demo,cv:fixCv(c1,c2,demo?0:myCv(c1),0),round:1,wins:[0,0],stage:c2,adv:demo?1:CFG.adv?1:0,need:demo?2:CFG.rounds,lvl:demo?.55:Math.min(.97,L[CFG.cpu][freeMode?2:Math.min(4,Math.round(li*4/Math.max(1,ladder.length-1)))]+(CH[c2].boss&&!freeMode?.05:0))};resetRound()}
 function resetRound(){const g1=M.A?M.A.gauge:0,g2=M.B?M.B.gauge:0;M.A=mkF(M.c1,150,1);M.B=mkF(M.c2,330,-1);M.A.gauge=g1;M.B.gauge=g2;if(M.cv){M.A.cv=M.cv[0];M.B.cv=M.cv[1]}M.A.player=!M.demo;M.B.player=!!M.net;if(M.im){M.A.imode=M.im[0];M.B.imode=M.im[1]}PR=[];ZN=[];TP=[];FX=[];M.ph='intro';M.pt=0;freeze=stop=0;frz=null;M.time=M.demo?60:M.tm!==undefined?M.tm:(CFG.time||Infinity);M.tick=0;M.slow=0;M.won=0}
 function msg(s,t){if(!fxOk('m'+s))return;msgS=s;msgT=t}
@@ -751,7 +755,12 @@ function hit(a,d,bx,dmg,h,kb,o){
  if(ok){d.st='stun';d.stun=o.gb?28:(o.bs||11);d.blk=1;d.cr=cr;d.t=0;d.vx=sg*kb*.9;if(o.chip)d.hp=Math.max(1,d.hp-o.chip);spark(px,py,o.gb?'#ffd23f':'#8fd3ff',o.gb?12:6);sfx(o.gb?'gb':'block');stop=o.gb?7:3;gain(a,dmg*.5);gain(d,dmg*.6);if(o.gb&&!M.demo)msg('GUARD BREAK',40);return 1}
  if(a.curse&&a.curse.o===d){a.curse=null;spark(a.x,a.y-90*a.c.sc,'#7dff7d',8)}
  if(d.c.heavy&&gr&&dmg<9&&!o.kd&&!o.gb&&['idle','walk','crouch','atk'].includes(d.st)){combo(a,d,dmg);d.hp=Math.max(0,d.hp-dmg);d.flash=6;spark(px,py,'#ffd23f',6);sfx('armor');stop=3;gain(a,dmg);if(d.hp<=0)knock(d,sg);return 2}
- {const n=(d.st==='stun'&&!d.blk)||(d.st==='down'&&d.jug>0)?(a.combo||1)+1:1;if(n>=3)dmg*=Math.max(.5,1-.1*(n-2));if(n>=3&&M&&M.tut&&a===M.A)M.tut.c.cmb=1}
+ {const n=(d.st==='stun'&&!d.blk)||(d.st==='down'&&d.jug>0)?(a.combo||1)+1:1;
+  /* combo scaling: from the 3rd hit −12% per hit; a combo started with a light punch is ×0.85 throughout; the floor is 30% for normals, 40% for SP moves, 60% for SP MAX moves (so ending a combo with a big move pays off) */
+  if(n===1)a.cst=(a.st==='atk'&&(a.atk==='P'||a.atk==='cP'))||(a.st==='jump'&&a.atk==='jP')?.85:1;
+  const big=a.st==='sp'&&(a.mk==='x'||a.mk==='ax'),fl=big?.6:(a.st==='sp'||o.proj)?.4:.3;
+  let sc=n>=3?Math.max(fl,1-.12*(n-2)):1;if(n>=2)sc*=a.cst||1;sc=Math.max(Math.min(sc,1),n>=2&&big?.6:0);dmg*=sc;a.csc=sc;
+  if(n>=3&&M&&M.tut&&a===M.A)M.tut.c.cmb=1}
  if(a.wbon>0){dmg*=2;a.wbon=0;spark(px,py,'#ffe08a',16);if(!M.demo)msg('COUNTER!',30)}
  combo(a,d,dmg);if(M&&M.tut&&a===M.A)M.tut.c.hit=(M.tut.c.hit||0)+1;
  d.hp=Math.max(0,d.hp-dmg);gain(a,dmg*1.6);gain(d,dmg*.9);d.flash=6;d.t=0;d.atk=null;d.blk=0;
@@ -979,8 +988,9 @@ function stickMove(e){let dx=e.clientX-sx,dy=e.clientY-sy;const d=Math.hypot(dx,
  if(d>44&&CFG.stk!=='fix'){sx+=dx*(1-44/d)*.6;sy+=dy*(1-44/d)*.6;stickAt(sx,sy);dx=e.clientX-sx;dy=e.clientY-sy}
  const dd=Math.hypot(dx,dy),k=Math.min(1,40/(dd||1));knob.style.transform=`translate(${dx*k}px,${dy*k}px)`;
  if(dd<14){pk=0;off=0;eng=0;ST.l=ST.r=ST.u=ST.d=0;return}
- const ax=Math.abs(dx);const now=performance.now();if(!eng)eng=now;if(off){if(ax>low+12){off=0;pk=ax;eng=now}else low=Math.min(low,ax)}else{pk=Math.max(pk,ax);if(pk>24&&ax<pk*.6&&now-eng<170){off=1;low=ax}}
- ST.r=!off&&dx>dd*.38?1:0;ST.l=!off&&dx<-dd*.38?1:0;ST.u=dy<-dd*.45?1:0;ST.d=dy>dd*.5?1:0}
+ const ax=dd;const now=performance.now();if(!eng)eng=now;if(off){if(ax>low+12){off=0;pk=ax;eng=now}else low=Math.min(low,ax)}else{pk=Math.max(pk,ax);if(pk>24&&ax<pk*.6&&now-eng<170){off=1;low=ax}}
+ ST.r=!off&&dx>dd*.38?1:0;ST.l=!off&&dx<-dd*.38?1:0;ST.u=dy<-dd*.45?1:0;ST.d=dy>dd*.4?1:0;
+ if(CFG.stk==='fix'){const vx=(ST.r?1:ST.l?-1:0),vy=(ST.d?1:ST.u?-1:0),q=vx&&vy?.7071:1;if(vx||vy)knob.style.transform=`translate(${vx*q*40}px,${vy*q*40}px)`}}
 let pk=0,low=0,off=0,eng=0;
 const sEnd=e=>{if(e.pointerId!==sid)return;sid=null;ST.l=ST.r=ST.u=ST.d=0;restStick()};
 sz.addEventListener('pointerup',sEnd);sz.addEventListener('pointercancel',sEnd);
@@ -1259,7 +1269,7 @@ function render(){
   if(freeze>0&&frz){const y=H/2-14;g.fillStyle='rgba(230,57,70,.85)';g.fillRect(-OX,y-4,VW,32);txt('SP MAX技 '+frz.c.mv.x.n+'！',W/2,y,20,'#fff','center','"DotGothic16",sans-serif')}
   for(const[f,sd]of[[A,-1],[B,1]])if(f.comboT>0){const x=sd<0?22:W-22,al=sd<0?'left':'right',a=Math.min(1,f.comboT/20);g.globalAlpha=a;
    if(f.combo>=2)txt(f.combo+' HIT!',x,40,f.combo>=5?16:13,f.combo>=5?'#ff6b35':'#ffd23f',al);
-   if(M.train)txt('ダメージ '+Math.round(f.cdmg),x,f.combo>=2?60:40,10,'#fff',al,'"DotGothic16",sans-serif');g.globalAlpha=1}
+   if(M.train)txt('ダメージ '+Math.round(f.cdmg)+(f.combo>=2?'（補正 '+Math.round((f.csc||1)*100)+'%）':''),x,f.combo>=2?60:40,12,'#fff',al,'"DotGothic16",sans-serif');g.globalAlpha=1}
   if(M.train&&!M.tut){const L=M.train.log;for(let k=0;k<L.length;k++){const e=L[L.length-1-k];txt(e.k,-OX+8,66+k*15,11,k?'#c9c2e6':'#fff','left','"DotGothic16",sans-serif')}
    txt('トレーニング',W/2,34,9,'#8fd3ff','center','"DotGothic16",sans-serif')}
   if(M.tut&&M.tut.st){const T=M.tut,st=T.st;g.fillStyle='rgba(18,10,24,.82)';g.fillRect(80,34,320,46);g.strokeStyle=T.okT?'#7bd389':'#ffd23f';g.lineWidth=2;g.strokeRect(80,34,320,46);
@@ -1379,7 +1389,7 @@ function tutEnd(){mode='result';pad.classList.remove('on');$('resT').textContent
  const rb=$('resB');rb.innerHTML='';for(const[t,fn,gh]of[['トレーニングへ',()=>startPractice('train')],['タイトルへ',toTitle,1]]){const b=document.createElement('button');b.className='btn'+(gh?' ghost':'');b.textContent=t;b.onclick=()=>{ui();fn()};rb.appendChild(b)}show('res')}
 function placeTrain(){const g1=M.A.gauge;M.A=mkF(M.c1,150,1);M.B=mkF(M.c2,330,-1);M.cv=fixCv(M.c1,M.c2,myCv(M.c1),0);M.A.cv=M.cv[0];M.B.cv=M.cv[1];M.A.player=true;M.A.gauge=g1;PR=[];ZN=[];TP=[];FX=[]}
 function startPractice(kind){selFor=null;freeMode=false;let opp=kind==='tut'?(pick===0?1:0):(pick+1)%CH.length;if(kind==='tut'&&CFG.adv)opp=THROWER();
- newMatch(pick,opp,false);M.tm=Infinity;M.time=Infinity;M.need=99;M.ph='fight';M.pt=100;msg('',0);M.train={dummy:'stand',gauge:0,log:[],last:''};
+ newMatch(pick,opp,false);M.tm=Infinity;M.time=Infinity;M.need=99;M.ph='fight';M.pt=100;msg('',0);M.train={dummy:'stand',gauge:0,log:[],last:''};placeTrain();
  if(kind==='tut'){const L=buildTut();M.tut={L,n:L.length,i:0,st:L[0],c:{},okT:0,endT:0}}
  mode='fight';show('');$('pz').style.display='';pad.classList.add('on');if(!coarse)for(const id of['sz','bP','bK','bS','bX','bG'])$(id).style.display='none';PQ.p=PQ.k=PQ.s=PQ.x=0;applyPad();setDuck(1);music('st'+M.stage)}
 function buildTrainUI(){const P=$('ptr');P.hidden=!(M&&M.train&&!M.tut);if(P.hidden)return;P.innerHTML='';
