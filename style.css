@@ -131,3 +131,10 @@ h2{margin:0;font:normal clamp(16px,4.5vh,24px) 'DotGothic16';color:var(--gold);t
 @media (max-height:360px){.card canvas{height:10vh}#det .st{display:none}}
 .cvs{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:14px}.cvb{width:30px;height:26px;border:2px solid #4a3d80;padding:0;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}.cvb.on{border-color:#fff;outline:2px solid var(--gold)}
 @media (max-height:400px){.cvs{margin-top:3px;font-size:13px}.cvb{width:26px;height:22px}}
+
+#vsT{min-height:3.4em;max-width:min(92vw,720px);text-align:center;font-size:clamp(13px,3.8vh,16px);line-height:1.55;color:#fff;text-shadow:2px 2px 0 #000}
+#vsT .b{color:var(--gold);animation:vsIn .3s ease-out}
+@keyframes vsIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#resP{display:flex;gap:18px;justify-content:center}
+#resP canvas{width:min(22vh,120px);height:min(22vh,120px);image-rendering:pixelated;border:3px solid #fff;box-shadow:5px 5px 0 #000}
+@media (max-height:400px){.vsc canvas{width:min(30vh,200px);height:min(30vh,200px)}#vs h2{margin:2px 0}#resP canvas{width:18vh;height:18vh}#res.ending #resT{font-size:22px}}
