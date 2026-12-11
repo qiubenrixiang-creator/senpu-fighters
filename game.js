@@ -86,13 +86,13 @@ const CH=[
       f:{n:'鷹放ち',ds:'相棒の鷹が上から襲いかかる（立ちガード必須）。放ったあとはすぐ動ける',ty:'proj',kind:'hawk',st:8,rec:20,spd:3,dmg:8,r:10,mh:2,role:'far',pose:'eagle'},
       d:{n:'狼の足狩り',ds:'低く飛びこみ足をすくう（しゃがみガード）',ty:'strike',st:8,act:5,rec:18,rg:34,dmg:10,kb:2,band:BAND.low,h:'low',kd:1,lunge:4.2,pose:'shoot',role:'close'},
       x:{n:'蒼き狼の捕縛',ds:'攻撃を受け止めて豪快に投げる',ty:'counter',st:3,dur:40,rec:18,dmg:30,role:'close'}}},
- {n:'TIAGO',jp:'チアゴ',from:'ブラジル',sty:'カポエイラ',tag:'踊る旋風',vp:300,spd:2,pow:.95,hp:95,sc:1,hair:'locs',idle:'gIdle',intro:'au',win:'win',bob:2.5,cordao:'#1fae63',ginga:1,trait:'ジンガ：足元の輪が光った瞬間に攻撃すると威力1.3倍。体を揺らしている間は下段攻撃が当たりにくい',
+ {n:'TIAGO',jp:'チアゴ',from:'ブラジル',sty:'カポエイラ',tag:'踊る旋風',vp:300,spd:2,pow:.95,hp:95,sc:1,hair:'locs',idle:'gIdle',intro:'au',win:'win',bob:2.5,cordao:'#1fae63',ginga:1,trait:'ジンガ・ステップ：自分の好きな一定のリズムで前か後ろに入れ直す（タン・タン・タン…）と、そろうたびにパワーが溜まる（4回で満タン）。速さは自由で、間隔が前回とそろえばOK。パワーに応じて攻撃力が最大1.4倍、満タンで足も速くなる。リズムが崩れる・攻撃を受ける・しばらく動かないと減る。体を揺らしている間は下段攻撃が当たりにくい',
   q:'ホーダはまだ終わらない。もう一曲いこうぜ！',
   col:{gi:'skin',belt:'#ffd23f',skin:'#8a5a3c',hair:'#1a0f0a',pants:'#f7f7f7',arm:'skin',feet:'skin',fist:'skin'},
   mv:{s:{n:'メイア・ルーア',ds:'回りながら放つ半月蹴り',ty:'dash',st:6,dur:16,spd:2.4,dmg:11,single:1,rg:34,band:BAND.mid,pose:'meia',spin:1,rec:14,role:'mid'},
       f:{n:'アウ',ds:'側転で相手を跳び越え、背後から蹴る（ガードは逆向きに）',ty:'drop',over:1,st:5,vy:-5.4,vx:3.6,dmg:11,kd:1,h:'air',rg:22,band:BAND.body,pose:'au',rot:1,rec:12,role:'mid'},
       d:{n:'ハステイラ',ds:'低い回転で足を払う',ty:'strike',st:6,act:5,rec:16,rg:46,dmg:8,kb:2,band:BAND.low,h:'low',kd:1,lunge:2.8,pose:'sweep',role:'close'},
-      x:{n:'ホーダの祭り',ds:'約5秒間、すべての攻撃が1.3倍・下段攻撃が当たらない・足も速くなる',ty:'buff',st:10,dur:300,rec:14,role:'far'}}}
+      x:{n:'ホーダの祭り',ds:'約5秒間、ジンガ・パワーが満タンのまま・下段攻撃が当たらない・足もさらに速くなる',ty:'buff',st:10,dur:300,rec:14,role:'far'}}}
 ];
 /* final bosses: appear after all 7 rivals in the arcade of the fighter named by "of", then unlock */
 CH.push({n:'GENSAI',jp:'ゲンサイ',from:'日本',sty:'鬼門空手・残影',tag:'影を従える元師範',boss:1,of:0,echo:45,vp:120,spd:1.7,pow:1.2,hp:150,sc:1.08,hair:'spiky',beard:1,tail:1,eye:'#ff3b3b',aura:'160,60,230',idle:'idle',intro:'crossed',win:'roar',bob:1,
@@ -532,6 +532,8 @@ const SFX={
  warn:()=>tn(880,880,.06,'square',.06),
  parry:()=>{tn(1500,2400,.12,'square',.09);tn(2000,3000,.14,'triangle',.08,.03)},
  stance:()=>tn(900,1300,.08,'triangle',.07),
+ beat:()=>{tn(1180,1100,.07,'triangle',.05);tn(590,560,.05,'sine',.04)},
+ step:()=>{tn(880,880,.05,'square',.05);tn(1320,1320,.08,'square',.05,.05)},
  orb:()=>{tn(280,1100,.22,'sawtooth',.07);nz(.25,.25,2200,3)},
  orbX:()=>{tn(180,1400,.4,'sawtooth',.1);tn(90,700,.4,'square',.06);nz(.4,.35,1600,2)},
  log:()=>{tn(150,90,.22,'square',.12);nz(.2,.35,500,1)},
@@ -676,8 +678,8 @@ function addCheer(f,v){if(f.roar>0)return;f.cheer=Math.min(100,(f.cheer||0)+v);i
 function throwSlam(f,o,m,pw){if(f.c.cheer)addCheer(f,30);f.thr=2;combo(f,o,m.dmg*pw);o.hp=Math.max(0,o.hp-m.dmg*pw);knock(o,f.dir,-5.5,3);gain(f,m.dmg);spark(o.x,o.y-40,'#ffb347',14);sfx('slam');stop=8;shake=7;hype=1}
 /* dash: tap forward twice quickly; backstep: tap back twice */
 function dashIn(f,I){const fw=f.dir>0?I.r:I.l,bk=f.dir>0?I.l:I.r,free=['idle','walk'].includes(f.st)&&f.y>=GY&&!I.u&&!I.d;
- if(fw&&!f.pf){if(free&&f.lfF&&f.n-f.lfF<=22){f.st='dash';f.t=0;f.lfF=0;sfx('dash')}else f.lfF=f.n}
- if(bk&&!f.pb){if(free&&f.lfB&&f.n-f.lfB<=22){f.st='bstep';f.t=0;f.vy=-2.2;f.lfB=0;sfx('swing')}else f.lfB=f.n}
+ if(fw&&!f.pf){if(free&&f.lfF&&f.n-f.lfF<=22){f.st='dash';f.t=0;f.lfF=0;sfx('dash');if(f.c.ginga)gingaStep(f)}else f.lfF=f.n}
+ if(bk&&!f.pb){if(free&&f.lfB&&f.n-f.lfB<=22){f.st='bstep';f.t=0;f.vy=-2.2;f.lfB=0;sfx('swing');if(f.c.ginga)gingaStep(f)}else f.lfB=f.n}
  f.pf=fw;f.pb=bk}
 function combo(a,d,dmg){const cont=d.st==='stun'&&!d.blk;a.combo=cont?(a.combo||1)+1:1;a.cdmg=(cont?a.cdmg||0:0)+dmg;a.comboT=a.combo>=2||(M&&M.train)?80:0}
 const gain=(f,v)=>{if(!(f.st==='sp'&&f.mk==='x'))f.gauge=Math.min(100,f.gauge+v)};
@@ -689,7 +691,7 @@ function spark(x,y,c,n){if(!fxOk('p'+c))return;for(let k=0;k<n;k++){const a=Math
 function dust(x){if(!fxOk('d'))return;for(let k=0;k<6;k++)FX.push({x:x+(Math.random()-.5)*20,y:GY-2,vx:(Math.random()-.5)*1.5,vy:-Math.random(),l:16,c:'rgba(220,200,170,.8)',s:3})}
 function knock(d,sg,vy,vx){d.st='down';d.t=0;d.vy=vy||-3.6;d.vx=sg*(vx||2.2);d.y=Math.min(d.y,GY-1);d.land=0;d.atk=null;d.flash=6}
 function hit(a,d,bx,dmg,h,kb,o){
- o=o||{};if(d.inv>0||d.st==='down'||d.st==='ko')return 0;if(a.mist>0)dmg*=1.5;if(a.beatT>0)dmg*=1.3;if(a.roar>0)dmg*=1.25;
+ o=o||{};if(d.inv>0||d.st==='down'||d.st==='ko')return 0;if(a.mist>0)dmg*=1.5;if(a.c.ginga)dmg*=1+.4*Math.min(100,a.gp||0)/100;if(a.roar>0)dmg*=1.25;
  const hb=hurt(d);if(!ov(bx,hb))return 0;
  const sg=o.sg||(Math.sign(d.x-a.x)||a.dir),cr=isCr(d),gr=d.y>=GY;
  if(d.c.weave&&!(d.wcd>0)&&gr&&['idle','walk'].includes(d.st)&&!o.ub&&(h==='high'||h==='air'||(o.proj&&h!=='low'))){d.wcd=100;d.wv=16;d.wbon=50;d.inv=14;d.x=Math.max(XL(),Math.min(XR(),d.x+sg*6));spark(d.x,d.y-56*d.c.sc,'#ffe08a',7);sfx('sway');return 0}
@@ -711,7 +713,7 @@ function hit(a,d,bx,dmg,h,kb,o){
  if(a.wbon>0){dmg*=2;a.wbon=0;spark(px,py,'#ffe08a',16);if(!M.demo)msg('COUNTER!',30)}
  combo(a,d,dmg);if(M&&M.tut&&a===M.A)M.tut.c.hit=(M.tut.c.hit||0)+1;
  d.hp=Math.max(0,d.hp-dmg);gain(a,dmg*1.6);gain(d,dmg*.9);d.flash=6;d.t=0;d.atk=null;d.blk=0;
- d.clone=0;d.mist=0;d.sink=0;if(a.c.cheer)addCheer(a,dmg*(a.st==='sp'?3.2:2.2));
+ d.clone=0;d.mist=0;d.sink=0;if(d.c.ginga&&!(d.fest>0))d.gp=Math.max(0,(d.gp||0)-30);if(a.c.cheer)addCheer(a,dmg*(a.st==='sp'?3.2:2.2));
  if(o.kd||!gr||d.hp<=0){knock(d,sg,o.wb?-4:0,o.wb?5.5:0);if(o.wb)d.wb=1}
  else{d.st='stun';d.stun=o.hs||15;d.cr=cr;d.vx=sg*kb*(a.st==='atk'?.55:1)}
  if(o.cu&&d.hp>0)d.curse={t:o.cu,T:o.cu,o:a,d:o.cud||12};
@@ -761,7 +763,13 @@ function cancel(f,o,I){const lt=f.atk==='P'||f.atk==='cP',cmb=o.st==='stun'&&!o.
  if(I.s){const mv=I.mv||resolveMv(f,I);if(!mv||(mv==='x'&&f.gauge<100))return false;I.used=1;f.dir=o.x>=f.x?1:-1;f.chgL=0;startSp(f,mv);if(cmb)o.stun=Math.max(o.stun,(f.m.st||0)+8);spark(f.x+f.dir*14,f.y-50*f.c.sc,'#ffffff',4);return true}
  if(lt&&(I.k||(I.p&&(f.chn||0)<1))){I.used=1;f.chn=(f.chn||0)+1;f.atk=(I.d?'c':'')+(I.k?'K':'P');f.t=0;f.hd=0;f.vx=f.dir*Math.min(4,Math.max(0,Math.abs(o.x-f.x)-30)*.25);if(cmb)o.stun=Math.max(o.stun,AT[f.atk].s+6);return true}
  return false}
-function onBeat(f){if(f.c.ginga&&(f.fest>0||(f.gt||0)%36<8)){f.beatT=40;spark(f.x,f.y-60*f.c.sc,'#ffd23f',6)}}
+function onBeat(f){}
+/* Tiago's ginga step: re-pressing forward/back on the beat builds power */
+const rTol=f=>Math.max(4,(f.gi||0)*.25),onBeatW=f=>f.gi>0&&Math.abs((f.gt||0)-(f.gl||0)-f.gi)<=rTol(f);
+function gingaStep(f){const t=f.gt||0,iv=t-(f.gl||-999);if(iv<8)return;
+ if(f.gi>0&&iv<=60&&Math.abs(iv-f.gi)<=rTol(f)){const was=f.gp||0;f.gp=Math.min(100,was+25);f.gok=12;spark(f.x,GY-4,'#ffd23f',6);sfx('step');if(was<100&&f.gp>=100){spark(f.x,f.y-60*f.c.sc,'#ffd23f',14);if(!M.demo&&f.player)msg('ジンガMAX',30)}}
+ else if(f.gi>0&&iv<=60)f.gp=Math.max(0,(f.gp||0)-10);
+ f.gi=iv<=60?iv:0;f.gl=t}
 function act(f,o,I){
  f.dir=o.x>=f.x?1:-1;f.asp=0;
  const fw=f.dir>0?I.r:I.l,bk=f.dir>0?I.l:I.r;f.guard=!!bk;
@@ -769,7 +777,8 @@ function act(f,o,I){
  if(I.p||I.k){I.used=1;f.atk=(I.d?'c':'')+(I.p?'P':'K');f.st='atk';f.t=0;f.hd=0;f.chn=0;onBeat(f);return}
  if(I.u){f.st='jump';f.vy=-6.4;f.vx=(fw?2.3:bk?-2.3:0)*f.dir;f.atk=null;f.aa=0;f.t=0;sfx('jump');return}
  if(I.d){f.st='crouch';f.vx=0;return}
- if(fw||bk){f.st='walk';f.vx=(fw?1:-.7)*f.c.spd*(f.fest>0?1.35:1)*f.dir}else{f.st='idle';f.vx=0}
+ if(f.c.ginga){const wd=fw?1:bk?-1:0;if(wd&&wd!==f.wd&&f.y>=GY)gingaStep(f);f.wd=wd}
+ if(fw||bk){f.st='walk';f.vx=(fw?1:-.7)*f.c.spd*(f.fest>0?1.35:(f.gp||0)>=100?1.15:1)*f.dir}else{f.st='idle';f.vx=0}
 }
 function spUpd(f,o){
  const m=f.m,t=f.t,s=f.c.sc,pw=f.c.pow*f.bonus;
@@ -828,13 +837,13 @@ function upd(f,o,I){
  f.t++;f.n=(f.n||0)+1;if(f.flash>0)f.flash--;if(f.inv>0)f.inv--;
  if(f.kcd>0)f.kcd--;if(f.fest>0)f.fest--;if(f.mark>0)f.mark--;if(f.roar>0)f.roar--;if(f.cheer)f.cheer=Math.max(0,f.cheer-.04);
  if(f.log&&--f.log.t<=0)f.log=null;
- if(f.wcd>0)f.wcd--;if(f.wv>0)f.wv--;if(f.wbon>0)f.wbon--;if(f.beatT>0)f.beatT--;if(f.c.ginga)f.gt=(f.gt||0)+1;
+ if(f.wcd>0)f.wcd--;if(f.wv>0)f.wv--;if(f.wbon>0)f.wbon--;if(f.beatT>0)f.beatT--;if(f.c.ginga){f.gt=(f.gt||0)+1;if(f.fest>0)f.gp=100;else if(f.gp>0&&f.gt-(f.gl||0)>Math.max(80,(f.gi||0)*2.5))f.gp=Math.max(0,f.gp-.15);if(f.gok>0)f.gok--}
  if(f.mist>0){f.mist--;if(f.st==='walk'&&f.y>=GY)f.x=Math.max(XL(),Math.min(XR(),f.x+f.vx*.4))}if(f.fog>0){f.fog--;if(f.hp>0)f.hp=Math.min(f.c.hp,f.hp+.06)}if(f.echo2>0)f.echo2--;if(f.pass>0)f.pass--;if(f.sink>0&&f.hp>1)f.hp-=.1;if(f.clone>0)f.clone--;if(f.sink>0){f.sink--;f.vx=0}
  if(M.adv)dashIn(f,I);
  const n=numOf(f,I);if(!f.hist.length||f.hist[f.hist.length-1].n!==n){f.hist.push({n,t:fc});if(f.hist.length>16)f.hist.shift()}
  const s=f.st;
  if(s==='idle'||s==='walk'||s==='crouch')act(f,o,I);
- else{const bk=f.dir>0?I.l:I.r;f.guard=s==='held'?false:!!bk}
+ else{const bk=f.dir>0?I.l:I.r;f.guard=s==='held'?false:!!bk;if(f.c.ginga)f.wd=I.l||I.r?(f.wd||0):0}
  if(s==='jump'&&f.c.air&&I.s&&!f.asp&&f.y<GY-8){I.used=1;f.asp=1;const full=f.gauge>=100,bt=(f.imode||CFG.input)==='btn'||!f.player;startSp(f,I.d?'ad':full&&(bt||resolveMv(f,I)==='x')?'ax':'as');return}
  if(s==='sp'&&f.m.ty==='clinch'&&f.thr===1){if((I.p||I.k)&&!(f.kcd>0)&&f.kn<4){f.kn++;f.kcd=8;I.used=1;const dm=f.m.dmg*f.c.pow*f.bonus;combo(f,o,dm);o.hp=Math.max(1,o.hp-dm);o.flash=5;gain(f,dm*1.5);spark(o.x,o.y-46,'#fff3a0',8);sfx('mid');stop=3}if(I.s){f.kfin=1;I.used=1}}
  if(s==='sp'&&I.s&&f.m.ext&&(f.ext||0)<f.m.ext&&f.t<f.m.st+f.m.dur+(f.extD||0)){f.ext=(f.ext||0)+1;f.extD=(f.extD||0)+10;I.used=1}
@@ -879,6 +888,7 @@ function ai(f,o,lv){
  if(M.adv&&!M.net&&['idle','walk'].includes(f.st)&&f.y>=GY){if(ds>150&&R<.012+lv*.01){f.dir=dx>0?1:-1;f.st='dash';f.t=0;sfx('dash');return I}if(ds<70&&(o.st==='atk'||o.st==='sp')&&R<lv*.04){f.dir=dx>0?1:-1;f.st='bstep';f.t=0;f.vy=-2.2;sfx('swing');return I}}
  if(f.c.air&&f.st==='jump'&&!f.asp&&ds<100&&f.vy>-3&&R<.12){I.s=1;if(R<.05)I.d=1;return I}
  if(f.st==='jump'&&S.ak&&ds<60&&f.vy>-2){S.ak=0;I.k=1;return I}
+ if(f.c.ginga&&(f.gp||0)<100&&ds>110&&['idle','walk'].includes(f.st)&&f.y>=GY&&lv>.35){const g2=f.gt||0;if(g2%22<8)I[g2%44<22?tw:aw]=1;return I}
  if(S.t>0){S.t--;return Object.assign(I,S.h)}
  S.h={};S.t=Math.round(3+(1-lv)*16+Math.random()*8);
  const tap=(k,x)=>{I[k]=1;if(x)Object.assign(I,x)};
@@ -1101,10 +1111,11 @@ function cerFx(f){const c=f.c,s=c.sc,x=f.x,y=f.y,k=c.n,d=f.dir;
    if(f.roar>0){g.fillStyle='rgba(255,200,40,'+(.18+.1*Math.sin(fc*.3)).toFixed(2)+')';g.beginPath();g.ellipse(x,y-46*s,30*s,54*s,0,0,7);g.fill()}}
   if(f.mark>0){g.fillStyle='#f4f1e8';g.beginPath();g.ellipse(x,y-98*s,3,7,.5,0,7);g.fill();g.strokeStyle='#5a3a1a';g.lineWidth=1;g.stroke()}}
  if(c.cheer&&f.roar>0&&M.ph==='fight'){for(let i=0;i<10;i++){g.fillStyle=['#ffd23f','#1fae63','#e8452c'][i%3];g.fillRect(x+((i*37)%90-45),y-120*s+((fc*1.5+i*23)%110),3,5)}}
- if(c.ginga&&M.ph==='fight'&&f.y>=GY&&!(f.mist>0)){const p=(f.gt||0)%36;g.strokeStyle='rgba(123,211,137,.35)';g.lineWidth=2;g.beginPath();g.ellipse(x,GY+2,16,4,0,0,7);g.stroke();
+ if(c.ginga&&M.ph==='fight'&&f.y>=GY&&!(f.mist>0)){const p=f.gok>0?12-f.gok:99;g.strokeStyle='rgba(123,211,137,.35)';g.lineWidth=2;g.beginPath();g.ellipse(x,GY+2,16,4,0,0,7);g.stroke();
   if(p<8){const a=(1-p/8*.6).toFixed(2);g.fillStyle='rgba(255,210,63,'+(a*.35).toFixed(2)+')';g.beginPath();g.ellipse(x,GY+2,16+p*2.5,4+p*.6,0,0,7);g.fill();g.strokeStyle='rgba(255,230,120,'+a+')';g.lineWidth=3;g.stroke()}
   if(f.fest>0){for(let i=0;i<5;i++){const p=((fc*1.2+i*29)%70)/70;g.fillStyle='rgba(255,'+(180+i*15)+',63,'+(1-p).toFixed(2)+')';const nx=x+Math.sin(i*1.7+fc*.05)*26*s,ny=y-30*s-p*80*s;g.fillRect(nx,ny,4,4);g.fillRect(nx+3,ny-8,1.5,9)}}
-  if(f.beatT>0){g.fillStyle='rgba(255,210,63,'+(.12+.08*Math.sin(fc*.5)).toFixed(2)+')';g.beginPath();g.ellipse(x,y-46*s,26*s,50*s,0,0,7);g.fill()}}
+  {const n=Math.floor((f.gp||0)/25);for(let i=0;i<n;i++){const a=fc*.06+i*1.57;g.fillStyle='#ffd23f';g.fillRect(x+Math.cos(a)*20-2,GY+1+Math.sin(a)*4-2,4,4)}}
+  if((f.gp||0)>=100){g.fillStyle='rgba(255,210,63,'+(.12+.08*Math.sin(fc*.5)).toFixed(2)+')';g.beginPath();g.ellipse(x,y-46*s,26*s,50*s,0,0,7);g.fill()}}
  const intro=M.ph==='intro'&&M.pt<92,win=f.st==='win';if(!intro&&!win)return;const t=intro?M.pt:f.t;g.save();
  const conf=(cols,n,top)=>{for(let i=0;i<n;i++){const cx=x+((i*53)%140-70)*s,cy=y-top+((t*1.6+i*37)%(top+10));g.fillStyle=cols[i%cols.length];g.save();g.translate(cx+Math.sin(t*.1+i)*4,cy);g.rotate(t*.1+i);g.fillRect(-2,-3,4,6);g.restore()}};
  if(k==='KAI')for(let i=0;i<12;i++){const p=((t*1.6+i*17)%60)/60;g.fillStyle='rgba(120,210,255,'+((1-p)*.75).toFixed(2)+')';g.fillRect(x+Math.sin(i*2.1+t*.08)*16*s-2,y-p*96*s,4,6)}
@@ -1145,10 +1156,11 @@ function sysHud(f,ox,side){const c=f.c;if(!c.cheer&&!c.ginga)return;const w=68,b
  if(c.cheer){const roar=f.roar>0,v=roar?f.roar/600:(f.cheer||0)/100;g.fillStyle='#3a2410';g.fillRect(bx,y,w,6);
   g.fillStyle=roar?(fc%10<5?'#ffd23f':'#ff7a3d'):v>=.8&&fc%16<8?'#fff1a8':'#ffb000';const ww=w*v;g.fillRect(side>0?bx+w-ww:bx,y,ww,6);
   txt(roar?'大歓声！':'歓声',lx,y-2,9,roar?'#ffd23f':'#ffcf6b',la,F)}
- if(c.ginga){const p=(f.gt||0)%36,on=p<8;g.fillStyle='#14281c';g.fillRect(bx,y,w,6);g.fillStyle='rgba(255,210,63,.45)';g.fillRect(side>0?bx+w-w*8/36:bx,y,w*8/36,6);
-  const mx=side>0?bx+w-w*p/36:bx+w*p/36;g.fillStyle=on?'#ffd23f':'#7bd389';g.fillRect(mx-2,y-2,4,10);
+ if(c.ginga){const on=onBeatW(f)||f.gok>0,v=Math.min(100,f.gp||0)/100;g.fillStyle='#14281c';g.fillRect(bx,y,w,6);g.fillStyle=v>=1?(fc%10<5?'#ffd23f':'#ff9f1c'):'#e0a800';g.fillRect(side>0?bx+w-w*v:bx,y,w*v,6);
+  for(let i=1;i<4;i++){g.fillStyle='#120a18';g.fillRect(bx+w*i/4-.5,y,1,6)}
+  if(f.gi>0&&f.gt-f.gl<=f.gi*1.6){const q=Math.min(1,(f.gt-f.gl)/f.gi),mx=side>0?bx+w-w*q:bx+w*q;g.fillStyle=on?'#ffffff':'#7bd389';g.fillRect(mx-1.5,y-2,3,10)}if(f.gok>0){g.fillStyle='rgba(255,255,255,'+(f.gok/24).toFixed(2)+')';g.fillRect(bx,y,w,6)}
   if(on){g.strokeStyle='#ffd23f';g.lineWidth=1;g.strokeRect(bx-2.5,y-2.5,w+5,11)}
-  txt(f.fest>0?'ホーダの祭り！':f.beatT>0?'ジンガ ×1.3':on?'今！':'リズム',lx,y-2,9,f.beatT>0||on?'#ffd23f':'#9be3b0',la,F)}}
+  txt(f.fest>0?'ホーダの祭り！':v>=1?'ジンガMAX':'ジンガ '+(1+.4*v).toFixed(1)+'倍',lx,y-2,9,v>=1||on?'#ffd23f':'#9be3b0',la,F)}}
 function bar(f,x,side){
  const w=190,r=f.hp/f.c.hp;f.tr=f.tr>r?Math.max(r,f.tr-.006):r;
  g.fillStyle='#120a18';g.fillRect(x-2,8,w+4,12);g.fillStyle='#5a1020';g.fillRect(x,10,w,8);
