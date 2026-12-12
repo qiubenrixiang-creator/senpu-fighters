@@ -15,7 +15,7 @@
 
 新しいボス8人（n_volka・n_le_vide・n_amadou・n_virana・n_frostor・n_ratu_gelap・n_thuy_long・n_zaman）も、同じ手本・同じ方法で1本にまとめて生成し、切り分けました。生成日：2026-12-12
 
-## タイトルのアナウンス（）
+## タイトルのアナウンス（`v_title.wav`）
 
 「SENPU FIGHTERS」の呼び声。上と同じ手本・同じ方法（Higgsfield の Seed Audio 1.0）で3回言わせたうち1回目を切り出し、モノラル 22.05kHz の WAV にしました。生成日：2026-12-12（2.3クレジット）
 
