@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id);
 const coarse=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
 
 /* ---------- settings ---------- */
-const CFG={input:'btn',bgm:1,se:1,cpu:1,bsize:1,layout:'r',stk:'pad8',rounds:2,time:60,adv:1};
+const CFG={input:'btn',bgm:1,se:1,cpu:1,bsize:1,layout:'r',stk:'pad8',call:1,rounds:2,time:60,adv:1};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('senpu.cfg')||'{}'))}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem('senpu.cfg',JSON.stringify(CFG))}catch(e){}};
 /* v1.32.0: everyone starts once on the new 8-direction pad (it can be changed back in the settings) */
@@ -17,6 +17,7 @@ const CFGS=[
  ['input','技の出し方',[['btn','ボタン＋方向'],['cmd','コマンド（威力+10%）']]],
  ['bgm','BGM',[[0,'オフ'],[.5,'小'],[1,'中'],[1.6,'大']]],
  ['se','効果音',[[0,'オフ'],[.5,'小'],[1,'中'],[1.6,'大']]],
+ ['call','キャラ名の読み上げ',[[1,'オン'],[0,'オフ']]],
  ['cpu','CPUの強さ',[[0,'やさしい'],[1,'ふつう'],[2,'むずかしい']]],
  ['bsize','ボタンの大きさ',[[.85,'小'],[1,'中'],[1.2,'大']]],
  ['layout','ボタンの位置',[['r','右手でボタン'],['l','左手でボタン']]],
@@ -635,7 +636,7 @@ function drawF(ctx,x,y,c,dir,P,o){
  if(c.kilt){const w0=[h0[0]-7*dir,h0[1]-3],w1=[h0[0]+7*dir,h0[1]-3],k0=mix(h0,L(kb),.8),k1=mix(h0,L(kf),.8);poly([w0,w1,[k1[0]+4*dir,k1[1]],[k0[0]-4*dir,k0[1]]],cl(C.kilt||'#2e6b3a'));parts.push([3,w0,w1,k1,k0]);dot([h0[0]+2*dir,h0[1]+4],2.6,cl('#f4f1e8'))}
  if(c.hair==='bun')dot(hp(-6,-6),3.6,cl(C.hair));
  if(c.hair==='locs'){seg(hp(-4,-6),hp(-11,5+sw*1.5),2.6,cl(C.hair));seg(hp(-6,-2),hp(-11,9+sw),2.4,cl(C.hair));seg(hp(-1,-7),hp(-7,7+sw*2),2.4,cl(C.hair))}
- dot(hd,7,cl(c.hair==='mask'?C.hair:'skin'));
+ dot(hd,7,cl(c.hair==='mask'?C.hair:'skin'));if(o.hdo){o.hdo.x=x+hd[0]*c.sc;o.hdo.y=y+hd[1]*c.sc}
  if(c.hair==='spiky')poly([hp(7,-3),hp(6,-7),hp(3,-12),hp(0,-8),hp(-4,-12),hp(-5,-7),hp(-11,-8),hp(-7,-2),hp(-8,3),hp(-3,1),hp(-1,-3),hp(4,-4)],cl(C.hair));
  if(c.hair==='pony'||c.hair==='bun'||c.hair==='short'||c.hair==='locs'||c.hair==='long'||c.hair==='twin')poly([hp(7,-2),hp(5,-7),hp(0,-8.5),hp(-6,-6),hp(-8,0),hp(-6,4),hp(-3,1),hp(-1,-4),hp(5,-4)],cl(C.hair));
  if(C.hb||c.hb){const hb=C.hb||c.hb;seg(hp(7,-4.5),hp(-7,-4.5),2.2,cl(hb));seg(hp(-7,-4),hp(-12,-1+sw*1.5),1.6,cl(hb))}
@@ -1782,8 +1783,19 @@ function frame(now){
 }
 
 /* ---------- screens ---------- */
-function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);pad.classList.toggle('under',!!id)}
+function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);pad.classList.toggle('under',!!id);if(id==='sel'||id==='net')fitNm()}
 function portrait(cnv,ci,pose,flip,bg,cv){const x=cnv.getContext('2d'),w=cnv.width;x.clearRect(0,0,w,w);const q=x.createLinearGradient(0,0,0,w);q.addColorStop(0,bg||'#3d2f6b');q.addColorStop(1,'#120a18');x.fillStyle=q;x.fillRect(0,0,w,w);x.save();x.scale(w/84,w/84);drawF(x,42,80,cOf(ci,cv===undefined?myCv(ci):cv),flip?-1:1,PO[pose],{t:0,cer:1});x.restore()}
+/* select screen art: face icon (head crop) and big picture of the chosen fighter */
+const HDC=document.createElement('canvas').getContext('2d');
+function artBg(x,w,h,ci){const q=x.createLinearGradient(0,0,0,h);q.addColorStop(0,BGC[ci]||'#3d2f6b');q.addColorStop(1,'#120a18');x.fillStyle=q;x.fillRect(0,0,w,h)}
+function face(cnv,ci,cv){const x=cnv.getContext('2d'),w=cnv.width,h=cnv.height,c=cOf(ci,cv===undefined?myCv(ci):cv),P=PO[CH[ci].idle],o={t:0,cer:1,hdo:{x:0,y:-60}};
+ drawF(HDC,0,0,c,1,P,o);x.clearRect(0,0,w,h);artBg(x,w,h,ci);const Z=w/26;x.save();x.translate(w/2,h*.46);x.scale(Z,Z);x.translate(-o.hdo.x,-o.hdo.y-3);drawF(x,0,0,c,1,P,{t:0,cer:1});x.restore()}
+function bigArt(cnv,ci,flip,cv){const x=cnv.getContext('2d'),w=cnv.width,h=cnv.height,c=cOf(ci,cv===undefined?myCv(ci):cv),P=PO[CH[ci].intro]||PO[CH[ci].idle];x.clearRect(0,0,w,h);artBg(x,w,h,ci);
+ x.save();x.globalAlpha=.1;x.fillStyle='#fff';for(let k=0;k<7;k++){const a=k*.9+.2,L=w*2;x.beginPath();x.moveTo(w/2,h*.3);x.lineTo(w/2+Math.cos(a)*L,h*.3+Math.sin(a)*L);x.lineTo(w/2+Math.cos(a+.22)*L,h*.3+Math.sin(a+.22)*L);x.fill()}x.restore();
+ const o={t:0,cer:1,hdo:{x:0,y:-60}},dr=flip?-1:1;drawF(HDC,0,0,c,dr,P,o);const Z=h/(96*Math.max(1,CH[ci].sc));x.save();x.translate(w/2-o.hdo.x*Z*.5,h*.97);x.scale(Z,Z);drawF(x,0,0,c,dr,P,{t:0,cer:1});x.restore()}
+/* calls out the fighter's name with the device's own voice (no recorded voices exist for these names) */
+let VJ=null;
+function callName(i){if(!CFG.call||!CFG.se||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;try{const S=speechSynthesis;S.cancel();const u=new SpeechSynthesisUtterance(CH[i].jp.replace('・',''));u.lang='ja-JP';if(!VJ){const L=S.getVoices().filter(v=>/^ja/i.test(v.lang));VJ=L.find(v=>/Otoya|Ichiro|Keita|Hattori/i.test(v.name))||L[0]||null}if(VJ)u.voice=VJ;u.rate=1.05;u.pitch=.85;u.volume=Math.min(1,.45+.35*CFG.se);S.speak(u)}catch(e){}}
 const NOT={btn:{s:'SP',f:'→＋SP',d:'↓＋SP',x:'MAX時 ←＋SP（MAXボタン）',g:'P＋K（つかみボタン）'},cmd:{s:'↓↘→＋SP',f:'→↓↘＋SP',d:'↓↙←＋SP',x:'↓↘→↓↘→＋SP',g:'P＋K（つかみボタン）'}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let mvTab='mv';
@@ -1801,16 +1813,24 @@ function movesHTML(ci){const c=CH[ci],N=NOT[CFG.input],tab=mvTab==='tr'&&!c.trai
  const dK=c.ja&&c.ja.dK||AT.dK,row=(b,n,d)=>`<div class="mvr"><b>${b}</b><span>${esc(n)}${d?'<small>'+esc(d)+'</small>':''}</span></div>`;
   const body=tab==='tr'?traitHTML(c.trait):tab==='cb'?cmbHTML(c,row):tab==='nm'?'<p class="rtl">速さ・リーチ・威力　◎高い　○ふつう　△低い</p>'+[['P','P'],['K','K'],['cP','↓＋P'],['cK','↓＋K']].map(([k,lb])=>{const A=NA({c},k),r=A.rt||'○○○';return row(lb,A.n||lb,'速さ'+r[0]+'　リーチ'+r[1]+'　威力'+r[2]+(A.ds?'。'+A.ds:''))}).join(''):['s','f','d','x'].map(k=>`<div class="mvr${k==='x'?' sx':''}"><b>${N[k].replace('（','<br>（')}</b><span>${k==='x'?'SP MAX技 ':''}${esc(c.mv[k].n)}<small>${esc(c.mv[k].ds)}</small></span></div>`).join('')+`<div class="mvr"><b>${N.g.replace('（','<br>（')}</b><span>${esc(GRAB.n)}<small>${esc(GRAB.ds)}。全員共通${c.grg?'（'+c.jp+'はつかみの届く距離が長い）':''}</small></span></div>`+row('空中 ↓＋P',AT.dP.n,AT.dP.ds+'。全員共通')+row('空中 ↓＋K',dK.n,dK.ds);
  return '<div class="mvs" data-ci="'+ci+'">'+tabs+'<div class="mvb">'+body+'</div></div>'}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.cvb');if(!b)return;e.stopPropagation();const v=+b.dataset.v;if(myCv(pick)===v)return;setCv(pick,v);ui();const k=[...cards.children].find(x=>+x.dataset.i===pick);if(k)portrait(k.querySelector('canvas'),pick,CH[pick].idle,0,BGC[pick]);detail()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.cvb');if(!b)return;e.stopPropagation();const v=+b.dataset.v;if(myCv(pick)===v)return;setCv(pick,v);ui();const k=[...cards.children].find(x=>+x.dataset.i===pick);if(k)face(k.querySelector('canvas'),pick);detail()});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mtab');if(!t)return;e.stopPropagation();const box=t.closest('.mvs');if(!box||mvTab===t.dataset.t)return;mvTab=t.dataset.t;ui();box.outerHTML=movesHTML(+box.dataset.ci)});
 const cards=$('cards');
 CORD.forEach(i=>{const c=CH[i],b=document.createElement('button');b.className='card'+(i===0?' on':'');b.dataset.i=i;
- b.innerHTML=`<canvas width="84" height="84"></canvas><div class="nm">${c.n}</div><div class="sub">${c.from}</div>`;
- portrait(b.querySelector('canvas'),i,c.idle,0,BGC[i]);
- b.onclick=()=>{if(pick===i&&b.classList.contains('on')){ui();selGo();return}pick=i;ui();for(const k of cards.children)k.classList.toggle('on',k===b);detail()};
+ b.innerHTML=`<canvas width="72" height="72"></canvas><div class="nm"><i>${c.jp}</i></div>`;b.setAttribute('aria-label',c.jp);
+ face(b.querySelector('canvas'),i);
+ b.onclick=()=>{if(pick===i&&b.classList.contains('on')){ui();selGo();return}pick=i;ui();callName(i);for(const k of cards.children)k.classList.toggle('on',k===b);detail()};
  cards.appendChild(b)});
-function detail(){const c=CH[pick],bar=(l,v)=>`<span>${l}</span><i><b style="width:${Math.round(v*100)}%"></b></i>`;
- $('det').innerHTML=`<div><div class="tg">${c.jp}　${c.tag}</div><div class="sub">${c.from}・${c.sty}</div><div class="st">${bar('パワー',Math.min(1,c.pow/1.3))}${bar('スピード',Math.min(1,c.spd/2.05))}${bar('体力',Math.min(1,c.hp/125))}</div>${selFor==='free2'?'':'<div class="cvs"><span>カラー</span>'+Array.from({length:cvN(pick)},(_,v)=>'<button class="cvb'+(myCv(pick)===v?' on':'')+'" data-v="'+v+'" style="background:'+swatch(pick,v)+'" aria-label="カラー'+(v+1)+'"></button>').join('')+'</div>'}</div>${movesHTML(pick)}`}
+let selMvOn=0;
+/* names under the face icons: squeeze long names sideways so they fit (font stays 12px) */
+function fitNm0(){for(const n of document.querySelectorAll('#cards .nm,#nChars button span')){const t=n.firstElementChild;if(!t||!n.clientWidth)continue;t.style.transform='';const W=n.clientWidth,S=t.offsetWidth;if(W&&S>W)t.style.transform='scaleX('+Math.max(.5,W/S).toFixed(3)+')'}}
+function fitNm(){fitNm0();requestAnimationFrame(fitNm0)}
+addEventListener('resize',fitNm);
+function selPanel(sd,ci,lab,cvOk){const c=CH[ci],bar=(l,v)=>`<span>${l}</span><i><b style="width:${Math.round(v*100)}%"></b></i>`;$('sel'+sd).hidden=false;bigArt($('sel'+sd+'c'),ci,sd==='B');$('sel'+sd+'j').textContent=c.jp;$('sel'+sd+'j').classList.toggle('lg',c.jp.length>4);$('sel'+sd+'e').textContent=c.n;$('sel'+sd+'l').textContent=lab;
+ $('sel'+sd+'i').innerHTML=`<div class="sub">${c.from}・${c.sty}</div><div class="tg2">${c.tag}</div><div class="st">${bar('パワー',Math.min(1,c.pow/1.3))}${bar('スピード',Math.min(1,c.spd/2.05))}${bar('体力',Math.min(1,c.hp/125))}</div>${cvOk?'<div class="cvs"><span>カラー</span>'+Array.from({length:cvN(ci)},(_,v)=>'<button class="cvb'+(myCv(ci)===v?' on':'')+'" data-v="'+v+'" style="background:'+swatch(ci,v)+'" aria-label="カラー'+(v+1)+'"></button>').join('')+'</div>':''}`}
+function detail(){const f2=selFor==='free2';$('sel').classList.toggle('duo',f2);selPanel('A',f2?freeP:pick,f2?'1P':'1P',!f2);if(f2)selPanel('B',pick,'CPU',false);else $('selB').hidden=true;
+ $('det').innerHTML='<div class="tg">'+CH[pick].jp+'の技</div>'+movesHTML(pick);$('det').hidden=!selMvOn;fitNm();cards.hidden=!!selMvOn;$('selMv').textContent=selMvOn?'キャラ一覧':'技表'}
+$('selMv').onclick=()=>{ui();selMvOn=selMvOn?0:1;detail()};
 function go2(){freeMode=false;const o=CH.map((_,k)=>k).filter(k=>k!==pick&&!CH[k].boss);for(let k=o.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[o[k],o[j]]=[o[j],o[k]]}ladder=o.slice(0,7);const b=BOSS_OF(pick);if(b>=0)ladder.push(b);li=0;if(STORY[pick])showStory(STORY[pick],'STORY',pick,null,startVs);else startVs()}
 const ctlT=()=>coarse?'左半分をなぞって移動（上でジャンプ・下でしゃがみ・相手と逆向きでガード）／P パンチ・K キック・SP 必殺技・つかみ（P＋K）＝ガードを崩す投げ／ゲージMAXで「MAX」ボタン（または←＋SP）＝SP MAX技／技が当たったらすぐ次を押すとコンボ（P→K→SP）／K→Kで浮かせて↑で追いかけ、空中でP・K':'矢印キー/WASD：移動・ジャンプ・しゃがみ（後ろでガード）／ Z・J：パンチ　X・K：キック　C・L：必殺技　V・;：SP MAX技（←＋必殺技でも可）　B・H：つかみ（Z＋Xの同時押しでも可）　Esc：ポーズ／技が当たったらすぐ次を押すとコンボ（P→K→SP）／K→Kで浮かせて↑で追いかけ、空中でP・K';
 $('go').onclick=()=>{ui('ok');selFor=null;syncCards();$('selH').textContent='ファイターを選べ';$('selOk').textContent='このファイターで戦う';music('select');mode='select';detail();show('sel')};
@@ -1915,8 +1935,8 @@ function selGo(){
  if(selFor==='free'){freeP=pick;selFor='free2';$('selH').textContent='対戦相手を選べ';$('selOk').textContent='この相手と戦う';detail();return}
  if(selFor==='free2'){const o=pick;pick=freeP;selFor=null;freeMode=true;ladder=[o];li=0;startVs();return}
  if(selFor)startPractice(selFor);else go2()}
-function syncCards(){for(const k of cards.children)k.classList.toggle('on',+k.dataset.i===pick)}
-function refreshLocks(){let n=0;for(const k of cards.children){const ok=OPEN(+k.dataset.i);k.hidden=!ok;if(ok)n++}const rw=n=>n>22?3:n>11?2:1;cards.style.gridTemplateColumns='repeat('+Math.ceil(n/rw(n))+',minmax(0,1fr))';cards.classList.toggle('two',n>11);cards.classList.toggle('three',n>22);
+function syncCards(){selMvOn=0;for(const k of cards.children)k.classList.toggle('on',+k.dataset.i===pick)}
+function refreshLocks(){let n=0;for(const k of cards.children){const ok=OPEN(+k.dataset.i);k.hidden=!ok;if(ok)n++}const rw=n=>n>22?3:n>11?2:1;cards.style.gridTemplateColumns='repeat('+Math.min(8,Math.max(4,Math.ceil(n/Math.ceil(n/8))))+',minmax(0,1fr))';cards.classList.toggle('two',n>11);cards.classList.toggle('three',n>22);
  const nc=$('nChars');let m=0;for(const k of nc.children){const ok=OPEN(+k.dataset.i);k.hidden=!ok;if(ok)m++}nc.style.gridTemplateColumns='repeat('+Math.ceil(m/rw(m))+',minmax(0,1fr))';nc.classList.toggle('two',m>11);nc.classList.toggle('three',m>22)}
 $('toPrac').onclick=()=>{ui('ok');mode='prac';show('prac')};
 $('prTut').onclick=()=>{ui('ok');openPractice('tut')};
@@ -2041,7 +2061,7 @@ function onNet(){const N=NET,os=others();
  if(N.role==='guest'&&!N.run&&mode==='net-lobby'&&N.rdy&&P.go&&typeof P.go==='object'&&P.go.id&&P.go.id!==N.lastGo&&(P.go.cB|0)===N.ci)startNet(P.go);
  if(N.role==='host'&&!N.run&&mode==='net-lobby'&&N.rdy&&N.opp.rdy&&N.opp.lb&&!N.opp.bad){const go={lo:Math.max(EL,N.opp.lo),hi:Math.min(ER,N.opp.hi),id:Math.random().toString(36).slice(2,9),r:N.ranked?2:CFG.rounds,t:N.ranked?60:CFG.time,x:N.ranked?1:CFG.adv?1:0,d:N.delay,cA:N.ci,cB:N.opp.ci,vA:myCv(N.ci),vB:N.opp.cv,imA:CFG.input,imB:N.opp.im};N.nr.presence({go}).catch(()=>{});startNet(go)}
  renderNetRoom()}
-function renderNetRoom(){const N=NET;if(!N.nr)return;
+function renderNetRoom(){const N=NET;if(!N.nr)return;fitNm();
  $('nShow').textContent=N.ranked?'ランダム':N.code;$('nShare').hidden=N.role!=='host'||!!N.ranked;
  const op=$('nOpp');if(!N.opp){op.className='';op.textContent=(N.role==='host'?'相手を待っています…（合言葉を送ったら、この画面に戻ってください）':'部屋の相手を探しています…')+(N.nr.relays!==undefined?'　通信の道：'+N.nr.relays+'/'+RELAYS.length+(N.nr.direct?'・直結':''):'')}
  else if(N.opp.bad){op.className='';op.textContent='相手とゲームのバージョンが違います。2人とも再読み込みしてください。'}
@@ -2109,10 +2129,10 @@ function mmPick(){if(!MM.on)return;const ids=Object.keys(MM.seen).filter(k=>!MM.
 function mmStop(paired){if(!MM.on&&!MM.links.length)return;MM.on=false;clearInterval(MM.beat);const L=MM.links,snd=MM.send;MM.links=[];
  if(paired){let k=0;const iv=setInterval(()=>{snd();if(++k>=5){clearInterval(iv);for(const l of L)l.close()}},400);MM.send=()=>{for(const l of L)l.send(JSON.stringify({i:MM.id,w:MM.want}))}}else for(const l of L)l.close();
  $('nRandom').textContent='ランダムマッチ（連勝に挑戦）';$('nCreate').disabled=$('nJoin').disabled=false}
-function openNet(){mode='net-lobby';show('net');music('select');$('nStart').hidden=true;$('nRank').hidden=true;$('nMe').hidden=!!NET.nr;$('nRoom').hidden=!NET.nr;
+function openNet(){setTimeout(fitNm,0);mode='net-lobby';show('net');music('select');$('nStart').hidden=true;$('nRank').hidden=true;$('nMe').hidden=!!NET.nr;$('nRoom').hidden=!NET.nr;
  if(NET.nr){renderNetRoom();return}
  setNetStat('接続を確認しています…');$('nName').value=myName();showStreak();getRoom().then(r=>{if(mode!=='net-lobby')return;setNetStat(r?'部屋を作るか、相手から聞いた合言葉を入れてください。':'ランダムマッチで連勝に挑戦するか、友だちと合言葉で対戦できます。');$('nStart').hidden=false;$('nRank').hidden=!!r;$('nMe').hidden=!!r})}
-CORD.forEach(i=>{const c=CH[i],b=document.createElement('button');b.dataset.i=i;b.innerHTML='<canvas width="84" height="84"></canvas>'+c.n;portrait(b.querySelector('canvas'),i,c.idle,0,BGC[i]);b.onclick=()=>{if(NET.rdy)return;ui();NET.ci=i;pick=i;NET.nr&&NET.nr.presence({ci:i,cv:myCv(i)}).catch(()=>{});renderNetRoom()};$('nChars').appendChild(b)});
+CORD.forEach(i=>{const c=CH[i],b=document.createElement('button');b.dataset.i=i;b.innerHTML='<canvas width="72" height="72"></canvas><span><i>'+c.jp+'</i></span>';face(b.querySelector('canvas'),i);b.onclick=()=>{if(NET.rdy)return;ui();if(NET.ci!==i)callName(i);NET.ci=i;pick=i;NET.nr&&NET.nr.presence({ci:i,cv:myCv(i)}).catch(()=>{});renderNetRoom()};$('nChars').appendChild(b)});
 [[2,'遅延 小'],[3,'遅延 中'],[5,'遅延 大']].forEach(([d,t])=>{const b=document.createElement('button');b.className='btn ghost';b.style.cssText='font-size:14px;min-height:40px;padding:4px 12px';b.dataset.d=d;b.textContent=t;b.onclick=()=>{ui();NET.delay=d;renderNetRoom()};$('nDelayRow').appendChild(b)});
 $('toNet').onclick=()=>{ui('ok');openNet()};
 $('nName').onchange=$('nName').onblur=()=>{const v=cleanName($('nName').value);$('nName').value=v;if(v!==myName()){LS('senpu.name',v);LS('senpu.streak',0)}showStreak()};
@@ -2132,5 +2152,5 @@ refreshLocks();
 fit();applyPad();demo();music('title');requestAnimationFrame(frame);
 try{checkUpdate()}catch(e){}
 for(const ev of['pointerdown','touchend','keydown'])document.addEventListener(ev,()=>au(),true);
-if(document.fonts)document.fonts.load('16px "Press Start 2P"').then(()=>document.fonts.load('16px "DotGothic16"')).then(()=>{CH.forEach((c,i)=>portrait(cards.children[i].querySelector('canvas'),i,c.idle,0,BGC[i]))}).catch(()=>{});
+if(document.fonts)document.fonts.load('16px "Press Start 2P"').then(()=>document.fonts.load('16px "DotGothic16"')).then(()=>{for(const k of cards.children)face(k.querySelector('canvas'),+k.dataset.i);for(const k of $('nChars').children)face(k.querySelector('canvas'),+k.dataset.i)}).catch(()=>{});
 }
