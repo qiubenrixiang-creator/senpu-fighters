@@ -207,3 +207,4 @@ h2{margin:0;font:normal clamp(16px,4.5vh,24px) 'DotGothic16';color:var(--gold);t
 #net .nrt #nOpp{min-width:8em}
 #net:has(#nRoom:not([hidden]))>.row{display:none}
 @media (max-height:440px){#net:has(#nRoom:not([hidden])) h2{display:none}#net .nchars canvas,#net .nchars.two canvas,#net .nchars.three canvas{aspect-ratio:3/2;object-fit:cover}#net .nrb .btn,#net .nrt .btn{min-height:36px}#net .hint{font-size:12px;line-height:1.35}}
+@media (max-height:350px){#net .nchars canvas,#net .nchars.two canvas,#net .nchars.three canvas{aspect-ratio:2/1}#net .nrb .btn,#net .nrt .btn{min-height:32px;padding:2px 10px}#net #nOpp{font-size:13px}#net .ncode b{font-size:18px}#net .box{gap:4px;padding:4px 8px}}
