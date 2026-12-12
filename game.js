@@ -2385,7 +2385,7 @@ $('nRankB').onclick=()=>{ui('ok');openRank('net')};
 $('nCreate').onclick=()=>{ui('ok');mmStop();NET.ranked=0;enterRoom(String(1000+Math.floor(Math.random()*9000)),'host')};
 $('nJoin').onclick=()=>{const v=$('nCode').value.replace(/[^0-9]/g,'');if(v.length!==4){setNetStat('合言葉は4桁の数字です。');return}ui('ok');mmStop();NET.ranked=0;enterRoom(v,'guest')};
 $('nReady').onclick=()=>{ui();NET.rdy=NET.rdy?0:1;NET.nr&&NET.nr.presence({rdy:NET.rdy,lb:1,ci:NET.ci,cv:myCv(NET.ci),lo:EL,hi:ER,go:null}).catch(()=>{});renderNetRoom();onNet()};
-$('nBack').onclick=()=>{ui('back');leaveNet()};
+$('nBack').onclick=()=>{ui('back');leaveNet()};$('nBack2').onclick=()=>$('nBack').click();
 if(VER)$('ver').textContent='v'+VER;
 function checkUpdate(){if(!VER||!/\.github\.io$/.test(location.hostname))return;
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const v=(/game\.js\?v=([0-9.]+)/.exec(h)||[])[1];

@@ -10,7 +10,7 @@
 <meta name="claude:search" content="A retro pixel-art 2D fighting game made for playing on a phone held sideways. Pick one of six original fighters from Japan, Korea, Mexico, Morocco, Thailand and Scotland, each with three special moves and a super, then beat the others in arcade mode. Includes a settings screen for button or command-style special inputs, CPU difficulty, button size and side, rounds and time. Arcade versus fighter in the style of 90s street brawling games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1.43.0">
+<link rel="stylesheet" href="style.css?v=1.43.1">
 </head>
 <body>
 <canvas id="c" width="480" height="270"></canvas>
@@ -73,12 +73,9 @@
     <div id="nRank" class="row" hidden><button class="btn" id="nRandom">ランダムマッチ（連勝に挑戦）</button><button class="btn ghost" id="nRankB">ランキング</button></div>
     <div id="nStart" class="row" hidden><button class="btn" id="nCreate">部屋を作る</button><input id="nCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" aria-label="合言葉（4桁の数字）"><button class="btn ghost" id="nJoin">合言葉で入る</button></div>
     <div id="nRoom" hidden style="width:100%;display:grid;gap:6px;justify-items:center">
-      <div class="ncode">合言葉<b id="nShow"></b></div>
-      <button class="btn ghost" id="nShare" style="font-size:14px;min-height:40px;padding:4px 12px">合言葉を送る</button>
-      <p id="nOpp"></p>
+      <div class="row nrt"><div class="ncode">合言葉<b id="nShow"></b></div><button class="btn ghost" id="nShare" style="font-size:14px;min-height:40px;padding:4px 12px">合言葉を送る</button><p id="nOpp"></p></div>
       <div class="nchars" id="nChars"></div>
-      <div class="row" id="nDelayRow"></div>
-      <button class="btn" id="nReady">準備OK</button>
+      <div class="row nrb"><div class="row" id="nDelayRow"></div><button class="btn" id="nReady">準備OK</button><button class="btn ghost" id="nBack2">もどる</button></div>
     </div>
   </div>
   <div class="row"><button class="btn ghost" id="nBack">もどる</button></div>
@@ -109,6 +106,6 @@
 
 <div id="rot"><div class="ph"></div><div>iPhoneを横向きにしてね</div><small>画面の縦向きロックがオンの場合は<br>コントロールセンターで解除してください</small></div>
 
-<script src="game.js?v=1.43.0"></script>
+<script src="game.js?v=1.43.1"></script>
 </body>
 </html>

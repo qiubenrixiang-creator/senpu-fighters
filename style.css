@@ -201,3 +201,9 @@ h2{margin:0;font:normal clamp(16px,4.5vh,24px) 'DotGothic16';color:var(--gold);t
 #sel #cards.four{gap:3px}#sel #cards.four .card canvas{aspect-ratio:5/4;object-fit:cover}
 #sel.duo #cards.four{grid-template-columns:repeat(7,minmax(0,1fr))!important}#sel.duo #cards.four .card canvas{aspect-ratio:3/2}
 #sel .spn b.lg.xl{font-size:clamp(13px,min(4.4vh,2vw),28px)}
+/* online room: compact rows so it fits an iPhone held sideways; scroll as a last resort */
+#net{justify-content:safe center;overflow-y:auto;touch-action:pan-y}
+#net .nrt,#net .nrb{gap:6px 12px;align-items:center;flex-wrap:wrap;justify-content:center}
+#net .nrt #nOpp{min-width:8em}
+#net:has(#nRoom:not([hidden]))>.row{display:none}
+@media (max-height:440px){#net:has(#nRoom:not([hidden])) h2{display:none}#net .nchars canvas,#net .nchars.two canvas,#net .nchars.three canvas{aspect-ratio:3/2;object-fit:cover}#net .nrb .btn,#net .nrt .btn{min-height:36px}#net .hint{font-size:12px;line-height:1.35}}
