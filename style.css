@@ -197,3 +197,6 @@ h2{margin:0;font:normal clamp(16px,4.5vh,24px) 'DotGothic16';color:var(--gold);t
 #sel.duo #cards .card .nm{letter-spacing:-1px;text-overflow:clip}#sel.duo #cards .card .nm.lg{letter-spacing:-2.5px}
 #sel #cards .card .nm,#sel #cards.two .card .nm,#sel #cards.three .card .nm,#sel.duo #cards .card .nm,#sel.duo #cards .card .nm.lg,.nchars button span{overflow:visible;text-overflow:clip;letter-spacing:0}
 #sel #cards .card .nm i,.nchars button span i{font-style:normal;display:inline-block;white-space:nowrap;transform-origin:50% 50%}
+/* v1.40.0: 25+ fighters = 4 rows; icons are cropped a little so the rows fit */
+#sel #cards.four{gap:3px}#sel #cards.four .card canvas{aspect-ratio:5/4;object-fit:cover}
+#sel.duo #cards.four{grid-template-columns:repeat(7,minmax(0,1fr))!important}#sel.duo #cards.four .card canvas{aspect-ratio:3/2}
