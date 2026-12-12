@@ -35,8 +35,8 @@ h2{margin:0;font:normal clamp(16px,4.5vh,24px) 'DotGothic16';color:var(--gold);t
 .st i{display:block;height:8px;background:#2d2550}
 .st i b{display:block;height:100%;background:var(--gold)}
 .mvs{display:grid;gap:4px;font-size:15px;align-content:start}.mvb{display:grid;gap:3px}
-.mvr{display:grid;grid-template-columns:6.2em 1fr;gap:8px;align-items:baseline;line-height:1.3}
-.mvr b{font-weight:normal;color:#8fd3ff;white-space:nowrap}
+.mvr{display:grid;grid-template-columns:8.2em minmax(0,1fr);gap:8px;align-items:baseline;line-height:1.3}
+.mvr b{font-weight:normal;color:#8fd3ff;white-space:normal;overflow-wrap:anywhere;min-width:0}
 .mvr small{color:#ddd6f5;font-size:13px;margin-left:8px}
 .mvr.sx b,.mvr.sx span{color:#ffb347}
 .vsrow{display:flex;align-items:center;gap:clamp(12px,5vw,60px)}
