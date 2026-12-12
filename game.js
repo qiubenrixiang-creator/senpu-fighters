@@ -1974,12 +1974,17 @@ function bar(f,x,side){
  if(f.gauge>=100)txt('MAX',side>0?gx+106:gx-6,252,8,'#ffd23f',side>0?'left':'right');
  sysHud(f,side>0?x+w:x,side);
 }
+/* a stage picture must cover every pixel: a see-through gap would keep showing the fighters' earlier frames (trails) */
+function solidBG(c){try{const x=c.getContext('2d'),w=c.width,h=c.height,d=x.getImageData(0,0,w,h).data,f=new ImageData(w,h),q=f.data;let gap=0;
+ for(let X=0;X<w;X++){let r=-1;for(let Y=0;Y<h;Y++){const i=(Y*w+X)*4;if(d[i+3]>=250)r=i;else gap=1;if(r>=0){q[i]=d[r];q[i+1]=d[r+1];q[i+2]=d[r+2];q[i+3]=255}}
+  let u=-1;for(let Y=h-1;Y>=0;Y--){const i=(Y*w+X)*4;if(d[i+3]>=250)u=i;if(q[i+3]===0&&u>=0){q[i]=d[u];q[i+1]=d[u+1];q[i+2]=d[u+2];q[i+3]=255}}}
+ if(gap){const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').putImageData(f,0,0);x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='destination-over';x.drawImage(t,0,0);x.restore()}}catch(e){}return c}
 function render(){
  const sk=shake>0?(Math.random()-.5)*shake:0;if(shake>0)shake-=.5;
- g.setTransform(1,0,0,1,OX,0);g.save();g.translate(Math.round(sk),Math.round(sk*.6));
+ g.setTransform(1,0,0,1,OX,0);if(sk&&M&&BG[M.stage])g.drawImage(BG[M.stage],-SX,0);g.save();g.translate(Math.round(sk),Math.round(sk*.6));
  const fk=M&&M.fT!=null&&M.ph==='ko'?fc-M.fT:999,fe=fk<170?(fk<24?fk/24:fk>130?Math.max(0,(170-fk)/40):1):0;
  if(fe>0){const e=fe*fe*(3-2*fe),z=1+.3*e,cx=Math.max(60,Math.min(W-60,M.fX)),cy=M.fY;g.translate(cx,cy);g.scale(z,z);g.translate(-cx,-cy)}
- const st=M?M.stage:0;BG[st]=BG[st]||(!CH[st].boss?paint(st):st===8?paintBoss():st===9?paintSky():st===10?paintWind():paintB(st));g.drawImage(BG[st],-SX,0);stageFx(st,fc);
+ const st=M?M.stage:0;BG[st]=BG[st]||solidBG(!CH[st].boss?paint(st):st===8?paintBoss():st===9?paintSky():st===10?paintWind():paintB(st));g.drawImage(BG[st],-SX,0);stageFx(st,fc);
  if(M){
   if(freeze>0){g.fillStyle='rgba(10,0,20,.6)';g.fillRect(-OX-10,-10,VW+20,H+20)}
   const A=M.A,B=M.B,top=(B.st==='atk'||B.st==='sp')?B:A;
