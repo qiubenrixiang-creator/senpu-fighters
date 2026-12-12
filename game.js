@@ -982,10 +982,12 @@ const SMP={hit:[['hit0','hit1','hit2'],.55,1],mid:[['big0','big1'],.65,1.08],big
  slam:[['slam0'],.9,.9],land:[['land0'],.5,1],gb:[['gb0'],.7,1],parry:[['parry0'],.55,1.1],armor:[['armor0'],.5,1],ko:[['ko0'],.7,1]};
 const CALLS=['round_1','round_2','round_3','round_4','round_5','final_round','fight','time','you_win','you_lose','flawless_victory','prepare_yourself'];
 const BUF={};let loading=0;
+/* announcer calling each fighter's name (sounds/n_*.wav) */
+const nmKey=c=>'n_'+c.n.toLowerCase().replace(/ /g,'_');
 function loadSounds(){if(loading||!AC)return;loading=1;const v=document.querySelector('script[src*="game.js"]').src.split('v=')[1]||'';
- for(const n of [...new Set(Object.values(SMP).flatMap(x=>x[0])),...CALLS.map(n=>'v_'+n)])
+ for(const n of [...new Set(Object.values(SMP).flatMap(x=>x[0])),...CALLS.map(n=>'v_'+n),...CH.map(nmKey)])
   fetch('sounds/'+n+'.wav?v='+v).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>{if(!AC)throw 0;AC.decodeAudioData(a,b=>{BUF[n]=b},()=>{loading=0})}).catch(()=>{loading=0})}
-function play(n,vol,rate){const b=BUF[n];if(!b||!AC)return false;const sc=AC.createBufferSource(),gn=AC.createGain();sc.buffer=b;sc.playbackRate.value=rate||1;gn.gain.value=vol;sc.connect(gn).connect(OUT);sc.start();return true}
+function play(n,vol,rate){const b=BUF[n];if(!b||!AC)return false;const sc=AC.createBufferSource(),gn=AC.createGain();sc.buffer=b;sc.playbackRate.value=rate||1;gn.gain.value=vol;sc.connect(gn).connect(OUT);sc.start();return sc}
 const quiet=()=>!AC||!CFG.se||(M&&M.demo&&mode!=='fight');
 function fxOk(k){if(PRED&&(k[0]==='m'||k[0]==='v'||k==='perfect'||k==='sko'||k==='sround'||k==='sgo'||k==='swarn'))return false;if(!MUTE){if(FXK)FXK.add(k);return true}if(!FXK||FXK.has(k))return false;FXK.add(k);return true}
 function sfx(k){if(!fxOk('s'+k)||quiet())return;try{const m=SMP[k];if(m){const[names,vol,rate]=m;
@@ -1793,9 +1795,9 @@ function face(cnv,ci,cv){const x=cnv.getContext('2d'),w=cnv.width,h=cnv.height,c
 function bigArt(cnv,ci,flip,cv){const x=cnv.getContext('2d'),w=cnv.width,h=cnv.height,c=cOf(ci,cv===undefined?myCv(ci):cv),P=PO[CH[ci].intro]||PO[CH[ci].idle];x.clearRect(0,0,w,h);artBg(x,w,h,ci);
  x.save();x.globalAlpha=.1;x.fillStyle='#fff';for(let k=0;k<7;k++){const a=k*.9+.2,L=w*2;x.beginPath();x.moveTo(w/2,h*.3);x.lineTo(w/2+Math.cos(a)*L,h*.3+Math.sin(a)*L);x.lineTo(w/2+Math.cos(a+.22)*L,h*.3+Math.sin(a+.22)*L);x.fill()}x.restore();
  const o={t:0,cer:1,hdo:{x:0,y:-60}},dr=flip?-1:1;drawF(HDC,0,0,c,dr,P,o);const Z=h/(96*Math.max(1,CH[ci].sc));x.save();x.translate(w/2-o.hdo.x*Z*.5,h*.97);x.scale(Z,Z);drawF(x,0,0,c,dr,P,{t:0,cer:1});x.restore()}
-/* calls out the fighter's name with the device's own voice (no recorded voices exist for these names) */
-let VJ=null;
-function callName(i){if(!CFG.call||!CFG.se||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;try{const S=speechSynthesis;S.cancel();const u=new SpeechSynthesisUtterance(CH[i].jp.replace('・',''));u.lang='ja-JP';if(!VJ){const L=S.getVoices().filter(v=>/^ja/i.test(v.lang));VJ=L.find(v=>/Otoya|Ichiro|Keita|Hattori/i.test(v.name))||L[0]||null}if(VJ)u.voice=VJ;u.rate=1.05;u.pitch=.85;u.volume=Math.min(1,.45+.35*CFG.se);S.speak(u)}catch(e){}}
+/* the announcer calls the chosen fighter's name (recorded clips, see CREDITS.md) */
+let NMSRC=null;
+function callName(i){if(!CFG.call||!AC||!CFG.se)return;try{if(NMSRC)NMSRC.stop()}catch(e){}NMSRC=null;try{NMSRC=play(nmKey(CH[i]),.95,1)||null}catch(e){}}
 const NOT={btn:{s:'SP',f:'→＋SP',d:'↓＋SP',x:'MAX時 ←＋SP（MAXボタン）',g:'P＋K（つかみボタン）'},cmd:{s:'↓↘→＋SP',f:'→↓↘＋SP',d:'↓↙←＋SP',x:'↓↘→↓↘→＋SP',g:'P＋K（つかみボタン）'}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let mvTab='mv';

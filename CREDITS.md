@@ -9,4 +9,8 @@
 
 ライセンス：Creative Commons Zero（CC0） http://creativecommons.org/publicdomain/zero/1.0/
 
+## キャラ名のアナウンス（`n_` で始まるファイル）
+
+上の Voiceover Pack: Fighter（CC0）のアナウンス音声を手本にして、AI音声生成（Higgsfield の Seed Audio 1.0）で作った音声です。24人の英語名を1本にまとめて生成し、1人ずつに切り分けて、モノラル 22.05kHz の WAV にしました。生成日：2026-12-12
+
 曲と一部の効果音は、このゲームのコードで合成しているオリジナルです。
