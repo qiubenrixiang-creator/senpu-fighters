@@ -100,6 +100,8 @@ h2{margin:0;font:normal clamp(16px,4.5vh,24px) 'DotGothic16';color:var(--gold);t
 #ptr .seg button{min-height:34px;padding:2px 8px;font-size:13px}
 #ptr{gap:4px}
 #ptr .cr{font-size:13px;grid-template-columns:6.5em 1fr}
+#ptr .tsr{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px}#ptr .tsr label{display:flex;align-items:center;gap:5px}#ptr select{font:inherit;font-size:14px;min-height:34px;max-width:11em;background:#1a1233;color:#fff;border:2px solid #3d2f6b;border-radius:0;padding:2px 4px}#ptr .tsr .seg{display:flex;flex-wrap:nowrap}
+.rtl{font-size:12px;color:#c9c2e6;margin:2px 0 4px}
 /* small screens: keep every control on screen and tappable */
 #pad.under{visibility:hidden;pointer-events:none}
 #net:has(#nRoom:not([hidden])) .hint{display:none}
