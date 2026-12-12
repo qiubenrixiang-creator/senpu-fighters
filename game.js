@@ -660,7 +660,7 @@ function drawF(ctx,x,y,c,dir,P,o){
   else{ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=pass?0.01:2.6;ctx.beginPath();p[1].forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();if(!pass)ctx.stroke();ctx.fill()}
  }
  if(c.hair==='mask'){ctx.fillStyle='#fff';ctx.fillRect(hd[0]+1.5*dir-(dir<0?3.5:0),hd[1]-3,3.5,2.6);ctx.strokeStyle=cl(C.belt);ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(hp(5,-5)[0],hp(5,-5)[1]);ctx.quadraticCurveTo(hp(0,-10)[0],hp(0,-10)[1],hp(-6,-4)[0],hp(-6,-4)[1]);ctx.stroke()}
- if(c.mongkol){ctx.strokeStyle=cl('#f4f1e8');ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(hd[0],hd[1]-3,7.4,2.4,0,0,7);ctx.stroke();ctx.strokeStyle=cl('#d62828');ctx.lineWidth=1;ctx.stroke()}
+ if(c.mongkol){const a=hp(6,-4.4),b=hp(-6.4,-4.4);ctx.lineCap='round';ctx.strokeStyle=cl('#f4f1e8');ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.strokeStyle=cl('#d62828');ctx.lineWidth=1;ctx.stroke()}
  ctx.fillStyle=c.eye&&!o.fl?c.eye:'#120a18';ctx.fillRect(hd[0]+3.2*dir-(dir<0?1.6:0),hd[1]-2.2,1.6,2.2);
  if(c.hair==='bun'){ctx.fillStyle=cl('#e0b040');ctx.fillRect(hd[0]+(dir>0?-7:4),hd[1]-4.5,3,1.5)}
  if(c.robe&&o.cer){ctx.fillStyle=cl('#e0b040');for(let k=0;k<3;k++)ctx.fillRect(h0[0]-(10+k*4)*dir-1,h0[1]+6+k*2,2,2)}
