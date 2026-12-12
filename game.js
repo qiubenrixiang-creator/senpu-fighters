@@ -2025,7 +2025,7 @@ function frame(now){
 }
 
 /* ---------- screens ---------- */
-function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);pad.classList.toggle('under',!!id);if(id==='sel'||id==='net')fitNm()}
+function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);pad.classList.toggle('under',!!id);if(id==='sel'||id==='net')fitNm();if((id==='title'||id==='net')&&typeof checkUpdate==='function')try{checkUpdate()}catch(e){}}
 function portrait(cnv,ci,pose,flip,bg,cv){const x=cnv.getContext('2d'),w=cnv.width;x.clearRect(0,0,w,w);const q=x.createLinearGradient(0,0,0,w);q.addColorStop(0,bg||'#3d2f6b');q.addColorStop(1,'#120a18');x.fillStyle=q;x.fillRect(0,0,w,w);x.save();x.scale(w/84,w/84);drawF(x,42,80,cOf(ci,cv===undefined?myCv(ci):cv),flip?-1:1,PO[pose],{t:0,cer:1});x.restore()}
 /* select screen art: face icon (head crop) and big picture of the chosen fighter */
 const HDC=document.createElement('canvas').getContext('2d');
@@ -2389,11 +2389,13 @@ $('nBack').onclick=()=>{ui('back');leaveNet()};$('nBack2').onclick=()=>$('nBack'
 if(VER)$('ver').textContent='v'+VER;
 function checkUpdate(){if(!VER||!/\.github\.io$/.test(location.hostname))return;
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const v=(/game\.js\?v=([0-9.]+)/.exec(h)||[])[1];
-  if(v&&v!==VER&&mode==='title'&&sessionStorage.getItem('senpu.up')!==v){sessionStorage.setItem('senpu.up',v);location.replace(location.pathname+'?v='+v)}}).catch(()=>{})}
+  if(!v||v===VER)return;const go=()=>location.replace(location.pathname+'?v='+v);
+  if(mode==='title'&&!NET.nr&&!NET.run&&sessionStorage.getItem('senpu.up')!==v){sessionStorage.setItem('senpu.up',v);go();return}
+  let b=document.getElementById('upd');if(!b){b=document.createElement('button');b.id='upd';b.className='btn';document.body.appendChild(b)}b.textContent='新しい版 v'+v+' があります（タップで更新）';b.onclick=go}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 refreshLocks();
 fit();applyPad();demo();music('title');requestAnimationFrame(frame);
-try{checkUpdate()}catch(e){}
+try{checkUpdate()}catch(e){}$('nVer').textContent=VER?'v'+VER:'';
 for(const ev of['pointerdown','touchend','keydown'])document.addEventListener(ev,()=>au(),true);
 if(document.fonts)document.fonts.load('16px "Press Start 2P"').then(()=>document.fonts.load('16px "DotGothic16"')).then(()=>{for(const k of cards.children)face(k.querySelector('canvas'),+k.dataset.i);for(const k of $('nChars').children)face(k.querySelector('canvas'),+k.dataset.i)}).catch(()=>{});
 }
