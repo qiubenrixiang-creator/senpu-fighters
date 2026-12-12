@@ -106,7 +106,7 @@ const CH=[
 ];
 /* final bosses: appear after all 7 rivals in the arcade of the fighter named by "of", then unlock */
 CH.push({n:'GENSAI',jp:'ゲンサイ',from:'日本',sty:'鬼門空手・残影',tag:'影を従える元師範',boss:1,of:0,echo:45,vp:120,spd:1.7,pow:1.2,hp:150,sc:1.08,hair:'spiky',beard:1,tail:1,eye:'#ff3b3b',aura:'160,60,230',idle:'idle',intro:'crossed',win:'roar',bob:1,
-  q:'迷いを断てぬ拳では、わしには届かんぞ、カイ。',
+  q:'迷いを断てぬ拳では、わしには届かんぞ。',
   col:{gi:'#231a2e',gi2:'#8b1e3f',belt:'#c1121f',skin:'#d8a47f',hair:'#e9e4da',pants:'#231a2e',arm:'gi',feet:'skin',fist:'skin'},
   mv:{s:{n:'黒雷弾',ds:'闇の気弾。影も遅れてもう1発撃つ',ty:'proj',st:11,rec:20,spd:4.6,dmg:12,r:9,role:'far',col:'190,110,255'},
       f:{n:'影縫い',ds:'地をはう影。当たると長く動けない（しゃがみガード）。影も追って放つ',ty:'proj',st:12,rec:18,spd:3.4,dmg:8,r:7,ground:1,hs:46,kind:'shadow',col:'90,30,140',role:'far',pose:'stomp'},
@@ -161,7 +161,64 @@ CH.push({n:'MIRAGE',jp:'ミラージュ',from:'ブラジル',sty:'幻術',tag:'�
       f:{n:'イリュージョン・ワープ',ds:'消えて相手の後ろに現れ、打つ',ty:'warp',st:8,cnt:1,cyc:18,rg:22,dmg:12,kd:1,rec:12,role:'mid'},
       d:{n:'ジョーカー・トリック',ds:'上・中・下に広がる3枚のカード',ty:'proj',st:8,rec:16,spd:5.4,dmg:6,r:6,spread:1,kind:'card',col:'255,122,217',role:'far',pose:'punch'},
       x:{n:'幻影カーニバル',ds:'左右に4回ワープしながら連続攻撃',ty:'warp',st:8,cnt:4,cyc:16,rg:22,dmg:8,kd:1,rec:16,role:'mid'}}});
-const NREG=CH.filter(c=>!c.boss).length;
+/* ---------- new fighters 16-23 (v1.34.0): regulars, each with a fixed final boss rb ---------- */
+CH.push({n:'NOA',rb:'MORAG',ja:{dK:{n:'波砕き',ds:'真下に近い角度で落ちるひざ。当てれば着地から P → K → SP',cb:'ジャンプして 空中↓＋K（波砕き）→ 着地 → P → K → SP',s:2,a:26,d:9,rg:22,band:[-36,4],kb:2,po:'dkick',vy:5.4,vx:1.6,lr:12}},jp:'ノア',from:'ハワイ',sty:'ルア',tag:'波乗りの守り手',vp:300,spd:1.75,pow:1.08,hp:108,sc:1.02,hair:'long',hb:'#f6d04d',idle:'idle',intro:'crossed',win:'flex',
+  q:'波は、待つ者にだけやってくる。',
+  col:{gi:'#2a9d8f',gi2:'#f6d04d',belt:'#f6d04d',skin:'#b97a50',hair:'#1a120d',pants:'#264653',arm:'skin',feet:'skin',fist:'skin'},
+  mv:{s:{n:'潮打ち',ds:'手のひらから水の玉を押し出す',ty:'proj',st:12,rec:20,spd:3.3,dmg:9,r:9,role:'far',col:'90,200,255'},
+      f:{n:'大波返し',ds:'攻撃を波のように受け流して反撃',ty:'counter',st:3,dur:24,rec:16,dmg:13,role:'close'},
+      d:{n:'岩礁すくい',ds:'低く踏みこんで足をすくう（しゃがみガード）',ty:'strike',st:7,act:5,rec:16,rg:34,dmg:9,kb:2,band:BAND.low,h:'low',kd:1,lunge:3.6,pose:'sweep',role:'close'},
+      x:{n:'ビッグ・ウェーブ',ds:'大波に乗って突き進む連続攻撃（1回だけ攻撃を耐える）',ty:'dash',st:8,dur:30,spd:4.2,dmg:5,iv:6,rg:28,band:BAND.sp,armor:1,rec:16,pose:'rush',role:'far'}}});
+CH.push({n:'INES',rb:'MIRAGE',fem:1,ja:{dK:{n:'鋭角シャッセ',ds:'斜めに鋭く落ちる靴の蹴り',cb:'ジャンプして 空中↓＋K（鋭角シャッセ）→ 着地 → P → K → SP',s:2,a:28,d:8,rg:26,band:[-34,4],kb:2,po:'dkick',vy:4.6,vx:4,lr:10}},jp:'イネス',from:'フランス',sty:'サバット',tag:'靴音のフェンサー',vp:560,spd:1.95,pow:1,hp:98,sc:.96,hair:'twin',idle:'zIdle',intro:'bow',win:'bow',bob:1,
+  q:'足さばきは、剣より速いのよ。',
+  col:{gi:'#1d3557',gi2:'#e63946',belt:'#e63946',skin:'#f3d2b3',hair:'#8a5a2b',pants:'#1d3557',arm:'gi',feet:'#111111',fist:'skin'},
+  mv:{s:{n:'シャッセ',ds:'すべるように近づいて中段蹴り',ty:'dash',st:5,dur:14,spd:3.8,dmg:10,single:1,rg:36,band:BAND.mid,rec:12,pose:'kick',role:'mid'},
+      f:{n:'クー・ド・ピエ・バ',ds:'すねを狙う遠い下段蹴り（しゃがみガード）',ty:'strike',st:5,act:4,rec:12,rg:44,dmg:7,kb:2.5,band:BAND.low,h:'low',pose:'sweep',role:'close'},
+      d:{n:'ルヴェルセ',ds:'回りながら跳ね上がる対空蹴り（出だし無敵）',ty:'rise',vy:-6.8,dmg:11,role:'aa'},
+      x:{n:'エトワール連脚',ds:'星を描くように7回蹴りつなぐ',ty:'dash',st:6,dur:30,spd:2.6,dmg:4,iv:5,rg:32,band:BAND.mid,rec:16,pose:'kick',pose2:'heel',role:'mid'}}});
+CH.push({n:'OBI',rb:'EL CADENA',ja:{dK:{n:'鉄槌落とし',ds:'両こぶしを振り下ろしながら落ちる。ダウンを奪う',cb:'K → K → ↑ → 空中P → 空中↓＋K（鉄槌落とし）',s:4,a:24,d:11,rg:24,band:[-40,4],kb:3,po:'dpunch',vy:5.2,vx:1.4,kd:1,lr:16}},jp:'オビ',from:'ナイジェリア',sty:'ダンベ',tag:'鉄の片腕',trait:'鉄の片腕：SP技（鎚拳・ダンベ突進・王者の連打）は、出している間に相手の攻撃を1回耐える。そのかわり足はおそい',vp:190,spd:1.5,pow:1.08,hp:112,sc:1.1,hair:'skin',beard:1,idle:'bIdle',intro:'gloves',win:'roar',
+  q:'この拳は、村の太鼓より重いぞ。',
+  col:{gi:'skin',belt:'#e9c46a',skin:'#6b3f26',hair:'#1a120d',pants:'#e9c46a',arm:'skin',feet:'skin',fist:'#f4f1e8',band:'#f4f1e8',glove:1},
+  mv:{s:{n:'鎚拳',ds:'重い一撃。ガードを崩す（攻撃を1回耐える）',ty:'strike',st:13,act:4,rec:18,rg:32,dmg:14,kb:5,band:BAND.mid,gb:1,armor:1,lunge:2.6,pose:'punch',role:'mid'},
+      f:{n:'ダンベ突進',ds:'まっすぐ突っこむ肩の体当たり（攻撃を1回耐える）',ty:'dash',st:10,dur:18,spd:4.8,dmg:12,kd:1,single:1,armor:1,rg:18,rec:16,pose:'rush',role:'mid'},
+      d:{n:'片腕投げ',ds:'片腕でつかんで地面にたたきつける（ガード不能）',ty:'throw',st:5,rg:26,dmg:16,rec:24,role:'close'},
+      x:{n:'王者の連打',ds:'前に出ながら6連打（攻撃を1回耐える）',ty:'dash',st:6,dur:30,spd:2,dmg:6,iv:6,rg:30,band:BAND.mid,armor:1,rec:18,pose:'punch',pose2:'jab2',role:'close'}}});
+CH.push({n:'RAVI',rb:'YAK',ja:{dK:{n:'鷲の爪',ds:'空中で一瞬止まり、急降下して2回つかみかかる',cb:'ジャンプして 空中↓＋K（鷲の爪）→ 着地 → P → K → SP',s:6,a:18,d:5,iv:7,rg:26,band:[-44,4],kb:1.5,po:'dkick',stall:1,vy:3.8,vx:2.6,lr:10}},jp:'ラヴィ',from:'インド',sty:'カラリパヤット',tag:'獣の構えの若き師',vp:380,spd:1.85,pow:1.08,hp:106,sc:1,hair:'bun',idle:'cIdle',intro:'waiKneel',win:'crossed',
+  q:'獅子も蛇も、ぼくの中にいる。',
+  col:{gi:'skin',gi2:'#e76f51',belt:'#e76f51',skin:'#a86b45',hair:'#140c08',pants:'#f4a261',arm:'skin',feet:'skin',fist:'skin',armband:'#e9c46a'},
+  mv:{s:{n:'獅子の跳躍',ds:'高く跳んでかかとを落とす（立ちガード必須）',ty:'drop',st:5,vy:-6,vx:3,dmg:11,h:'air',kd:1,rg:24,pose:'heel',pose2:'heel2',rec:12,role:'mid'},
+      f:{n:'蛇の一撃',ds:'地をはうように飛びこむ低い突き（しゃがみガード）',ty:'strike',st:8,act:5,rec:16,rg:36,dmg:10,kb:2,band:BAND.low,h:'low',kd:1,lunge:4.4,pose:'shoot',role:'close'},
+      d:{n:'猫の身かわし',ds:'しなやかにのけぞってかわし、反撃',ty:'sway',dmg:11,role:'close'},
+      x:{n:'八獣乱舞',ds:'8つの獣の型を次々に打ちこむ',ty:'dash',st:6,dur:32,spd:2.8,dmg:4,iv:4,rg:30,band:BAND.sp,rec:16,pose:'spin',spin:1,role:'mid'}}});
+CH.push({n:'EIRA',rb:'HANEUL',fem:1,ja:{dK:{n:'氷柱落とし',ds:'まっすぐ落ちて着地で氷の地ひびき（しゃがみガード）',cb:'ジャンプして 空中↓＋K（氷柱落とし）。外れても着地の地ひびきが近くの相手に当たる（しゃがみガード）',s:4,a:30,d:8,rg:22,band:[-36,4],kb:2,po:'dkick',vy:5.6,vx:.8,quake:60,qd:5,lr:14}},jp:'エイラ',from:'アイスランド',sty:'グリマ',tag:'氷河の投げ手',vp:470,spd:1.7,pow:1.08,hp:108,sc:1.03,hair:'twin',idle:'mIdle',intro:'flex',win:'flex',
+  q:'寒さも、投げも、まっすぐ受けとめるだけ。',
+  col:{gi:'#457b9d',gi2:'#f1faee',belt:'#a8dadc',skin:'#f6dccb',hair:'#f1e3a0',pants:'#1d3557',arm:'gi',feet:'#5a3a1a',fist:'skin'},
+  mv:{s:{n:'氷河投げ',ds:'組みついて背中から投げる（ガード不能）',ty:'throw',st:5,rg:30,dmg:16,rec:22,role:'close'},
+      f:{n:'吹雪の息',ds:'ゆっくり進む大きな冷気の玉',ty:'proj',st:12,rec:20,spd:2.4,dmg:8,r:12,role:'far',col:'200,240,255'},
+      d:{n:'足かけ倒し',ds:'低く踏みこんで足をかける（しゃがみガード）',ty:'strike',st:7,act:5,rec:16,rg:32,dmg:9,kb:2,band:BAND.low,h:'low',kd:1,lunge:3.4,pose:'sweep',role:'close'},
+      x:{n:'オーロラ・スープレックス',ds:'遠くからでもつかむ大投げ（ガード不能）',ty:'throw',st:3,rg:44,dmg:29,rec:30,role:'close'}}});
+CH.push({n:'DAMAR',rb:'GENSAI',ja:{dK:{n:'虎の爪落とし',ds:'前後どちらにも当たる、ひっかくような落下攻撃',cb:'ジャンプして 空中↓＋K（虎の爪落とし）→ 着地 → P → K → SP',s:3,a:24,d:8,rg:26,band:[-40,4],kb:2,po:'dpunch',both:1,vy:4.4,vx:2.4,lr:10}},jp:'ダマル',from:'インドネシア',sty:'シラット',tag:'低く舞う虎',vp:340,spd:1.9,pow:1.1,hp:108,sc:.98,hair:'short',hb:'#c1121f',idle:'gIdle',intro:'waiKneel',win:'wai',bob:1,
+  q:'虎は、いちばん低い所から跳ぶ。',
+  col:{gi:'#2b2d42',gi2:'#e0b040',belt:'#e0b040',skin:'#b5835a',hair:'#140c08',pants:'#2b2d42',arm:'gi',feet:'skin',fist:'skin'},
+  mv:{s:{n:'虎の爪',ds:'すばやく踏みこんで爪のような突き',ty:'dash',st:5,dur:14,spd:4,dmg:10,single:1,rg:30,band:BAND.mid,rec:12,pose:'punch',role:'mid'},
+      f:{n:'低空の足刈り',ds:'しゃがんだまま回って足を刈る（しゃがみガード）',ty:'strike',st:6,act:5,rec:16,rg:38,dmg:9,kb:2,band:BAND.low,h:'low',kd:1,lunge:3.8,pose:'sweep',role:'close'},
+      d:{n:'受け流し',ds:'攻撃を受け流して反撃',ty:'counter',st:3,dur:18,rec:14,dmg:12,role:'close'},
+      x:{n:'虎王の舞',ds:'側転で相手を跳び越え、背後から2回打つ（ガードは逆向きに）',ty:'drop',over:1,st:4,vy:-5.6,vx:3.8,dmg:22,kd:1,h:'air',rg:24,band:BAND.body,pose:'au',rot:1,rec:14,role:'mid'}}});
+CH.push({n:'LINH',rb:'TEMUR',fem:1,ja:{dK:{n:'燕返し',ds:'空中で止まってから、前へ鋭く蹴りこむ',cb:'ジャンプして 空中↓＋K（燕返し）→ 着地 → P → K → SP',s:6,a:10,d:9,rg:30,band:[-44,4],kb:3,po:'jkick',stall:1,lunge:3.4,lr:8}},jp:'リン',from:'ベトナム',sty:'ボビナム',tag:'はさみ跳びの名手',vp:600,spd:2,pow:1,hp:98,sc:.95,hair:'long',idle:'meiIdle',intro:'highkick',win:'highkick',bob:2,
+  q:'足で、あなたをはさんでみせる！',
+  col:{gi:'#1f6fb2',gi2:'#f4f1e8',belt:'#ffd23f',skin:'#f1c9a0',hair:'#1a120d',pants:'#1f6fb2',arm:'gi',feet:'skin',fist:'skin'},
+  mv:{s:{n:'蓮花脚',ds:'踏みこんで高い回し蹴り',ty:'strike',st:7,act:5,rec:14,rg:40,dmg:11,kb:4,band:BAND.mid,lunge:3.4,pose:'kick',role:'mid'},
+      f:{n:'はさみ跳び',ds:'跳びついて両足ではさみ倒す（ガード不能）',ty:'throw',st:6,rg:40,dmg:14,rec:26,role:'close'},
+      d:{n:'天翔脚',ds:'無敵で真上に蹴り上がる対空技',ty:'rise',vy:-7.2,dmg:11,role:'aa'},
+      x:{n:'百蓮旋風',ds:'回転しながら前進する連続蹴り',ty:'dash',st:6,dur:30,spd:3,dmg:4,iv:5,rg:28,band:BAND.sp,rec:14,pose:'spin',spin:1,role:'mid'}}});
+CH.push({n:'HAMID',rb:'SAHAR',ja:{dK:{n:'巨岩落とし',ds:'体ごと落ちて、前後どちらにも当たる',cb:'K → K → ↑ → 空中P → 空中↓＋K（巨岩落とし）',s:4,a:24,d:12,rg:24,band:[-40,4],kb:3,po:'dpunch',both:1,kd:1,vy:5,vx:1.2,lr:16}},jp:'ハミド',from:'イラン',sty:'ズールハーネ',tag:'回る巨岩',vp:170,spd:1.5,pow:1.04,hp:110,sc:1.1,hair:'short',beard:1,idle:'dIdle',intro:'flex',win:'roar',
+  q:'百回回っても、わしの足はぶれん。',
+  col:{gi:'skin',gi2:'#e0b040',belt:'#0f7c80',skin:'#c68b5e',hair:'#2a1a12',pants:'#0f7c80',arm:'skin',feet:'skin',fist:'skin',thigh:'#0f7c80',shin:'skin'},
+  mv:{s:{n:'回転突進',ds:'回りながら前進し、何度も打つ',ty:'dash',st:9,dur:28,spd:2.4,dmg:4,iv:7,rg:30,band:BAND.sp,rec:20,pose:'spin',spin:1,role:'mid'},
+      f:{n:'大地の踏みこみ',ds:'地面を走る衝撃（しゃがみガード）',ty:'proj',st:14,rec:20,spd:3.2,dmg:9,r:7,ground:1,kd:1,kind:'wave',role:'far',wind:'stompup',pose:'stomp'},
+      d:{n:'岩の受け',ds:'攻撃を受け止めて押し返す',ty:'counter',st:3,dur:22,rec:20,dmg:14,role:'close'},
+      x:{n:'千回転の嵐',ds:'回りながら突き進む。1回だけ攻撃を耐える',ty:'dash',st:6,dur:40,spd:2.8,dmg:4,iv:5,rg:34,band:BAND.sp,armor:1,rec:18,pose:'spin',spin:1,role:'mid'}}});
+const NREG=CH.filter(c=>!c.boss).length,REGS=CH.map((c,i)=>i).filter(i=>!CH[i].boss),CORD=REGS.concat(CH.map((c,i)=>i).filter(i=>CH[i].boss));
 const ENDS={0:[
  'ゲンサイ「……見事だ、カイ。わしは力を求めるあまり、鬼門の闇に心を明け渡してしまった。」',
  'カイ「師範。強さとは、誰かを倒すことではない。それを最初に教えてくれたのは、あなたです。」',
@@ -232,12 +289,56 @@ const BTALK={0:['カイ「師範……その黒い気は、いったい何なの
  5:['ダンカン「霧の湖の騎士……伝説はほんとうだったのか！」','モラグ「この湖を越えたくば、霧の中のわしを打ってみよ。」'],
  6:['バトゥ「テムル兄弟子！ なぜ馬上から、私に弓を向けるのです。」','テムル「鷹の名は一羽だけのものだ。お前に、空からの矢がかわせるか？」'],
  7:['チアゴ「カーニバルの夜に、ショーをじゃまするのはだれだ！」','ミラージュ「ようこそ、私の舞台へ！ さて、本物の私を見つけられるかな？」']};
-const talkOf=(a,b)=>CH[b]&&CH[b].boss&&CH[b].of===a&&BTALK[a]?BTALK[a]:TALK[a+'-'+b]||[PRE[a]||'',PRE[b]||''];
+/* story and lines for fighters 16-23 */
+PRE.push('ノア「いい波が来てる。いっしょに乗ろうぜ。」','イネス「アン・ガルド！ 構えて。」','オビ「村の名にかけて、一歩も下がらん。」','ラヴィ「獣たちよ、ぼくに力を。」',
+ 'エイラ「氷の上で鍛えた足、見せてあげる。」','ダマル「低く、静かに……虎のように。」','リン「はさまれたくなかったら、よけてね！」','ハミド「回れ、回れ。大地とともに。」');
+Object.assign(STORY,{
+ 16:['ハワイの小さな浜辺。ノアは毎朝、波に乗ってから島の古い格闘術ルアの稽古をする。','ある日、遠い湖から霧の便りが届いた。「波を知る者よ、霧の湖へ来い」――ノアはサーフボードを置き、旋風トーナメントへ向かった。'],
+ 17:['夜の河岸通り。イネスは、靴で戦う古い護身術サバットの道場の娘。','「本物のショーを見せてあげよう」と書かれた招待状が届いた。差出人は、うわさの手品師ミラージュ。イネスは靴ひもを固く結んだ。'],
+ 18:['夕陽のサバンナ広場。片腕に布を巻いて打ち合うダンベの大会で、オビは十年負けていない。','「鎖の王者が、強い拳を集めている」――そのうわさを聞き、オビは村の太鼓に送られて旅立った。'],
+ 19:['雨上がりの寺院の庭。ラヴィは、獣の構えを学ぶカラリパヤットのいちばん若い師範。','金色の寺院に眠る守護像が目を覚ましたという。ラヴィはその試練を受けるため、トーナメントへ向かった。'],
+ 20:['氷河の入り江。エイラは、つかんで投げる北の国の格闘技グリマの名手。','オーロラの夜、山から吹く不思議な風が言った。「風に負けない足を見せにおいで」。エイラはまっすぐ南を目指した。'],
+ 21:['火山のふもと、棚田の村。ダマルは、低く舞うシラットを祖父から受けついだ。','夜になると、村の影が勝手に動き出すようになった。影の主を追って、ダマルはトーナメントに名乗りを上げた。'],
+ 22:['灯籠の流れる川辺。リンは、はさみ跳びが得意なボビナムの選手。','空から一本の矢が、手紙を運んできた。「空を跳ぶ娘よ、草原で待つ」。リンは笑って、手紙を胸にしまった。'],
+ 23:['青いタイルの円形道場。ハミドは、重い木の棒を振り、何百回も回る古い鍛錬を続けてきた。','砂漠の遺跡で、人が砂に沈むという知らせ。「回る足は、砂にも沈まぬはず」――ハミドは静かに立ち上がった。']});
+Object.assign(MID,{16:'最後の試合のあと、浜辺が白い霧に包まれた。霧の奥から、湖の騎士モラグが姿を現す。',
+ 17:'優勝の拍手の中、照明がぱっと消えた。スポットライトの中に、手品師ミラージュが立っていた。',
+ 18:'最後の試合が終わると、地下から鎖の音が響いた。鎖の王者エル・カデナが、オビを待っていた。',
+ 19:'最後の試合のあと、金色の寺院の扉が開いた。守護像ヤックが、ゆっくりと立ち上がる。',
+ 20:'最後の試合を終えると、強い風が吹いた。風の中で、扇を持った老婦人ハヌルが笑っていた。',
+ 21:'最後の試合のあと、ダマルの影がふっと消えた。荒れ寺に、影を従える男ゲンサイが立っていた。',
+ 22:'最後の試合のあと、空から矢が降ってきた。馬に乗った弓の名手テムルが、草原で待っていた。',
+ 23:'最後の試合のあと、足元の砂がうずを巻いた。砂の女王サハルが、遺跡の上からハミドを見下ろしていた。'});
+Object.assign(BTALK,{16:['ノア「あんたが霧の湖の騎士か。波の音がしない湖なんて、さびしいな。」','モラグ「波を知る者よ。霧の中のわしを打てるか、試してやろう。」'],
+ 17:['イネス「招待状をくれたのは、あなたね。」','ミラージュ「ようこそ、お嬢さん！ 本物はどれか、当てられるかな？」'],
+ 18:['オビ「鎖の王者……強い拳を集めて、何をするつもりだ。」','エル・カデナ「決まっている。全部、この鎖で縛りあげるのさ。」'],
+ 19:['ラヴィ「守護像よ。ぼくは、あなたの試練を受けに来た。」','ヤック「……若き獣使いよ。呪いを越えて、獣の力を示せ。」'],
+ 20:['エイラ「風の手紙をくれたのは、あなた？」','ハヌル「氷の国の娘さん。私の風に、まっすぐ立っていられるかね。」'],
+ 21:['ダマル「村の影を動かしていたのは、あんたか！」','ゲンサイ「影は、闇を恐れぬ者に従う。虎の子よ、お前の影ももらおう。」'],
+ 22:['リン「矢の手紙、ちゃんと届いたよ！」','テムル「空を跳ぶ娘よ。この矢の雨の中で、跳び続けられるか。」'],
+ 23:['ハミド「人を砂に沈めているのは、お前さんか。」','サハル「砂は、すべてを飲みこむ。回る足ごと、沈めてやろう。」']});
+Object.assign(ENDS,{16:['モラグ「……見事だ。霧の中でも、お前は波の来る方を見失わなかった。」','ノア「霧も波も、こわがらずに待てば、ちゃんと形が見えるんだ。」','霧が晴れると、静かな湖に小さな波が立った。モラグはかぶとを脱ぎ、久しぶりに笑った。','島に帰ったノアは、今日も朝いちばんの波に乗る。浜辺には、湖から届いた古い盾が飾られていた。\n〜 ノア編 おわり 〜'],
+ 17:['ミラージュ「ブラボー！ 三人の私の中から、本物を見つけるとはね。」','イネス「靴の音を聞いたの。本物だけが、少し重い音がしたわ。」','ミラージュは大笑いして、帽子から一輪のバラを出した。「次のショーには、きみを主役で呼ぼう」','河岸通りの道場には、今日も靴音が響く。看板の横には、カーニバルの招待状が貼られていた。\n〜 イネス編 おわり 〜'],
+ 18:['エル・カデナ「……鎖が、拳に負けただと。」','オビ「拳は、縛るためじゃない。守るためにあるんだ。」','切れた鎖が床に落ちた。エル・カデナは黙ってマスクのひもをゆるめ、オビに手を差し出した。','村に帰ったオビを、太鼓の音が迎えた。子どもたちが、片腕に布を巻いてまねをしている。\n〜 オビ編 おわり 〜'],
+ 19:['ヤック「……見事。呪いにおびえず、獣の心を最後まで保った。」','ラヴィ「獣はこわいものじゃない。ぼくの中にいる、なかまなんだ。」','守護像は静かに目を閉じ、ふたたび石の姿にもどった。寺院の庭に、雨上がりの光が差しこむ。','ラヴィの道場には、新しい弟子たちが集まった。「まずは猫の構えから」――ラヴィは笑って言った。\n〜 ラヴィ編 おわり 〜'],
+ 20:['ハヌル「……私の風の中で、一度も足が浮かなかったね。」','エイラ「氷の上で転ばないこつは、まっすぐ立つことだから。」','ハヌルは扇をたたみ、うれしそうにうなずいた。「メイにも、あんたの立ち方を見せてやりたいよ」','氷河の入り江に帰ったエイラの空に、いつもより明るいオーロラがかかっていた。\n〜 エイラ編 おわり 〜'],
+ 21:['ゲンサイ「……わしの影を、逆にとらえるとは。」','ダマル「虎は、自分の影から逃げない。いっしょに跳ぶんだ。」','黒い影がほどけ、村の影たちはもとの場所にもどっていった。','棚田の村に、ふたたび静かな夜が来た。月明かりの下で、ダマルの影だけが楽しそうに踊っていた。\n〜 ダマル編 おわり 〜'],
+ 22:['テムル「……矢の雨の中を、最後まで跳びきったか。」','リン「矢より速く跳べば、当たらないもん！」','テムルは弓を下ろし、空を見上げた。「鷹より身軽な者に、初めて会ったな」','灯籠の川に、今夜も明かりが流れる。リンの胸には、テムルの矢羽が一枚、お守りとしてさしてあった。\n〜 リン編 おわり 〜'],
+ 23:['サハル「……沈まぬ足。五十年ぶりに見たよ。」','ハミド「回る者は、一か所にとどまらん。だから砂も、つかまえられんのだ。」','砂のうずが静まり、沈んでいた遺跡の門が姿を現した。','円形道場に帰ったハミドは、今日も回る。その足元には、遺跡から持ち帰った砂時計がひとつ置かれていた。\n〜 ハミド編 おわり 〜']});
+Object.assign(TALK,{'16-0':['ノア「静かな目をしてるな。波を待つ人の目だ。」','カイ「待つことも、修行のうちだ。」'],
+ '17-3':['イネス「ボクサーさん、足もとがお留守よ。」','ザラ「言ったね、蹴り屋さん。その足ごと打ち抜いてあげる。」'],
+ '18-2':['オビ「覆面の兄弟、拳だけで勝負しないか。」','ブルーノ「おっと、ルチャは投げも空も使うんだぜ！」'],
+ '19-4':['ラヴィ「同じ寺の匂いがする。礼をつくして戦おう。」','チャイ「はい。獣の構え、楽しみにしています。」'],
+ '20-6':['エイラ「あなたも組み合いが得意なんでしょ？」','バトゥ「草原の投げと氷の投げ、どちらが上か比べよう。」'],
+ '21-7':['ダマル「ゆれる動き……虎も、ゆれながら近づくんだ。」','チアゴ「いいね！ 虎とジンガ、どっちが低く踊れるかな！」'],
+ '22-1':['リン「あなたの蹴りも空を飛ぶんだね！」','メイ「どっちが高く跳べるか、勝負だよ！」'],
+ '23-5':['ハミド「力自慢か。丸太とわしの回転、どちらが重いかな。」','ダンカン「ハッハ！ 回って目を回すなよ、おやじさん！」']});
+const talkOf=(a,b)=>CH[b]&&CH[b].boss&&BOSS_OF(a)===b&&BTALK[a]?BTALK[a]:TALK[a+'-'+b]||[PRE[a]||'',PRE[b]||''];
 let UNL=[];try{UNL=JSON.parse(localStorage.getItem('senpu.unlock')||'[]').filter(i=>CH[i]&&CH[i].boss)}catch(e){}
 const OPEN=i=>!!CH[i]&&(!CH[i].boss||UNL.includes(i));
-const BOSS_OF=ci=>CH.findIndex(c=>c.boss&&c.of===ci);
-const STG=['夕焼けの港','夜市の路地','ルチャ闘技場','砂漠の遺跡','水上マーケット','ハイランドの古城','モンゴルの大草原','サルバドールの石畳','鬼門山の荒れ寺','天空の岩山','風の楼閣','地下の鎖闘技場','砂に沈む遺跡','黄金寺院の夜','霧の湖の古城','夜のカーニバル'];
-const BGC=['#8a6a3a','#5a3d8f','#1fae63','#0f7c80','#2456d6','#2e6b3a','#3a86ff','#e8a317','#4a1f6b','#9a4a24','#2f6f8f','#3a1a1a','#c0702a','#1b2350','#5d7480','#3a1660'];
+const BOSS_OF=ci=>CH[ci]&&CH[ci].rb?CH.findIndex(c=>c.n===CH[ci].rb):CH.findIndex(c=>c.boss&&c.of===ci);
+const STG=['夕焼けの港','夜市の路地','ルチャ闘技場','砂漠の遺跡','水上マーケット','ハイランドの古城','モンゴルの大草原','サルバドールの石畳','鬼門山の荒れ寺','天空の岩山','風の楼閣','地下の鎖闘技場','砂に沈む遺跡','黄金寺院の夜','霧の湖の古城','夜のカーニバル','夕暮れのビーチ','夜の河岸通り','夕陽のサバンナ広場','雨上がりの寺院','オーロラの入り江','火山と棚田の村','灯籠の川','青いタイルの円形道場'];
+const BGC=['#8a6a3a','#5a3d8f','#1fae63','#0f7c80','#2456d6','#2e6b3a','#3a86ff','#e8a317','#4a1f6b','#9a4a24','#2f6f8f','#3a1a1a','#c0702a','#1b2350','#5d7480','#3a1660','#e07a3a','#1d3557','#c0603a','#5a8a6a','#2a5a8a','#6aa84f','#4a2a6a','#0f7c80'];
 const PO={
  idle:{ln:.08,ba:[.5,2.6],fa:[.9,2.5],bl:[-.4,-.15],fl:[.45,.05]},
  meiIdle:{ln:-.05,ba:[.3,1.6],fa:[.7,2.2],bl:[-.35,-.15],fl:[.35,.1]},
@@ -320,6 +421,8 @@ function drawF(ctx,x,y,c,dir,P,o){
  if(C.band)seg(limb(eb,P.ba[1],6,dir),limb(eb,P.ba[1],8,dir),5.5,D(C.band));dot(hb,fr,D(C.fist));
  seg(h0,L(kb),7,D(th));seg(L(kb),L(fb),6,D(shn));seg(L(fb),[L(fb)[0]+4*dir,L(fb)[1]],4,D(ft));
  if(c.hair==='pony')seg(hp(-5,-4),hp(-12,4+sw*2),4,cl(C.hair));
+ if(c.hair==='long'){seg(hp(-5,-5),hp(-9,12+sw*1.5),6,cl(C.hair));seg(hp(-2,-7),hp(-6,10+sw),4,cl(C.hair))}
+ if(c.hair==='twin'){seg(hp(-5,-6),hp(-13,3+sw*2),3.4,cl(C.hair));seg(hp(-3,-7),hp(-9,8+sw*1.5),3.4,cl(C.hair))}
  if(c.mongkol)seg(hp(-6,-3),hp(-12,2+sw*2),1.8,cl('#d62828'));
  seg(h0,nk,12,cl(C.gi));
  if(c.zodog){const pt=(al,fw)=>[h0[0]+sn*al+cs*dir*fw,h0[1]-cs*al+sn*dir*fw];seg(pt(7,3.6),pt(23,3),4.6,cl('skin'))}
@@ -333,7 +436,8 @@ function drawF(ctx,x,y,c,dir,P,o){
  if(c.hair==='locs'){seg(hp(-4,-6),hp(-11,5+sw*1.5),2.6,cl(C.hair));seg(hp(-6,-2),hp(-11,9+sw),2.4,cl(C.hair));seg(hp(-1,-7),hp(-7,7+sw*2),2.4,cl(C.hair))}
  dot(hd,7,cl(c.hair==='mask'?C.hair:'skin'));
  if(c.hair==='spiky')poly([hp(7,-3),hp(6,-7),hp(3,-12),hp(0,-8),hp(-4,-12),hp(-5,-7),hp(-11,-8),hp(-7,-2),hp(-8,3),hp(-3,1),hp(-1,-3),hp(4,-4)],cl(C.hair));
- if(c.hair==='pony'||c.hair==='bun'||c.hair==='short'||c.hair==='locs')poly([hp(7,-2),hp(5,-7),hp(0,-8.5),hp(-6,-6),hp(-8,0),hp(-6,4),hp(-3,1),hp(-1,-4),hp(5,-4)],cl(C.hair));
+ if(c.hair==='pony'||c.hair==='bun'||c.hair==='short'||c.hair==='locs'||c.hair==='long'||c.hair==='twin')poly([hp(7,-2),hp(5,-7),hp(0,-8.5),hp(-6,-6),hp(-8,0),hp(-6,4),hp(-3,1),hp(-1,-4),hp(5,-4)],cl(C.hair));
+ if(C.hb||c.hb){const hb=C.hb||c.hb;seg(hp(7,-4.5),hp(-7,-4.5),2.2,cl(hb));seg(hp(-7,-4),hp(-12,-1+sw*1.5),1.6,cl(hb))}
  if((c.malgai&&o.cer)||c.hat){poly([hp(8,-4),hp(-8,-4),hp(-5,-9),hp(0,-17),hp(5,-9)],cl(c.hatc||'#1d4fb0'));seg(hp(-8,-4),hp(8,-4),2.4,cl('#ffd23f'));dot(hp(0,-17),2,cl('#c1121f'))}
  if(c.beard)poly([hp(6,1),hp(7,5),hp(3,9),hp(-3,8),hp(-4,3),hp(1,3)],cl(C.hair));
  seg(sh,ef,5,cl(armc));seg(ef,hf,4.5,cl('skin'));
@@ -437,7 +541,75 @@ function paint(i){
   for(let k=0;k<60;k++)rect(R()<.5?'#5f8f38':'#9ccb62',RX(),150+R()*52,2,1);
   for(let k=0;k<12;k++)rect(['#ffd23f','#f4f1e8','#c79bd8'][k%3],RX(),168+R()*34,2,2);
   floor('#9bbf5a','#8fb350','rgba(60,90,30,.3)');rect('#6a8f3a',0,FL-2,W,3);
- }else{
+ }else if(i===16){
+  x.fillStyle=lg(0,160,['#3d2c6b','#c95b7a','#ff9a5a','#ffd38a']);x.fillRect(-SX,0,SW,160);
+  circ('rgba(255,220,150,.35)',250,138,44);circ('#ffe3a0',250,138,28);
+  poly('#4a3a6a',[[0,150],[60,120],[110,138],[0,150]]);poly('#3a2e58',[[380,150],[430,104],[480,128],[480,150]]);
+  rect('#2a6f9a',0,148,W,40);for(let y=150;y<186;y+=4)rect('rgba(255,210,150,'+(.5-(y-150)/80).toFixed(2)+')',200+R()*40,y,30+R()*50,1);
+  for(let k=0;k<6;k++)rect('rgba(255,255,255,.55)',RX(),160+R()*24,24+R()*30,2);
+  const palm=(px,py,hh)=>{x.strokeStyle='#2a1a2a';x.lineWidth=4;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+8,py-hh/2,px+4,py-hh);x.stroke();for(let a=0;a<6;a++){x.lineWidth=3;x.beginPath();x.moveTo(px+4,py-hh);x.quadraticCurveTo(px+4+Math.cos(a*1.05)*18,py-hh-12,px+4+Math.cos(a*1.05)*30,py-hh+6+Math.abs(Math.sin(a))*4);x.stroke()}};
+  palm(40,190,90);palm(440,190,80);
+  for(const[bx,c1]of[[110,'#e76f51'],[128,'#2a9d8f'],[352,'#f6d04d']]){x.fillStyle=c1;x.beginPath();x.ellipse(bx,168,4,20,0,0,7);x.fill()}
+  floor('#e9c98f','#dfbd80','rgba(150,110,60,.3)');rect('#c9a46a',0,FL-2,W,3);
+ }else if(i===17){
+  x.fillStyle=lg(0,170,['#0b1330','#1d2f5a','#3a4f7a']);x.fillRect(-SX,0,SW,170);
+  for(let k=0;k<40;k++)rect('rgba(255,255,255,'+(.3+R()*.5).toFixed(2)+')',RX(),R()*70,1,1);circ('#f4f1d0',80,40,14);circ('#0b1330',86,36,12);
+  for(let hx=-SX;hx<W+SX;){const w=40+R()*30,h=60+R()*50;rect('#16213e',hx,150-h,w,h);poly('#121a33',[[hx-2,150-h],[hx+w+2,150-h],[hx+w-6,140-h],[hx+6,140-h]]);for(let a=hx+5;a<hx+w-6;a+=10)for(let b=156-h;b<140;b+=14)if(R()<.5)rect('#ffd27a',a,b,4,6);hx+=w+3}
+  rect('#1a2a48',0,150,W,40);
+  x.fillStyle='#2a3352';for(let k=0;k<3;k++){const ax=60+k*150;x.beginPath();x.arc(ax,176,44,Math.PI,0);x.lineTo(ax+44,186);x.lineTo(ax+60,186);x.arc(ax+0,176,60,0,Math.PI,true);x.fill()}
+  rect('#2a3352',0,128,W,8);for(let y=152;y<FL;y+=4)rect('rgba(255,220,140,.25)',RX(),y,20,1);
+  for(const lx of[30,250,450]){rect('#111',lx,120,3,66);circ('rgba(255,220,140,.3)',lx+1,118,12);circ('#ffe7a8',lx+1,118,5)}
+  floor('#5a5f72','#505566','rgba(20,20,35,.45)');rect('#3a3f52',0,FL-2,W,3);
+ }else if(i===18){
+  x.fillStyle=lg(0,170,['#6a2c3a','#d0603a','#ffb050','#ffe0a0']);x.fillRect(-SX,0,SW,170);
+  circ('rgba(255,230,160,.4)',240,120,54);circ('#fff0b0',240,120,34);
+  poly('#8a4a2a',[[0,160],[120,146],[260,158],[400,144],[480,152],[480,190],[0,190]]);
+  const bao=(bx,s)=>{rect('#3a2214',bx-6*s,150-50*s,12*s,50*s);for(let a=-2;a<=2;a++){x.strokeStyle='#3a2214';x.lineWidth=3*s;x.beginPath();x.moveTo(bx,150-48*s);x.lineTo(bx+a*12*s,150-66*s);x.stroke();circ('#4a5a2a',bx+a*12*s,150-68*s,6*s)}};
+  bao(70,1.1);bao(400,.9);bao(-30,.8);
+  for(let k=0;k<5;k++){const dx=150+k*40;rect('#7a3a1a',dx,168,18,18);rect('#e9c46a',dx,168,18,3);rect('#e9c46a',dx,182,18,2)}
+  for(let k=0;k<30;k++)rect(['#e76f51','#2a9d8f','#e9c46a'][k%3],RX(),186+R()*8,2,2);
+  floor('#c9965a','#bb8a50','rgba(100,60,30,.35)');rect('#8a5a30',0,FL-2,W,3);
+ }else if(i===19){
+  x.fillStyle=lg(0,170,['#7fa8a0','#bfd8c8','#eef2dc']);x.fillRect(-SX,0,SW,170);
+  for(let k=0;k<6;k++)rect('rgba(255,255,255,.5)',RX(),18+R()*50,50+R()*60,5);
+  const tow=(tx,s)=>{for(let k=0;k<6;k++){const w=(40-k*5)*s,h=12*s;rect(k%2?'#b06a3a':'#c27a44',tx-w/2,150-60*s-k*h+12*s*0,w,h)}poly('#9a5a30',[[tx-8*s,150-60*s-60*s],[tx,150-60*s-80*s],[tx+8*s,150-60*s-60*s]]);rect('#c27a44',tx-22*s,150-60*s,44*s,60*s);rect('#3a2214',tx-6*s,150-26*s,12*s,26*s)};
+  tow(330,1);tow(420,.7);tow(60,.8);
+  for(let k=0;k<16;k++)circ(['#2f7d3a','#3a8f45','#4fa055'][k%3],130+k*12+R()*6,150-R()*14,10+R()*8);
+  rect('#5a8a6a',0,150,W,40);for(let k=0;k<10;k++)circ('rgba(255,255,255,.25)',RX(),160+R()*26,2+R()*3);
+  for(let k=0;k<8;k++){x.fillStyle=k%2?'#f4a261':'#e76f51';x.beginPath();x.arc(RX(),184,4,0,7);x.fill()}
+  floor('#9a8a6a','#8e7e60','rgba(60,50,30,.35)');rect('#6a5a40',0,FL-2,W,3);
+ }else if(i===20){
+  x.fillStyle=lg(0,170,['#050a1e','#0e1f3e','#1f3f5e']);x.fillRect(-SX,0,SW,170);
+  for(let k=0;k<50;k++)rect('rgba(255,255,255,'+(.3+R()*.6).toFixed(2)+')',RX(),R()*110,1,1);
+  for(let b=0;b<3;b++){x.strokeStyle=['rgba(80,255,170,.35)','rgba(120,200,255,.25)','rgba(200,120,255,.2)'][b];x.lineWidth=10-b*2;x.beginPath();for(let k=-SX;k<=W+SX;k+=12){const yy=40+b*14+Math.sin(k*.02+b)*14;k===-SX?x.moveTo(k,yy):x.lineTo(k,yy)}x.stroke()}
+  poly('#d8e4ee',[[0,150],[70,96],[120,126],[190,84],[250,130],[330,90],[400,122],[480,100],[480,150]]);
+  poly('#a8bccd',[[70,96],[90,118],[60,124]]);poly('#a8bccd',[[190,84],[214,118],[176,122]]);poly('#a8bccd',[[330,90],[352,120],[318,122]]);
+  rect('#2a4a6a',0,150,W,40);for(let k=0;k<6;k++){const ix=RX();poly('#eaf4fa',[[ix,186],[ix+10,170],[ix+26,168],[ix+34,186]])}
+  floor('#bcd4e2','#b0c8d8','rgba(60,90,120,.35)');rect('#8aa8c0',0,FL-2,W,3);
+ }else if(i===21){
+  x.fillStyle=lg(0,170,['#e8a070','#f6c890','#fff0c0']);x.fillRect(-SX,0,SW,170);
+  poly('#6a5a6a',[[260,150],[330,50],[346,48],[420,150]]);poly('#4a3a4a',[[326,56],[338,40],[350,56]]);
+  for(let k=0;k<3;k++){x.fillStyle='rgba(200,190,200,'+(.5-k*.12)+')';x.beginPath();x.ellipse(340+k*14,36-k*12,10+k*6,6+k*3,0,0,7);x.fill()}
+  for(let r=0;r<6;r++){const y=120+r*12;x.fillStyle=r%2?'#6aa84f':'#7cbb5a';x.beginPath();x.moveTo(-SX,y+6);for(let k=-SX;k<=W+SX;k+=20)x.lineTo(k,y+Math.sin(k*.03+r)*4);x.lineTo(W+SX,y+14);x.lineTo(-SX,y+14);x.fill();rect('rgba(160,220,255,.35)',0,y+10,W,2)}
+  for(const hx of[40,150]){rect('#7a4a2a',hx,140,30,22);poly('#4a2a1a',[[hx-8,142],[hx+15,120],[hx+38,142]])}
+  floor('#8a6a4a','#7e6040','rgba(50,30,15,.35)');rect('#5a3a20',0,FL-2,W,3);
+ }else if(i===22){
+  x.fillStyle=lg(0,170,['#1a1040','#4a2a6a','#c0607a']);x.fillRect(-SX,0,SW,170);
+  for(let k=0;k<30;k++)rect('rgba(255,255,255,.6)',RX(),R()*70,1,1);
+  for(let hx=-SX;hx<W+SX;){const w=36+R()*24,h=40+R()*40;rect('#2a1a3a',hx,150-h,w,h);poly('#3a2246',[[hx-6,150-h],[hx+w/2,138-h],[hx+w+6,150-h]]);for(let a=hx+6;a<hx+w-6;a+=12)if(R()<.6)rect('#ffb050',a,160-h,5,7);hx+=w+4}
+  rect('#1a2a5a',0,150,W,40);
+  for(let k=0;k<14;k++){const lx=RX(),ly=154+R()*30;circ('rgba(255,160,80,.3)',lx,ly,6);rect(['#ff5a5a','#ffb050','#ffe080'][k%3],lx-3,ly-3,6,5)}
+  for(const bx of[90,360]){poly('#3a2216',[[bx-30,176],[bx+30,176],[bx+22,184],[bx-22,184]]);rect('#5a3a26',bx-2,150,3,26);poly('#e9d8b0',[[bx+1,152],[bx+18,170],[bx+1,170]])}
+  for(let k=0;k<9;k++){const lx=20+k*55;rect('#3a2a2a',lx,0,1,26+(k%3)*8);circ(['#e63946','#ffb050'][k%2],lx,30+(k%3)*8,6)}
+  floor('#7a6a5a','#6e5e50','rgba(30,20,20,.4)');rect('#4a3a30',0,FL-2,W,3);
+ }else if(i===23){
+  x.fillStyle=lg(0,200,['#0f3a4a','#145a6a','#1f6f7f']);x.fillRect(-SX,0,SW,200);
+  for(let r=0;r<4;r++)for(let k=-SX;k<W+SX;k+=16){const y=20+r*16;rect((k/16+r)%2?'#2a8a9a':'#e0b040',k,y,14,14);rect('#0f3a4a',k+5,y+5,4,4)}
+  for(let k=0;k<5;k++){const ax=20+k*100;x.fillStyle='#0b2a36';x.beginPath();x.arc(ax+30,120,28,Math.PI,0);x.fillRect(ax+2,120,56,66);x.fill();x.fillStyle='#e0b040';x.fillRect(ax+28,96,4,6)}
+  rect('#6a3a1a',0,180,W,8);for(let k=0;k<8;k++){const cx2=30+k*60;rect('#8a5a2a',cx2,150,6,30);circ('#8a5a2a',cx2+3,148,6)}
+  floor('#b08a5a','#a47e50','rgba(60,40,20,.35)');rect('#7a5a30',0,FL-2,W,3);
+  x.strokeStyle='rgba(224,176,64,.5)';x.lineWidth=2;x.beginPath();x.ellipse(240,238,140,20,0,0,7);x.stroke();
+ }else if(i===7){
   x.fillStyle=lg(0,120,['#2f8ad8','#7ec4ee','#c6ebf8']);x.fillRect(-SX,0,SW,130);
   rect('#2c6fb5',196,40,88,146);rect('#f2efe4',200,44,80,142);for(const tx of[196,262]){rect('#f2efe4',tx,18,22,40);poly('#2c6fb5',[[tx-2,20],[tx+11,6],[tx+24,20]]);rect('#3a2a1a',tx+8,30,6,10)}
   rect('#3a2a1a',236,4,2,14);rect('#3a2a1a',232,8,10,2);rect('#6b3a1c',228,140,24,46);poly('#f2efe4',[[220,44],[240,30],[260,44]]);rect('#2c6fb5',232,70,16,20);
@@ -673,6 +845,22 @@ const SONGS={
   'A4 - - - C5 - E5 - D5 - - - C5 - B4 -','A4 - - - G4 - A4 - B4 - - - . . . .','E5 - - - D5 - C5 - D5 - E5 - G5 - - -','E5 - D5 - C5 - B4 - A4 - - - . . . .']},
  st15:{bpm:156,li:'sq',bass:'oct',roots:['G2','G2','C2','D2'],dr:['k..k..k.k..k..k.','....s..s....s.s.'],lead:[
   'G5 - B5 - D6 - B5 - C6 - A5 - B5 - G5 -','A5 - - - D5 - - - G5 - - - . . . .','D6 - E6 - D6 - B5 - C6 - B5 - A5 - G5 -','A5 - B5 - A5 - E5 - G5 - - - . . . .']},
+ st16:{bpm:120,li:'xy',bass:'oom',roots:['F2','Bb2','C3','F2'],dr:['k..s..k.k..s....','h.h.h.h.h.h.h.h.'],lead:[
+  'A4 - C5 - F5 - - - E5 - C5 - A4 - - -','Bb4 - D5 - F5 - - - G5 - F5 - D5 - - -','C5 - E5 - G5 - - - A5 - G5 - E5 - C5 -','F5 - - - E5 - C5 - F5 - - - . . . .']},
+ st17:{bpm:136,li:'pl',bass:'pulse',roots:['D2','G2','A2','D2'],dr:['k...s...k.k.s...','h.hhh.hhh.hhh.hh'],lead:[
+  'D5 - F5 - A5 - - - G5 F5 E5 - D5 - - -','G4 - Bb4 - D5 - - - C5 Bb4 A4 - G4 - - -','A4 - C#5 - E5 - G5 - F5 - E5 - D5 - C#5 -','D5 - - - A4 - - - D5 - - - . . . .']},
+ st18:{bpm:126,li:'br',bass:'funk',roots:['E2','E2','A2','B2'],dr:['k..t..k.t.k..t..','c.c..c.c.c..c.c.'],lead:[
+  'E5 - G5 - A5 - - - B5 - A5 - G5 - E5 -','E5 - D5 - B4 - - - D5 - E5 - - - . .','A4 - C5 - E5 - - - G5 - E5 - C5 - A4 -','B4 - D5 - F#5 - - - E5 - - - . . . .']},
+ st19:{bpm:116,li:'oud',drone:['D2','A2'],dr:['d..e..d.d.e.e...','....h.......h...'],lead:[
+  'D5 - Eb5 - F#5 - G5 - A5 - - - G5 F#5 Eb5 -','D5 - - - C5 - Bb4 - A4 - - - G4 - A4 -','Bb4 - A4 - G4 - F#4 - G4 - A4 - Bb4 - C5 -','D5 - - - - - . . A4 - - - D5 - . .']},
+ st20:{bpm:108,li:'bow',drone:['E2','B2'],dr:['k.......k.k.....','....s.......s...'],lead:[
+  'E5 - - - G5 - F#5 - E5 - - - B4 - - -','C5 - - - D5 - E5 - D5 - - - A4 - - -','E5 - G5 - B5 - - - A5 - G5 - F#5 - - -','E5 - - - - - . . B4 - - - E5 - . .']},
+ st21:{bpm:122,li:'xy',bass:'oct',roots:['C3','C3','Bb2','G2'],dr:['c..c..c.c..c..c.','k...t...k...t...'],lead:[
+  'C5 D5 E5 G5 - - E5 D5 C5 - - - G4 - - -','C5 D5 E5 G5 - - A5 G5 E5 - - - - - - -','D5 - C5 - Bb4 - - - C5 - D5 - - - . .','G4 - C5 - D5 - E5 - C5 - - - . . . .']},
+ st22:{bpm:130,li:'pipe',bass:'oct',roots:['A2','F2','G2','A2'],dr:['k..k..k.k..k..k.','..h...h...h...h.'],lead:[
+  'A4 - C5 - D5 - E5 - G5 - E5 - D5 - C5 -','D5 - - - C5 - A4 - G4 - A4 - - - - -','A4 - C5 - D5 - E5 - G5 - A5 - G5 - E5 -','D5 - E5 - C5 - - - A4 - - - . . . .']},
+ st23:{bpm:112,li:'oud',bass:'dum',roots:['C2','C2','Bb1','C2'],dr:['d..e..d.d..e.e..','h...h...h...h...'],lead:[
+  'C5 - Db5 - E5 - F5 - G5 - - - F5 E5 Db5 -','C5 - - - Bb4 - Ab4 - G4 - - - Ab4 - Bb4 -','C5 - Db5 - E5 - F5 - G5 - Ab5 - G5 F5 E5 -','F5 - E5 - Db5 - - - C5 - - - . . . .']},
  win:{bpm:150,li:'sq',once:1,lead:['G4 C5 E5 G5 - - E5 G5 - - - - - - - - . . . .'],harm:['E4 G4 C5 E5 - - C5 E5 - - - - - - - - . . . .'],hi:'sq'},
  lose:{bpm:96,li:'sq',once:1,lead:['C5 - B4 - Bb4 - A4 - - - Ab4 - - - G4 - - - - - - - . . . .']},
  champ:{bpm:132,li:'br',once:1,dr:['k...k...k...k.kk'],lead:['C5 - C5 C5 G5 - - - E5 - G5 - C6 - - -','A5 - - - B5 - - - C6 - - - - - - -','. . . .'],harm:['G4 - G4 G4 E5 - - - C5 - E5 - G5 - - -','F5 - - - G5 - - - E5 - - - - - - -','. . . .'],hi:'br'}
@@ -713,7 +901,15 @@ const ALT=[
  [{gi:'#2a2a3a',gi2:'#c0c0c8',pants:'#2a2a3a',belt:'#e0b040'}],
  [{gi:'#4a4a58',gi2:'#e0b040',pants:'#1a1a1a',feet:'#4a4a58'}],
  [{gi:'#2a5a4a',shin:'#2a5a4a',fist:'#2a5a4a',kilt:'#1d3f8a'}],
- [{gi:'#7a1020',gi2:'#f4f1e8',pants:'#7a1020',belt:'#f4f1e8',feet:'#f4f1e8'}]];
+ [{gi:'#7a1020',gi2:'#f4f1e8',pants:'#7a1020',belt:'#f4f1e8',feet:'#f4f1e8'}],
+ [{gi:'#e76f51',pants:'#7a2a1a',hb:'#2a9d8f'},{gi:'#1a1a2a',pants:'#3a3a5a',belt:'#ffffff'},{gi:'#f4f1e8',pants:'#2a6fb0',belt:'#2a6fb0'}],
+ [{gi:'#f4f1e8',gi2:'#1d3557',pants:'#f4f1e8',belt:'#1d3557'},{gi:'#2a2a2a',gi2:'#ffd23f',pants:'#2a2a2a',belt:'#ffd23f'},{gi:'#7a1f4a',gi2:'#f4f1e8',pants:'#7a1f4a',belt:'#f4f1e8'}],
+ [{pants:'#c1121f',belt:'#c1121f'},{pants:'#1fae63',belt:'#1fae63'},{pants:'#2a2a2a',belt:'#2a2a2a',band:'#e9c46a',fist:'#e9c46a'}],
+ [{pants:'#2a9d8f',gi2:'#264653',belt:'#264653'},{pants:'#f4f1e8',gi2:'#c1121f',belt:'#c1121f'},{pants:'#5a2a82',gi2:'#e0b040',belt:'#e0b040'}],
+ [{gi:'#b3202c',gi2:'#f4f1e8',pants:'#3a1a1a'},{gi:'#2a6f4a',gi2:'#e9c46a',pants:'#1a3a2a'},{gi:'#f4f1e8',gi2:'#457b9d',pants:'#457b9d'}],
+ [{gi:'#7a1020',gi2:'#e0b040',pants:'#7a1020',hb:'#f4f1e8'},{gi:'#1f5a8a',gi2:'#f4f1e8',pants:'#1f5a8a'},{gi:'#f4f1e8',gi2:'#2b2d42',pants:'#2b2d42',belt:'#2b2d42'}],
+ [{gi:'#c1121f',pants:'#c1121f',belt:'#ffd23f'},{gi:'#f4f1e8',pants:'#f4f1e8',belt:'#1f6fb2'},{gi:'#1a1a1a',pants:'#1a1a1a',belt:'#e63946'}],
+ [{pants:'#7a1020',thigh:'#7a1020',belt:'#7a1020'},{pants:'#2a2a3a',thigh:'#2a2a3a',belt:'#2a2a3a'},{pants:'#e0b040',thigh:'#e0b040',belt:'#2a6f4a'}]];
 const cvN=ci=>1+(ALT[ci]?ALT[ci].length:0),CVC={};
 function cOf(ci,v){if(!v||!ALT[ci]||!ALT[ci][v-1])return CH[ci];const k=ci+':'+v;return CVC[k]||(CVC[k]=Object.assign({},CH[ci],{col:Object.assign({},CH[ci].col,ALT[ci][v-1])}))}
 const swatch=(ci,v)=>{const C=cOf(ci,v).col,m=C.gi&&C.gi!=='skin'?C.gi:C.pants;return m==='skin'?C.skin:m};
@@ -1125,7 +1321,7 @@ function showEnding(b){const pages=ENDS[pick]||[];const fresh=!UNL.includes(b);u
   else{$('resT').textContent='CLEAR!';$('resS').textContent=(fresh?'ボス「'+CH[b].jp+'」が使えるようになった！':'ボス「'+CH[b].jp+'」はすでに使えます。')+'\n「れんしゅう」の中のフリー対戦と、通信対戦で選べます。';resBtns([['タイトルへ',()=>{storyPics(null);toTitle()}]])}
   show('res')};
  page()}
-function demo(){const a=Math.floor(Math.random()*NREG);const b=(a+1+Math.floor(Math.random()*(NREG-1)))%NREG;newMatch(a,b,true)}
+function demo(){const k=Math.floor(Math.random()*NREG),a=REGS[k],b=REGS[(k+1+Math.floor(Math.random()*(NREG-1)))%NREG];newMatch(a,b,true)}
 
 /* ---------- render ---------- */
 function txt(s,x,y,sz,col,al,font){g.font=sz+'px '+(font||'"Press Start 2P",monospace');g.textAlign=al||'center';g.textBaseline='top';g.lineJoin='round';g.lineWidth=Math.max(3,sz/3);g.strokeStyle='#120a18';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)}
@@ -1283,7 +1479,7 @@ function render(){
  g.setTransform(1,0,0,1,OX,0);g.save();g.translate(Math.round(sk),Math.round(sk*.6));
  const fk=M&&M.fT!=null&&M.ph==='ko'?fc-M.fT:999,fe=fk<170?(fk<24?fk/24:fk>130?Math.max(0,(170-fk)/40):1):0;
  if(fe>0){const e=fe*fe*(3-2*fe),z=1+.3*e,cx=Math.max(60,Math.min(W-60,M.fX)),cy=M.fY;g.translate(cx,cy);g.scale(z,z);g.translate(-cx,-cy)}
- const st=M?M.stage:0;BG[st]=BG[st]||(st===8?paintBoss():st===9?paintSky():st===10?paintWind():st>10?paintB(st):paint(st));g.drawImage(BG[st],-SX,0);stageFx(st,fc);
+ const st=M?M.stage:0;BG[st]=BG[st]||(!CH[st].boss?paint(st):st===8?paintBoss():st===9?paintSky():st===10?paintWind():paintB(st));g.drawImage(BG[st],-SX,0);stageFx(st,fc);
  if(M){
   if(freeze>0){g.fillStyle='rgba(10,0,20,.6)';g.fillRect(-OX-10,-10,VW+20,H+20)}
   const A=M.A,B=M.B,top=(B.st==='atk'||B.st==='sp')?B:A;
@@ -1350,14 +1546,14 @@ function movesHTML(ci){const c=CH[ci],N=NOT[CFG.input],tab=mvTab==='tr'&&!c.trai
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.cvb');if(!b)return;e.stopPropagation();const v=+b.dataset.v;if(myCv(pick)===v)return;setCv(pick,v);ui();const k=[...cards.children].find(x=>+x.dataset.i===pick);if(k)portrait(k.querySelector('canvas'),pick,CH[pick].idle,0,BGC[pick]);detail()});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mtab');if(!t)return;e.stopPropagation();const box=t.closest('.mvs');if(!box||mvTab===t.dataset.t)return;mvTab=t.dataset.t;ui();box.outerHTML=movesHTML(+box.dataset.ci)});
 const cards=$('cards');
-CH.forEach((c,i)=>{const b=document.createElement('button');b.className='card'+(i===0?' on':'');b.dataset.i=i;
+CORD.forEach(i=>{const c=CH[i],b=document.createElement('button');b.className='card'+(i===0?' on':'');b.dataset.i=i;
  b.innerHTML=`<canvas width="84" height="84"></canvas><div class="nm">${c.n}</div><div class="sub">${c.from}</div>`;
  portrait(b.querySelector('canvas'),i,c.idle,0,BGC[i]);
  b.onclick=()=>{if(pick===i&&b.classList.contains('on')){ui();selGo();return}pick=i;ui();for(const k of cards.children)k.classList.toggle('on',k===b);detail()};
  cards.appendChild(b)});
 function detail(){const c=CH[pick],bar=(l,v)=>`<span>${l}</span><i><b style="width:${Math.round(v*100)}%"></b></i>`;
  $('det').innerHTML=`<div><div class="tg">${c.jp}　${c.tag}</div><div class="sub">${c.from}・${c.sty}</div><div class="st">${bar('パワー',Math.min(1,c.pow/1.3))}${bar('スピード',Math.min(1,c.spd/2.05))}${bar('体力',Math.min(1,c.hp/125))}</div>${selFor==='free2'?'':'<div class="cvs"><span>カラー</span>'+Array.from({length:cvN(pick)},(_,v)=>'<button class="cvb'+(myCv(pick)===v?' on':'')+'" data-v="'+v+'" style="background:'+swatch(pick,v)+'" aria-label="カラー'+(v+1)+'"></button>').join('')+'</div>'}</div>${movesHTML(pick)}`}
-function go2(){freeMode=false;const o=CH.map((_,k)=>k).filter(k=>k!==pick&&!CH[k].boss);for(let k=o.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[o[k],o[j]]=[o[j],o[k]]}ladder=o;const b=BOSS_OF(pick);if(b>=0)ladder.push(b);li=0;if(STORY[pick])showStory(STORY[pick],'STORY',pick,null,startVs);else startVs()}
+function go2(){freeMode=false;const o=CH.map((_,k)=>k).filter(k=>k!==pick&&!CH[k].boss);for(let k=o.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[o[k],o[j]]=[o[j],o[k]]}ladder=o.slice(0,7);const b=BOSS_OF(pick);if(b>=0)ladder.push(b);li=0;if(STORY[pick])showStory(STORY[pick],'STORY',pick,null,startVs);else startVs()}
 const ctlT=()=>coarse?'左半分をなぞって移動（上でジャンプ・下でしゃがみ・相手と逆向きでガード）／P パンチ・K キック・SP 必殺技・つかみ（P＋K）＝ガードを崩す投げ／ゲージMAXで「MAX」ボタン（または←＋SP）＝SP MAX技／技が当たったらすぐ次を押すとコンボ（P→K→SP）／K→Kで浮かせて↑で追いかけ、空中でP・K':'矢印キー/WASD：移動・ジャンプ・しゃがみ（後ろでガード）／ Z・J：パンチ　X・K：キック　C・L：必殺技　V・;：SP MAX技（←＋必殺技でも可）　B・H：つかみ（Z＋Xの同時押しでも可）　Esc：ポーズ／技が当たったらすぐ次を押すとコンボ（P→K→SP）／K→Kで浮かせて↑で追いかけ、空中でP・K';
 $('go').onclick=()=>{ui('ok');selFor=null;syncCards();$('selH').textContent='ファイターを選べ';$('selOk').textContent='このファイターで戦う';music('select');mode='select';detail();show('sel')};
 $('selBack').onclick=()=>{ui('back');music('title');selFor=null;mode='title';show('title')};
@@ -1456,8 +1652,8 @@ function selGo(){
  if(selFor==='free2'){const o=pick;pick=freeP;selFor=null;freeMode=true;ladder=[o];li=0;startVs();return}
  if(selFor)startPractice(selFor);else go2()}
 function syncCards(){for(const k of cards.children)k.classList.toggle('on',+k.dataset.i===pick)}
-function refreshLocks(){let n=0;for(const k of cards.children){const ok=OPEN(+k.dataset.i);k.hidden=!ok;if(ok)n++}cards.style.gridTemplateColumns='repeat('+(n>11?Math.ceil(n/2):n)+',minmax(0,1fr))';cards.classList.toggle('two',n>11);
- const nc=$('nChars');let m=0;for(const k of nc.children){const ok=OPEN(+k.dataset.i);k.hidden=!ok;if(ok)m++}nc.style.gridTemplateColumns='repeat('+(m>11?Math.ceil(m/2):m)+',minmax(0,1fr))';nc.classList.toggle('two',m>11)}
+function refreshLocks(){let n=0;for(const k of cards.children){const ok=OPEN(+k.dataset.i);k.hidden=!ok;if(ok)n++}const rw=n=>n>22?3:n>11?2:1;cards.style.gridTemplateColumns='repeat('+Math.ceil(n/rw(n))+',minmax(0,1fr))';cards.classList.toggle('two',n>11);cards.classList.toggle('three',n>22);
+ const nc=$('nChars');let m=0;for(const k of nc.children){const ok=OPEN(+k.dataset.i);k.hidden=!ok;if(ok)m++}nc.style.gridTemplateColumns='repeat('+Math.ceil(m/rw(m))+',minmax(0,1fr))';nc.classList.toggle('two',m>11);nc.classList.toggle('three',m>22)}
 $('toPrac').onclick=()=>{ui('ok');mode='prac';show('prac')};
 $('prTut').onclick=()=>{ui('ok');openPractice('tut')};
 $('prTrain').onclick=()=>{ui('ok');openPractice('train')};
@@ -1652,7 +1848,7 @@ function mmStop(paired){if(!MM.on&&!MM.links.length)return;MM.on=false;clearInte
 function openNet(){mode='net-lobby';show('net');music('select');$('nStart').hidden=true;$('nRank').hidden=true;$('nMe').hidden=!!NET.nr;$('nRoom').hidden=!NET.nr;
  if(NET.nr){renderNetRoom();return}
  setNetStat('接続を確認しています…');$('nName').value=myName();showStreak();getRoom().then(r=>{if(mode!=='net-lobby')return;setNetStat(r?'部屋を作るか、相手から聞いた合言葉を入れてください。':'ランダムマッチで連勝に挑戦するか、友だちと合言葉で対戦できます。');$('nStart').hidden=false;$('nRank').hidden=!!r;$('nMe').hidden=!!r})}
-CH.forEach((c,i)=>{const b=document.createElement('button');b.dataset.i=i;b.innerHTML='<canvas width="84" height="84"></canvas>'+c.n;portrait(b.querySelector('canvas'),i,c.idle,0,BGC[i]);b.onclick=()=>{if(NET.rdy)return;ui();NET.ci=i;pick=i;NET.nr&&NET.nr.presence({ci:i,cv:myCv(i)}).catch(()=>{});renderNetRoom()};$('nChars').appendChild(b)});
+CORD.forEach(i=>{const c=CH[i],b=document.createElement('button');b.dataset.i=i;b.innerHTML='<canvas width="84" height="84"></canvas>'+c.n;portrait(b.querySelector('canvas'),i,c.idle,0,BGC[i]);b.onclick=()=>{if(NET.rdy)return;ui();NET.ci=i;pick=i;NET.nr&&NET.nr.presence({ci:i,cv:myCv(i)}).catch(()=>{});renderNetRoom()};$('nChars').appendChild(b)});
 [[2,'遅延 小'],[3,'遅延 中'],[5,'遅延 大']].forEach(([d,t])=>{const b=document.createElement('button');b.className='btn ghost';b.style.cssText='font-size:14px;min-height:40px;padding:4px 12px';b.dataset.d=d;b.textContent=t;b.onclick=()=>{ui();NET.delay=d;renderNetRoom()};$('nDelayRow').appendChild(b)});
 $('toNet').onclick=()=>{ui('ok');openNet()};
 $('nName').onchange=$('nName').onblur=()=>{const v=cleanName($('nName').value);$('nName').value=v;if(v!==myName()){LS('senpu.name',v);LS('senpu.streak',0)}showStreak()};
