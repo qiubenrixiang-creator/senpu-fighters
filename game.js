@@ -223,17 +223,17 @@ CH.push({n:'HAMID',rb:'ZAMAN',ja:{dK:{n:'巨岩落とし',ds:'体ごと落ちて
       x:{n:'千回転の嵐',ds:'回りながら突き進む。1回だけ攻撃を耐える',ty:'dash',st:6,dur:40,spd:2.8,dmg:4,iv:5,rg:34,band:BAND.sp,armor:1,rec:18,pose:'charkh2',spose:'clubUp',spin:1,club:1,fx:'dust',role:'mid'}}});
 /* ---------- fantasy bosses of the new fighters (v1.40.0〜): 24 VOLKA = Noa's boss (lava floor, heat), 25 AMADOU = Obi's boss (charge, shock) ---------- */
 CH.push({n:'VOLKA',jp:'ヴォルカ',from:'火の山の底',sty:'溶岩の大剣',tag:'溶岩の王',boss:1,of:16,lava:1,wpn:'sword',crack:'#ff7a1a',vp:70,spd:1.15,pow:1.22,hp:165,sc:1.32,hair:'spiky',aura:'255,110,30',eye:'#ffb000',idle:'dIdle',intro:'crossed',win:'roar',bob:.5,
-  trait:'溶岩の床：ときどき相手の足元に印が出て、約1秒後に床が溶岩になる。上に立っている間、体力が減る（ヴォルカは平気）／熱の段階：攻撃を当てる・ガードさせると熱がたまる（体力バーの下）。3段階になると約6秒、大剣のリーチが伸びて攻撃も強くなる',
+  trait:'溶岩の床：ときどき相手の足元に印が出て、約1秒後に床が溶岩になる。上に立っている間、体力が減る（ヴォルカは平気）／熱の段階：攻撃を当てる・ガードさせると熱がたまる（体力バーの下）。3段階になると約6秒、攻撃のリーチが伸びて威力も強くなる',
   q:'波など、溶岩の前では湯気にすぎぬ。',
   col:{gi:'#2a2228',gi2:'#ff7a1a',belt:'#ff7a1a',skin:'#56484c',hair:'#1a1416',pants:'#2a2228',arm:'gi',feet:'#1a1416',fist:'#56484c'},
   mv:{s:{n:'溶岩の斬撃',ds:'大剣で地面を斬り、床を走る炎を飛ばす（しゃがみガード）',ty:'proj',st:13,rec:20,spd:3.6,dmg:10,r:8,ground:1,kind:'lava',col:'255,120,30',role:'far',wind:'hamUp',pose:'hamDown'},
       f:{n:'噴火突進',ds:'炎をまとって突っこむ（攻撃を1回耐える）',ty:'dash',st:10,dur:20,spd:5,dmg:13,kd:1,single:1,armor:1,rg:24,rec:18,pose:'shoulder',spose:'hamUp',fx:'dust',role:'mid'},
       d:{n:'溶岩の柱',ds:'相手の足元から溶岩が噴き上がり、そこがしばらく溶岩の床になる',ty:'rain',st:12,rec:18,cnt:1,gap:0,delay:40,w:20,dmg:13,kd:1,zk:'lava',pool:1,role:'far',pose:'stomp'},
       x:{n:'大噴火',ds:'火山の岩が5か所に降りそそぐ。熱がすぐ3段階になる',ty:'rain',st:14,rec:24,cnt:5,gap:58,delay:50,step:8,w:18,dmg:15,kd:1,zk:'rock',heat:1,role:'far',pose:'roar'}}});
-CH.push({n:'AMADOU',jp:'アマドゥ',from:'雷雲の鍛冶場',sty:'雷の大槌',tag:'雷の鍛冶神',boss:1,of:18,thunder:1,wpn:'hammer',vp:60,spd:1.2,pow:1.2,hp:170,sc:1.34,hair:'spiky',beard:1,aura:'255,230,90',eye:'#fff07a',idle:'bIdle',intro:'gloves',win:'roar',bob:.5,
+CH.push({n:'AMADOU',jp:'アマドゥ',from:'雷雲の鍛冶場',sty:'雷の大槌',tag:'雷の鍛冶神',boss:1,of:18,thunder:1,bolth:1,wpn:'hammer',crack:'#ffe14a',vp:60,spd:1.2,pow:1.2,hp:170,sc:1.34,hair:'skin',aura:'255,230,90',eye:'#fff07a',idle:'bIdle',intro:'gloves',win:'roar',bob:.5,
   trait:'帯電：攻撃が当たる・ガードされるたびに、相手に電気がたまる（頭の上の稲妻、最大3つ）／感電：電気が2つ以上の相手がガードすると、しびれて動けなくなり少しダメージ。約5秒攻撃を受けなければ電気は消える',
   q:'鉄も、雷も、わしの槌で形を変える。',
-  col:{gi:'#3a4a6a',gi2:'#ffd23f',belt:'#ffd23f',skin:'#4a5a7a',hair:'#dfe6f0',pants:'#2a3450',arm:'skin',feet:'#2a3450',fist:'#e0b040',armband:'#e0b040'},
+  col:{gi:'#1a1e2e',gi2:'#ffe14a',belt:'#ffe14a',skin:'#262838',hair:'#ffe14a',pants:'#14161f',arm:'skin',feet:'#14161f',fist:'#e0b040',armband:'#e0b040'},
   mv:{s:{n:'雷槌ブーメラン',ds:'大槌を投げる。行きと帰りで2回当たる',ty:'proj',st:12,rec:16,spd:4.6,dmg:7,r:10,mh:2,kind:'hammer',col:'255,230,90',role:'far',wind:'hamUp',pose:'spear'},
       f:{n:'雷鳴突進',ds:'稲妻になって突き進む（攻撃を1回耐える）',ty:'dash',st:8,dur:18,spd:6,dmg:12,kd:1,single:1,armor:1,rg:22,rec:16,pose:'bullRush',spose:'hamUp',role:'mid'},
       d:{n:'落雷の槌',ds:'槌を地面にたたきつけ、相手を追う雷を落とす（よけるかガード）',ty:'rain',st:14,rec:18,cnt:1,gap:0,delay:30,trk:1,w:16,dmg:13,kd:1,zk:'bolt',role:'far',pose:'dSmash'},
@@ -248,7 +248,7 @@ CH.push({n:'LE VIDE',jp:'ル・ヴィド',from:'鐘の聖堂',sty:'細剣と小�
       d:{n:'受け流し突き',ds:'攻撃を盾で受け流し、細剣で突き返す',cp:'rockGuard',ty:'counter',st:3,dur:22,rec:16,dmg:15,role:'close'},
       x:{n:'鎧一斉攻撃',ds:'鎧のかけら5つが、相手を追って次々に飛んでいく',ty:'volley',st:12,rec:20,cnt:5,gap:10,dmg:7,r:9,spd:4.4,pk:'piece',role:'far',pose:'roar'}}});
 CH.push({n:'VIRANA',fem:1,jp:'ヴィラーナ',from:'壁画の神殿',sty:'六腕の舞',tag:'六本腕の舞の主',boss:1,of:19,six:1,vp:480,spd:1.6,pow:1.15,hp:150,sc:1.18,hair:'bun',aura:'255,210,90',eye:'#ffd23f',idle:'cIdle',intro:'waiKneel',win:'crossed',
-  trait:'三つの構え：↓＋SPで「剣→盾→弓」の順に構えを変える。構えでSP技と→＋SP技が変わる（体力バーの下に今の構え）／剣の構え：速く動き、近くで連続で斬る／盾の構え：動きはおそいが受けるダメージが少なく、飛び道具を自動で跳ね返す／弓の構え：遠くから矢を放つ',
+  trait:'三つの構え：↓＋SPで「剣→盾→弓」の順に構えを変える（武器はSP技の間だけ現れる）。構えでSP技と→＋SP技が変わる（体力バーの下に今の構え）／剣の構え：速く動き、近くで連続で斬る／盾の構え：動きはおそいが受けるダメージが少なく、飛び道具を自動で跳ね返す／弓の構え：遠くから矢を放つ',
   q:'剣も盾も弓も、すべては舞のため。',
   col:{gi:'#c0392b',gi2:'#ffd23f',belt:'#ffd23f',skin:'#5a8ad0',hair:'#1a1030',pants:'#ffd23f',arm:'skin',feet:'skin',fist:'skin',armband:'#ffd23f'},
   mv:{s:{n:'三剣連斬',ds:'剣の構え：3本の剣で連続で斬る／盾の構え：盾の突撃（攻撃を1回耐える）／弓の構え：上・中・下に3本の矢',ty:'dash',st:6,dur:24,spd:2.2,dmg:4,iv:6,rg:36,band:BAND.mid,rec:14,pose:'lion2',pseq:['lion2','peacock'],pst:6,role:'close'},
@@ -257,10 +257,10 @@ CH.push({n:'VIRANA',fem:1,jp:'ヴィラーナ',from:'壁画の神殿',sty:'六�
       x:{n:'六腕乱舞',ds:'六本の腕で四方から斬りつける連続攻撃',ty:'dash',st:6,dur:36,spd:2.4,dmg:4,iv:4,rg:34,band:BAND.sp,rec:16,pose:'lion2',pseq:['lion2','peacock','elephant','snake'],pst:3,fx:'claw',role:'mid'}},
   stn:[null,{s:{n:'盾の突撃',ds:'盾を前に突進（攻撃を1回耐える）',ty:'dash',st:8,dur:18,spd:4.2,dmg:11,single:1,armor:1,kd:1,rg:22,rec:16,pose:'shoulder',spose:'rockGuard',role:'mid'},f:{n:'盾返し',ds:'盾で飛び道具を跳ね返し、近くの相手を打つ',ty:'reflect',st:4,dur:22,rec:14,rg:96,dmg:9,role:'close'}},
    {s:{n:'三本矢',ds:'上・中・下に広がる3本の矢',ty:'proj',st:10,rec:16,spd:6,dmg:6,r:6,spread:1,kind:'arrow',col:'255,255,255',role:'far',pose:'punch'},f:{n:'追い矢の雨',ds:'相手を追う印に矢が降る',ty:'rain',st:10,rec:18,cnt:1,gap:0,delay:46,trk:1,w:16,dmg:12,role:'far',pose:'logup'}}]});
-CH.push({n:'FROSTOR',jp:'フロストル',from:'氷河の奥',sty:'つららの槍',tag:'氷の巨人',boss:1,of:20,icy:1,icewall:1,wpn:'spear',crack:'#e8f8ff',vp:60,spd:1.1,pow:1.2,hp:170,sc:1.36,hair:'spiky',beard:1,aura:'200,240,255',eye:'#9fe8ff',idle:'dIdle',intro:'crossed',win:'roar',bob:.5,
+CH.push({n:'FROSTOR',jp:'フロストル',from:'氷河の奥',sty:'つららの槍',tag:'氷の巨人',boss:1,of:20,icy:1,icewall:1,icecrown:1,wpn:'spear',crack:'#e8f8ff',vp:60,spd:1.1,pow:1.2,hp:170,sc:1.36,hair:'skin',aura:'200,240,255',eye:'#9fe8ff',idle:'dIdle',intro:'crossed',win:'roar',bob:.5,
   trait:'凍った床：フロストルと戦う間、相手の足元は氷。歩くのをやめても少しすべる／氷づけ：攻撃が3回当たると（頭の上の雪の結晶）、相手は少しの間こおって動けない',
   q:'すべての熱は、やがて氷になる。',
-  col:{gi:'#6aa8d8',gi2:'#e8f8ff',belt:'#2a5a8a',skin:'#bfe6ff',hair:'#e8f8ff',pants:'#2a5a8a',arm:'skin',feet:'#2a5a8a',fist:'skin'},
+  col:{gi:'#1f3a6a',gi2:'#e8f8ff',belt:'#e8f8ff',skin:'#7fb3d9',hair:'#e8f8ff',pants:'#16294a',arm:'skin',feet:'#e8f8ff',fist:'#e8f8ff'},
   mv:{s:{n:'つらら投げ',ds:'速いつららを投げる',ty:'proj',st:12,rec:16,spd:6.2,dmg:8,r:7,kind:'icicle',col:'200,240,255',role:'far',wind:'hamUp',pose:'spear'},
       f:{n:'氷すべり突進',ds:'氷の上をすべって長く突き進む（攻撃を1回耐える）',ty:'dash',st:8,dur:26,spd:5.4,dmg:12,kd:1,single:1,armor:1,rg:30,rec:16,pose:'spear',spose:'hamUp',role:'mid'},
       d:{n:'氷の壁',ds:'目の前に氷の壁。飛び道具を3回ふせぎ、相手は通れない（約5秒）',ty:'icewall',st:10,rec:14,role:'far',pose:'stomp'},
@@ -274,17 +274,17 @@ CH.push({n:'RATU GELAP',jp:'ラトゥ・ゲラップ',from:'仮面の森',sty:'�
       d:{n:'地からの根',ds:'相手の足元から3本の根が突き出る',ty:'rain',st:12,rec:18,cnt:3,gap:34,delay:30,step:6,w:14,dmg:9,zk:'root',role:'far',pose:'stomp'},
       x:{n:'三面の乱舞',ds:'怒り・笑い・涙の3つの仮面が飛び出し、相手を追って襲う',ty:'volley',st:12,rec:20,cnt:3,gap:14,dmg:11,r:11,spd:4,pk:'mask',role:'far',pose:'roar'}}});
 CH.push({n:'THUY LONG',fem:1,jp:'トゥイ・ロン',from:'龍の滝',sty:'大薙刀',tag:'龍に乗る水の姫',boss:1,of:22,dragon:1,wpn:'naginata',vp:620,spd:1.7,pow:1.12,hp:145,sc:1.08,hair:'long',hb:'#ffd23f',aura:'90,200,255',eye:'#5fd3ff',idle:'mIdle',intro:'bow',win:'bow',
-  trait:'水の龍：約8秒ごとに水の龍が画面を横切る（画面の端に矢印が出る）。低い龍はジャンプで、高い龍はしゃがんでよける。ガードはできない',
+  trait:'水の龍：SP技「龍呼び」で、うしろから水の龍が画面を横切る。使うたびに低い龍と高い龍が入れかわる（体力バーの下に次の龍）／よけ方：低い龍はジャンプ、高い龍はしゃがんでよける。ガードはできない。龍が画面にいる間は次の龍を呼べない',
   q:'龍の背の上から、失礼するわね。',
   col:{gi:'#eef6f2',gi2:'#1d8a8a',belt:'#1d8a8a',skin:'#f3d2b3',hair:'#0a1a2a',pants:'#1d6a8a',arm:'gi',feet:'#1d6a8a',fist:'skin'},
-  mv:{s:{n:'薙刀回し',ds:'大薙刀を回して前を何度も斬る',ty:'dash',st:6,dur:22,spd:1.2,dmg:3.6,iv:5,rg:50,band:BAND.mid,rec:14,pose:'spear',spin:1,role:'close'},
+  mv:{s:{n:'龍呼び',ds:'うしろから水の龍を呼ぶ。使うたびに低い龍（ジャンプでよける）と高い龍（しゃがんでよける）が入れかわる',ty:'summon',st:12,rec:18,dmg:11,role:'far',pose:'noaGather'},
       f:{n:'龍の頭突き',ds:'水の龍の頭が突き進む（攻撃を1回耐える）',ty:'dash',st:8,dur:20,spd:5.6,dmg:12,kd:1,single:1,armor:1,rg:28,rec:16,pose:'surf',spose:'noaGather',lift:10,fx:'water',role:'mid'},
       d:{n:'水の渦',ds:'ゆっくり進む渦。何度も当たり、相手を引き寄せる',ty:'proj',st:12,rec:18,spd:1.8,dmg:3,r:14,mh:5,kind:'whirl',col:'90,200,255',role:'far',pose:'punch'},
       x:{n:'龍の三連渡り',ds:'水の龍が低・高・低と3回横切る（ジャンプとしゃがみでよける）',ty:'dragons',st:12,rec:20,dmg:13,role:'far',pose:'roar'}}});
-CH.push({n:'ZAMAN',jp:'ザマーン',from:'止まった時計塔',sty:'三日月の双刀',tag:'時計仕掛けの魔人',boss:1,of:23,clock:1,wpn:'saber',vp:90,spd:1.4,pow:1.18,hp:160,sc:1.26,hair:'skin',hat:1,hatc:'#b8860b',aura:'255,210,120',eye:'#ffd23f',idle:'dIdle',intro:'crossed',win:'crossed',
+CH.push({n:'ZAMAN',jp:'ザマーン',from:'止まった時計塔',sty:'三日月の双刀',tag:'時計仕掛けの魔人',boss:1,of:23,clock:1,gearhead:1,wpn:'saber',vp:90,spd:1.4,pow:1.18,hp:160,sc:1.26,hair:'skin',aura:'255,210,120',eye:'#ffd23f',idle:'dIdle',intro:'crossed',win:'crossed',
   trait:'時の円：ときどき相手の足元に時計の円が出る。円の中では相手の動きが半分の速さになる（ザマーンは平気）／↓＋SPの円は、入った相手の時を少しの間止める',
   q:'お前の一秒は、わたしの歯車の中にある。',
-  col:{gi:'#b8860b',gi2:'#5a3a1a',belt:'#5a3a1a',skin:'#8a6a3a',hair:'#5a3a1a',pants:'#6a4a1a',arm:'gi',feet:'#5a3a1a',fist:'#d4a017'},
+  col:{gi:'#3a2a1a',gi2:'#d4a017',belt:'#d4a017',skin:'#c9a227',hair:'#5a3a1a',pants:'#2a1e12',arm:'skin',feet:'#5a3a1a',fist:'#c9a227'},
   mv:{s:{n:'回転斬り',ds:'三日月刀で回りながら斬る',ty:'dash',st:7,dur:24,spd:2.4,dmg:4,iv:6,rg:32,band:BAND.sp,rec:16,pose:'charkh',spin:1,role:'mid'},
       f:{n:'転がる歯車',ds:'地面を転がる大きな歯車（しゃがみガード）',ty:'proj',st:12,rec:18,spd:3.4,dmg:10,r:10,ground:1,kd:1,kind:'gear',col:'212,160,23',role:'far',pose:'hamDown',wind:'hamUp'},
       d:{n:'時止めの円',ds:'相手の足元に時計の円。入ると少しの間止まり、そのあともおそくなる',ty:'tclock',st:12,rec:16,stop:45,role:'far',pose:'logup'},
@@ -314,14 +314,14 @@ const NMS={
  SAHAR:{P:{n:'砂かけ',rt:'○○△',ds:'目つぶし。当たると相手ののけぞりが長い',d:4,rg:26,hs:20,fx:'sand',po:'sandToss'},K:{n:'砂嵐の回し蹴り',rt:'○○○',ds:'標準の中段蹴り',fx:'sand',po:'sKick'},cP:{n:'砂の手',rt:'○◎△',ds:'地面から砂の手が伸びる遠い下段',s:5,a:4,r:10,d:3,rg:54,h:'low',fx:'sandhand',po:'sHand'},cK:{n:'足払い',rt:'○○○',ds:'下段。当たるとダウン',po:'sSweep'}},
  YAK:{P:{n:'大張り手',rt:'△○◎',ds:'遅いが重い',s:7,a:4,r:14,d:9,rg:28,po:'ySlap'},K:{n:'踏みつけ蹴り',rt:'△○◎',ds:'重い中段蹴り',s:8,r:16,d:11,po:'yStompK'},cP:{n:'低い張り手',rt:'△○○',ds:'しゃがんで重く叩く',s:5,r:12,d:5,rg:26,po:'yLow'},cK:{n:'地響き踏み',rt:'△△◎',ds:'足元だけ届く重い下段。当たるとダウン',s:9,r:20,d:11,rg:22,fx:'quake',po:'stomp'}},
  MORAG:{P:{n:'水の手刀',rt:'○○○',ds:'標準の手刀',d:4.5,po:'mChop'},K:{n:'しぶき蹴り',rt:'○◎△',ds:'水しぶきが先まで届く',d:5,rg:44,fx:'splash',po:'mKick'},cP:{n:'低い突き',rt:'◎△△',ds:'すばやいが短い',s:2,r:6,d:3,rg:18,po:'mLow'},cK:{n:'波の払い',rt:'○○○',ds:'下段。当たるとダウン',fx:'splash',po:'mWave'}},
- VOLKA:{P:{n:'柄打ち',rt:'○○○',ds:'大剣の柄でなぐる',po:'chainFist'},K:{n:'大剣の薙ぎ',rt:'△◎◎',ds:'大剣で大きく斬る。遠くまで届く',s:8,r:16,d:10,rg:54,po:'clubThrust'},cP:{n:'低い突き',rt:'○○○',ds:'しゃがんで突く',po:'cLowFist'},cK:{n:'溶岩払い',rt:'△◎○',ds:'大剣で足元を払う下段。当たるとダウン',s:9,a:5,r:20,rg:50,po:'clubSweep'}},
- AMADOU:{P:{n:'鉄腕の拳',rt:'△○◎',ds:'金の腕の重い拳',s:5,r:11,d:8,po:'chainFist'},K:{n:'槌の振り上げ',rt:'△○◎',ds:'大槌を下からすくい上げる中段',s:8,r:16,d:10,rg:40,po:'uppercut'},cP:{n:'低い拳',rt:'○○○',ds:'しゃがんで殴る',po:'cLowFist'},cK:{n:'槌の足払い',rt:'△◎○',ds:'大槌で払う下段。当たるとダウン',s:9,r:20,rg:44,po:'cSweep'}},
+ VOLKA:{P:{n:'溶岩の拳',rt:'○○○',ds:'熱い拳でなぐる',po:'chainFist'},K:{n:'溶岩の回し蹴り',rt:'△◎◎',ds:'大きく回して蹴る。遠くまで届く',s:8,r:16,d:10,rg:54,po:'kick'},cP:{n:'低い拳',rt:'○○○',ds:'しゃがんで殴る',po:'cLowFist'},cK:{n:'溶岩払い',rt:'△◎○',ds:'足で払う下段。当たるとダウン',s:9,a:5,r:20,rg:50,po:'cSweep'}},
+ AMADOU:{P:{n:'鉄腕の拳',rt:'△○◎',ds:'金の腕の重い拳',s:5,r:11,d:8,po:'chainFist'},K:{n:'雷のすくい打ち',rt:'△○◎',ds:'金の腕で下からすくい上げる中段',s:8,r:16,d:10,rg:40,po:'uppercut'},cP:{n:'低い拳',rt:'○○○',ds:'しゃがんで殴る',po:'cLowFist'},cK:{n:'雷の足払い',rt:'△◎○',ds:'足で払う下段。当たるとダウン',s:9,r:20,rg:44,po:'cSweep'}},
  'LE VIDE':{P:{n:'細剣の突き',rt:'◎◎△',ds:'すばやく遠くまで届く突き',s:3,r:8,d:4,rg:38,po:'spear'},K:{n:'鉄靴の蹴り',rt:'○○○',ds:'標準の中段蹴り',po:'kick'},cP:{n:'低い突き',rt:'○◎○',ds:'しゃがんで細剣で突く',rg:32,po:'cLowFist'},cK:{n:'足払い',rt:'○○○',ds:'下段。当たるとダウン',po:'cSweep'}},
  VIRANA:{P:{n:'四本の手刀',rt:'◎○△',ds:'すばやく2回当たる',a:5,d:3,h2:2,po:'peacock'},K:{n:'舞の蹴り',rt:'○○○',ds:'標準の中段蹴り',po:'kick'},cP:{n:'低い掌',rt:'○○○',ds:'しゃがんで打つ',po:'cLowFist'},cK:{n:'蛇の払い',rt:'△◎○',ds:'遠い下段。当たるとダウン',s:8,r:20,rg:44,po:'snake'}},
- FROSTOR:{P:{n:'槍の石突き',rt:'△○◎',ds:'重い突き',s:5,r:11,d:8,rg:34,po:'clubThrust'},K:{n:'つらら突き',rt:'△◎○',ds:'槍で長く突く中段',s:8,r:16,d:9,rg:56,po:'spear'},cP:{n:'低い拳',rt:'○○○',ds:'しゃがんで殴る',po:'cLowFist'},cK:{n:'槍払い',rt:'△◎○',ds:'槍で足元を払う下段。当たるとダウン',s:9,r:20,rg:50,po:'clubSweep'}},
- 'RATU GELAP':{P:{n:'短剣の切り',rt:'◎○○',ds:'すばやい切り',s:3,r:7,po:'silat'},K:{n:'つる蹴り',rt:'○◎○',ds:'つるが伸びて遠くまで届く',rg:46,fx:'whip',po:'kick'},cP:{n:'低い切り',rt:'◎○△',ds:'すばやい',s:2,r:7,po:'cLowFist'},cK:{n:'根の払い',rt:'△○○',ds:'下段。当たるとダウン',po:'tigerSweep'}},
- 'THUY LONG':{P:{n:'石突き',rt:'○◎△',ds:'薙刀の柄で突く',rg:36,po:'spear'},K:{n:'薙刀の振り',rt:'△◎○',ds:'大薙刀で大きく斬る',s:7,r:15,d:9,rg:58,po:'clubThrust'},cP:{n:'低い突き',rt:'○○○',ds:'しゃがんで突く',po:'cLowFist'},cK:{n:'薙ぎ払い',rt:'△◎○',ds:'遠い下段。当たるとダウン',s:9,r:20,rg:54,po:'clubSweep'}},
- ZAMAN:{P:{n:'刀の柄打ち',rt:'○○○',ds:'標準の打撃',po:'chainFist'},K:{n:'三日月斬り',rt:'△◎○',ds:'三日月刀で斬り上げる中段',s:7,r:15,d:9,rg:48,po:'uppercut'},cP:{n:'低い拳',rt:'○○○',ds:'しゃがんで殴る',po:'cLowFist'},cK:{n:'歯車の足払い',rt:'△○○',ds:'下段。当たるとダウン',po:'cSweep'}},
+ FROSTOR:{P:{n:'氷の拳',rt:'△○◎',ds:'重い拳',s:5,r:11,d:8,rg:34,po:'chainFist'},K:{n:'氷の前蹴り',rt:'△◎○',ds:'長い脚で遠くまで蹴る中段',s:8,r:16,d:9,rg:56,po:'kick'},cP:{n:'低い拳',rt:'○○○',ds:'しゃがんで殴る',po:'cLowFist'},cK:{n:'氷の足払い',rt:'△◎○',ds:'大きな足で払う下段。当たるとダウン',s:9,r:20,rg:50,po:'cSweep'}},
+ 'RATU GELAP':{P:{n:'爪の手刀',rt:'◎○○',ds:'すばやい手刀',s:3,r:7,po:'silat'},K:{n:'つる蹴り',rt:'○◎○',ds:'つるが伸びて遠くまで届く',rg:46,fx:'whip',po:'kick'},cP:{n:'低い手刀',rt:'◎○△',ds:'すばやい',s:2,r:7,po:'cLowFist'},cK:{n:'根の払い',rt:'△○○',ds:'下段。当たるとダウン',po:'tigerSweep'}},
+ 'THUY LONG':{P:{n:'水の掌',rt:'○◎△',ds:'手のひらで遠くまで突く',rg:36,po:'zJab'},K:{n:'水の回し蹴り',rt:'△◎○',ds:'大きく回して蹴る',s:7,r:15,d:9,rg:58,po:'kick'},cP:{n:'低い掌',rt:'○○○',ds:'しゃがんで突く',po:'cLowFist'},cK:{n:'水の足払い',rt:'△◎○',ds:'遠い下段。当たるとダウン',s:9,r:20,rg:54,po:'cSweep'}},
+ ZAMAN:{P:{n:'真鍮の拳',rt:'○○○',ds:'標準の打撃',po:'chainFist'},K:{n:'歯車の蹴り上げ',rt:'△◎○',ds:'下から蹴り上げる中段',s:7,r:15,d:9,rg:48,po:'kick'},cP:{n:'低い拳',rt:'○○○',ds:'しゃがんで殴る',po:'cLowFist'},cK:{n:'歯車の足払い',rt:'△○○',ds:'下段。当たるとダウン',po:'cSweep'}},
  MIRAGE:{P:{n:'トランプ切り',rt:'◎○△',ds:'カードで切る。すばやい',s:2,r:7,d:5,prop:'card',po:'cardCut'},K:{n:'ステッキ突き',rt:'△◎○',ds:'ステッキで長く突く中段',s:6,r:14,rg:48,prop:'cane',po:'caneThrust'},cP:{n:'帽子打ち',rt:'○△○',ds:'帽子から鳩が飛び出す。上に強い',d:5,rg:18,band:[-92,-26],fx:'dove',po:'hatUp'},cK:{n:'ステッキ払い',rt:'○◎△',ds:'ステッキで足元を長く払う。当たるとダウン',d:5,rg:48,prop:'cane',po:'caneSweep'}}
 };
 for(const c of CH){const o=NMS[c.n];if(!o)continue;c.nm={};for(const k in o)c.nm[k]=Object.assign({},AT[k],o[k])}
@@ -682,7 +682,7 @@ function dk(h){if(DK[h])return DK[h];const n=parseInt(h.slice(1),16),f=v=>Math.r
 const limb=(p,a,l,d)=>[p[0]+Math.sin(a)*l*d,p[1]+Math.cos(a)*l];
 const mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
 function drawF(ctx,x,y,c,dir,P,o){
- o=o||{};if(c.wpn&&!o.club)o=Object.assign({},o,{club:c.wpn});const C=c.col,res=k=>k==='skin'?C.skin:k,cl=k=>o.fl?'#ffffff':res(k),D=k=>o.fl?'#ffffff':dk(res(k));
+ o=o||{};if(c.wpn&&(o.wsp||c.vide)&&!o.club)o=Object.assign({},o,{club:c.wpn});const C=c.col,res=k=>k==='skin'?C.skin:k,cl=k=>o.fl?'#ffffff':res(k),D=k=>o.fl?'#ffffff':dk(res(k));
  const kb=limb([0,0],P.bl[0],16,dir),fb=limb(kb,P.bl[1],16,dir),kf=limb([0,0],P.fl[0],16,dir),ff=limb(kf,P.fl[1],16,dir);
  const oy=-Math.max(fb[1],ff[1]),L=t=>[t[0],t[1]+oy],h0=[0,oy];
  const sn=Math.sin(P.ln)*dir,cs=Math.cos(P.ln);
@@ -723,6 +723,12 @@ function drawF(ctx,x,y,c,dir,P,o){
  if(c.helm&&o.vst>=1)poly([hp(6,-3),hp(2,-15-sw*2),hp(-1,-8),hp(-4,-13+sw),hp(-6,-3)],cl('#5fd3ff'));
  if(c.masks){const mc=['#d62828','#ffd23f','#3a86ff'][o.msk|0];poly([hp(9.5,-9),hp(-5,-10.5),hp(-6,6),hp(1,11),hp(9.5,7)],cl(mc));seg(hp(-5,-10.5),hp(-9,-15),2.4,cl('#3a8a3a'));dot(hp(4,-3),1.8,cl('#1a1a1a'));dot(hp(8.5,-3),1.4,cl('#1a1a1a'));
   if((o.msk|0)===0){seg(hp(2,-6),hp(6,-5),1.2,cl('#1a1a1a'));seg(hp(3,5),hp(9,5),1.4,cl('#1a1a1a'))}else if(o.msk===1){seg(hp(2,3),hp(5,6),1.4,cl('#1a1a1a'));seg(hp(5,6),hp(9,3),1.4,cl('#1a1a1a'))}else{seg(hp(3,6),hp(9,5),1.4,cl('#1a1a1a'));dot(hp(5,1),1.3,cl('#bfe6ff'))}}
+ if(c.icecrown){for(const[a,b,h]of[[-7,-3,9],[-3,1,13],[1,5,10],[5,8,7]])poly([hp(a,-6),hp((a+b)/2,-6-h),hp(b,-6)],cl('#e8f8ff'));for(const[a,b]of[[1,4],[4,7]])poly([hp(a,5),hp((a+b)/2,11),hp(b,5)],cl('#bfe6ff'));
+  for(const k of[0,1])poly([[sh[0]-6+k*3,sh[1]-1],[sh[0]-3+k*3,sh[1]-10-k*3],[sh[0]+k*3,sh[1]-1]],cl('#e8f8ff'))}
+ if(c.bolth){const zz=sd=>{const p=[hp(sd*4,-6),hp(sd*7,-11),hp(sd*4,-12),hp(sd*8,-19)];for(let k=0;k<3;k++)seg(p[k],p[k+1],2,cl('#ffe14a'))};zz(1);zz(-1);
+  ctx.fillStyle=o.fl?'#ffffff':'rgba(120,130,170,.85)';for(const[a,b,r]of[[-6,-4,5],[-2,-6,5],[-9,1,4]]){ctx.beginPath();ctx.arc(sh[0]+a*dir,sh[1]+b,r,0,7);ctx.fill()}}
+ if(c.gearhead){ctx.fillStyle=cl('#8a6414');for(let k=0;k<8;k++){const q=k*Math.PI/4,cx=hd[0]+Math.cos(q)*7.6,cy=hd[1]+Math.sin(q)*7.6;ctx.fillRect(cx-1.6,cy-1.6,3.2,3.2)}dot(hd,7,cl('#c9a227'));dot([hd[0]+3.2*dir,hd[1]-1],3.4,cl('#3a2a1a'));dot([hd[0]+3.2*dir,hd[1]-1],2.2,cl('#ffd23f'));
+  seg(hp(-3,-6),hp(-4,-12),2.6,cl('#5a3a1a'));if(!o.fl){ctx.fillStyle='rgba(230,230,230,.5)';ctx.beginPath();ctx.arc(hd[0]-5*dir+Math.sin((o.t||0)*.1)*1.5,hd[1]-15,2.4,0,7);ctx.fill()}}
  if(c.clock){const q=mix(h0,nk,.62);dot(q,5,cl('#f4e8c8'));seg(q,[q[0],q[1]-4],1,cl('#3a2a1a'));seg(q,[q[0]+3*dir,q[1]+1],1,cl('#3a2a1a'))}
  if(c.beard)poly([hp(6,1),hp(7,5),hp(3,9),hp(-3,8),hp(-4,3),hp(1,3)],cl(C.hair));
  seg(sh,ef,5,cl(armc));seg(ef,hf,4.5,cl('skin'));
@@ -1267,7 +1273,7 @@ const ALT=[
  [{gi:'#7a1020',gi2:'#e0b040',pants:'#7a1020',hb:'#f4f1e8'},{gi:'#1f5a8a',gi2:'#f4f1e8',pants:'#1f5a8a'},{gi:'#f4f1e8',gi2:'#2b2d42',pants:'#2b2d42',belt:'#2b2d42'}],
  [{gi:'#c1121f',pants:'#c1121f',belt:'#ffd23f'},{gi:'#f4f1e8',pants:'#f4f1e8',belt:'#1f6fb2'},{gi:'#1a1a1a',pants:'#1a1a1a',belt:'#e63946'}],
  [{pants:'#7a1020',thigh:'#7a1020',belt:'#7a1020'},{pants:'#2a2a3a',thigh:'#2a2a3a',belt:'#2a2a3a'},{pants:'#e0b040',thigh:'#e0b040',belt:'#2a6f4a'}]];
-ALT.push([{gi:'#2a3038',skin:'#3a424c',gi2:'#5fd3ff',belt:'#5fd3ff',pants:'#2a3038'}],[{gi:'#4a2a5a',skin:'#5a4a6a',pants:'#2a1a3a',hair:'#f4e0ff'}],[{gi:'#3a3a40',pants:'#2a2a30',gi2:'#ff5a5a',fist:'#3a3a40'}],[{gi:'#1f6a4a',skin:'#8a5ad0',pants:'#f4f1e8'}],[{gi:'#3a5a8a',skin:'#9fd8f0',pants:'#1a3a5a'}],[{gi:'#5a2a2a',pants:'#2a1a1a',armband:'#c9a227'}],[{gi:'#7a1020',pants:'#3a0a10',gi2:'#ffd23f'}],[{gi:'#5a6a7a',fist:'#c0c8d0',pants:'#3a4a5a'}]);
+ALT.push([{gi:'#2a3038',skin:'#3a424c',gi2:'#5fd3ff',belt:'#5fd3ff',pants:'#2a3038'}],[{gi:'#4a2a5a',skin:'#5a4a6a',pants:'#2a1a3a',hair:'#f4e0ff'}],[{gi:'#3a3a40',pants:'#2a2a30',gi2:'#ff5a5a',fist:'#3a3a40'}],[{gi:'#1f6a4a',skin:'#8a5ad0',pants:'#f4f1e8'}],[{gi:'#4a1f6a',skin:'#a8c8f0',pants:'#2a1240'}],[{gi:'#5a2a2a',pants:'#2a1a1a',armband:'#c9a227'}],[{gi:'#7a1020',pants:'#3a0a10',gi2:'#ffd23f'}],[{gi:'#2a2a30',skin:'#9aa4b0',fist:'#9aa4b0',gi2:'#c0c8d0',belt:'#c0c8d0',pants:'#1a1a20'}]);
 const cvN=ci=>1+(ALT[ci]?ALT[ci].length:0),CVC={};
 function cOf(ci,v){if(!v||!ALT[ci]||!ALT[ci][v-1])return CH[ci];const k=ci+':'+v;return CVC[k]||(CVC[k]=Object.assign({},CH[ci],{col:Object.assign({},CH[ci].col,ALT[ci][v-1])}))}
 const swatch=(ci,v)=>{const C=cOf(ci,v).col,m=C.gi&&C.gi!=='skin'?C.gi:C.pants;return m==='skin'?C.skin:m};
@@ -1279,7 +1285,7 @@ const FAIRC={};
 /* boss stats outside the arcade boss fight: HP×hm (max hp), power×pm (max pc), shadows/clones ×gpw, Morag's mist ×mistX instead of ×1.5, fog healing fogH a frame */
 const FAIRT={hp:115,hm:.75,pc:.98,pm:.82,gpw:.6,mistX:1.15,fogH:.03};
 /* per-boss extra trim, from CPU-vs-CPU win rates against the regulars */
-const FAIRB={GENSAI:{gpw:.2,pm:.64,hs:24,hp:105},MORAG:{pm:.74,mistX:1,mistD:.55},YAK:{pm:.72,hp:108},HANEUL:{pm:.78},VOLKA:{pm:.7,hp:108,lvD:.07},AMADOU:{pm:.68,hp:106},'LE VIDE':{pm:.7},VIRANA:{pm:.7},'RATU GELAP':{pm:.6,hp:100,tearH:.02},'THUY LONG':{pm:.7},ZAMAN:{pm:.6,hp:100}};
+const FAIRB={GENSAI:{gpw:.2,pm:.64,hs:24,hp:105},MORAG:{pm:.74,mistX:1,mistD:.55},YAK:{pm:.72,hp:108},HANEUL:{pm:.78},VOLKA:{pm:.7,hp:108,lvD:.07},AMADOU:{pm:.68,hp:106},'LE VIDE':{pm:.7},VIRANA:{pm:.7},'RATU GELAP':{pm:.6,hp:100,tearH:.02},'THUY LONG':{pm:.82},ZAMAN:{pm:.6,hp:100}};
 function fairC(ci){const c=CH[ci];if(!c.boss)return c;if(!FAIRC[ci]){const T=Object.assign({},FAIRT,FAIRB[c.n]||{}),mv={};for(const k in c.mv){mv[k]=Object.assign({},c.mv[k]);if(mv[k].ty==='clone')mv[k].dur=150;if(mv[k].echo2)mv[k].echo2=150;if(T.hs&&mv[k].hs)mv[k].hs=T.hs;if(mv[k].ty==='mist'&&T.mistD)mv[k].dur=Math.round(mv[k].dur*T.mistD)}FAIRC[ci]=Object.assign({},c,{hp:Math.min(T.hp,Math.round(c.hp*T.hm)),pow:Math.round(Math.min(T.pc,c.pow*T.pm)*100)/100,mv,fair:1,gpw:T.gpw,mistX:T.mistX,fogH:T.fogH,lvD:T.lvD,tearH:T.tearH})}return FAIRC[ci]}
 const cOfM=ci=>(freeMode||(M&&(M.net||M.train)))?fairC(ci):CH[ci];
 const mkF=(ci,x,dir)=>({c:cOfM(ci),ci,x,y:GY,vx:0,vy:0,dir,hp:cOfM(ci).hp,tr:1,st:'idle',t:0,atk:null,at:0,hd:0,aa:0,stun:0,gauge:0,guard:false,flash:0,inv:0,land:0,cr:0,blk:0,ai:null,m:null,mk:'',hist:[],armor:0,thr:0,bonus:1});
@@ -1415,7 +1421,7 @@ function cancel(f,o,I){const lt=f.atk==='P'||f.atk==='cP',cmb=o.st==='stun'&&!o.
  if(lt&&(I.k||(I.p&&(f.chn||0)<(f.c.pch||1)))){I.used=1;f.chn=(f.chn||0)+1;f.atk=(I.d?'c':'')+(I.k?'K':'P');f.t=0;f.hd=0;f.ht=-1;f.vx=f.dir*Math.min(4,Math.max(0,Math.abs(o.x-f.x)-30)*.25);if(cmb)o.stun=Math.max(o.stun,NA(f,f.atk).s+6);return true}
  return false}
 function onBeat(f){}
-const NOSC=['stance','tclock','rewind','icewall','throw','clinch','counter','buff','mist','clone','curse','trap','screen'];
+const NOSC=['summon','stance','tclock','rewind','icewall','throw','clinch','counter','buff','mist','clone','curse','trap','screen'];
 function airAtk(f,k){const A=AK(f,k);f.atk=k;f.at=0;f.hd=0;f.aa=1;if(A.vy!=null)f.vy=A.vy;if(A.vx!=null)f.vx=f.dir*A.vx;sfx('swing')}
 function act(f,o,I){
  f.dir=o.x>=f.x?1:-1;f.asp=0;
@@ -1475,6 +1481,7 @@ function spUpd(f,o){
   case'volley':f.vx=0;if(t===m.st){for(let k=0;k<m.cnt;k++)homeShot(f,k,m.pk,m.dmg*pw,m.r,m.spd,m.gap,k===m.cnt-1?1:0);sfx('roar')}if(t>=m.st+m.rec)f.st='idle';break;
   case'stance':f.vx=0;if(t===m.st){f.stc=((f.stc|0)+1)%3;spark(f.x,f.y-60*s,['#ff7a7a','#ffd23f','#9fe8ff'][f.stc],12);sfx('stance')}if(t>=m.st+m.rec)f.st='idle';break;
   case'icewall':f.vx=0;if(t===m.st){f.log={x:Math.max(XL()+10,Math.min(XR()-10,f.x+f.dir*46*s)),t:300,hp:3};spark(f.log.x,GY-30,'#e8f8ff',10);sfx('block')}if(t>=m.st+m.rec)f.st='idle';break;
+  case'summon':f.vx=0;if(t===m.st){if(!PR.some(p=>p.o===f&&p.kind==='dragon')){spawnDragon(f,!(f.drN&1),f.dir,0,m.dmg*pw);f.drN=(f.drN|0)+1;sfx('wave')}}if(t>=m.st+m.rec)f.st='idle';break;
   case'dragons':f.vx=0;if(t===m.st){for(let k=0;k<3;k++)spawnDragon(f,k!==1,k===1?-f.dir:f.dir,k*150,m.dmg*pw);sfx('wave')}if(t>=m.st+m.rec)f.st='idle';break;
   case'tclock':f.vx=0;if(t===m.st){f.tcX=Math.max(XL()+20,Math.min(XR()-20,o.x));f.tcT=262;f.tcS=m.stop;sfx('stance')}if(t>=m.st+m.rec)f.st='idle';break;
   case'rewind':f.vx=0;if(t===m.st){spark(f.x,f.y-50*s,'#ffd23f',12);if(f.rw2X!=null)f.x=Math.max(XL(),Math.min(XR(),f.rw2X));f.dir=o.x>=f.x?1:-1;f.hp=Math.min(f.c.hp,f.hp+f.c.hp*m.heal+Math.min(f.c.hp*.12,Math.max(0,(f.rw2H||0)-f.hp)*.4));f.inv=Math.max(f.inv,12);for(let k=0;k<3;k++)FX.push({x:f.x,y:f.y-50,ring:2,l:20+k*6,c:'#ffd23f'});sfx('wave')}
@@ -1642,7 +1649,7 @@ function fightStep(){
  if(!live&&!M.demo&&!M.net)pin();
  if(!tSlow(A,B))upd(A,B,I1);if(!tSlow(B,A))upd(B,A,I2);
  echoStep(A,B);echoStep(B,A);
- if(live)for(const F of[A,B]){const O=F===A?B:A;if(F.c.lava)lavaStep(F,O);if(F.c.vide)videStep(F,O);if(F.c.masks)maskStep(F,O);if(F.c.dragon)dragonStep(F,O);if(F.c.clock)clockStep(F,O);if(F.c.icy)iceStep(O)}
+ if(live)for(const F of[A,B]){const O=F===A?B:A;if(F.c.lava)lavaStep(F,O);if(F.c.vide)videStep(F,O);if(F.c.masks)maskStep(F,O);if(F.c.clock)clockStep(F,O);if(F.c.icy)iceStep(O)}
  if(I1.used&&!M.net)PQ.p=PQ.k=PQ.s=PQ.x=0;
  for(const p of PR){if(p.kind==='hawk'){const d=p.o===A?B:A;if(p.t<16)p.vy=-1.2;else if(p.hn<p.mh){p.vx=Math.max(-5,Math.min(5,p.vx+Math.max(-.4,Math.min(.4,(d.x-p.x)*.03))));p.vy=Math.max(-3,Math.min(3.4,(d.y-52-p.y)*.06))}else{p.vy=-2.5}p.y+=p.vy;if(--p.life<=0||p.y<-40)p.dead=1}
   p.x+=p.vx;p.t++;if(p.gv){p.vy+=p.gv;p.y+=p.vy;if(p.y>GY-6){p.dead=1;dust(p.x);sfx('land');if(p.kind==='log'&&p.o.c.logs&&!p.hn){p.o.log={x:Math.max(XL()+10,Math.min(XR()-10,p.x)),t:600,hp:2}}}}
@@ -1827,7 +1834,7 @@ function drawFighter(f){
   if(m.lift&&a>=0&&a<(m.dur||20))y-=m.lift*Math.sin(Math.PI*a/(m.dur||20));
   if(m.ty==='throw'&&m.gy&&f.thr===1)y-=m.gy;if(m.ty==='throw'&&m.lr2&&f.thr===2)rot=-f.dir*m.lr2;}
  if(f.st==='atk'&&f.atk){const A=NA(f,f.atk);if(A.prop)club=A.prop;if(A.lift){const T=A.s+A.a+A.r;if(f.t<T)y-=A.lift*Math.sin(Math.PI*f.t/T)}}
- if(f.c.six)club=['blade','shieldR','bow'][f.stc|0];
+ if(f.c.six&&f.st==='sp')club=['blade','shieldR','bow'][f.stc|0];
  if(f.c.wpn==='hammer'&&PR.some(p=>p.o===f&&p.kind==='hammer'))club='none';
  if(f.st==='down'){rot=-f.dir*Math.min(1.45,f.t*.11);y-=Math.min(5,f.t*.4)}
  if(f.st==='idle'&&f.c.bob)y-=Math.round((Math.sin(fc*.12+f.ci)+1)*f.c.bob*.5);
@@ -1853,7 +1860,7 @@ function drawFighter(f){
  if(f.mist>0&&!f._g){const me=!M.demo&&(M.me===1?f===M.B:f===M.A);g.globalAlpha=me?.32:0;if(me&&f.y>=GY&&(Math.abs(f.vx)>.3||f.st!=='idle')){g.save();g.globalAlpha=1;g.strokeStyle='rgba(210,235,255,.85)';g.lineWidth=1.5;for(let k=0;k<2;k++){const r=((fc+k*10)%20)/20;g.beginPath();g.ellipse(f.x,GY+1,6+r*16,1.5+r*3,0,0,7);g.stroke()}g.restore()}}
  if(f.sink>0)y+=9;
  const ga=g.globalAlpha;if(f.st==='sp'&&m&&m.ty==='blink'&&f.t<m.st)g.globalAlpha=ga*Math.max(.1,1-f.t/m.st);if(f.pdg>0&&fc%6<3)g.globalAlpha=ga*.55;
- if(f.st==='sp'&&m.fx)spFx(f,m,y,0);if(f.st==='atk'&&f.atk&&NA(f,f.atk).fx)nFx(f,NA(f,f.atk),y);drawF(g,f.x,y,f.cv?cOf(f.ci,f.cv):f.c,dir,poseOf(f),{rot,rc,club,vst:f.c.vide?vst(f):0,msk:f.msk|0,fl:f.flash>0&&f.flash%2,t:fc,cer:f.st==='win'||(M.ph==='intro'&&M.pt<72)});g.globalAlpha=ga;
+ if(f.st==='sp'&&m.fx)spFx(f,m,y,0);if(f.st==='atk'&&f.atk&&NA(f,f.atk).fx)nFx(f,NA(f,f.atk),y);drawF(g,f.x,y,f.cv?cOf(f.ci,f.cv):f.c,dir,poseOf(f),{rot,rc,club,wsp:f.st==='sp',vst:f.c.vide?vst(f):0,msk:f.msk|0,fl:f.flash>0&&f.flash%2,t:fc,cer:f.st==='win'||(M.ph==='intro'&&M.pt<72)});g.globalAlpha=ga;
  g.globalAlpha=1;
  if(f.sink>0){g.fillStyle='#c9a06a';g.beginPath();g.ellipse(f.x,GY-1,20,6,0,0,7);g.fill();g.fillStyle='#a8804a';g.fillRect(f.x-14,GY-2,28,2)}
  if(f.curse&&!f._g){const C=f.curse,cx=f.x,cy=f.y-94*f.c.sc,k=Math.max(0,C.t)/C.T;g.strokeStyle='rgba(125,255,125,.9)';g.lineWidth=2;g.beginPath();g.arc(cx,cy,8,0,7);g.stroke();g.strokeStyle=fc%10<5||k>.4?'#7dff7d':'#ff4040';g.lineWidth=3;g.beginPath();g.arc(cx,cy,12,-1.57,-1.57+6.283*k);g.stroke();g.fillStyle='#7dff7d';g.fillRect(cx-1,cy-5,2,10);g.fillRect(cx-5,cy-1,10,2)}
@@ -1936,11 +1943,12 @@ function drawProj(p){
  g.fillStyle=`rgba(${col},.55)`;g.beginPath();g.arc(p.x,p.y,r+3+Math.sin(p.t*.6)*1.5,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(p.x,p.y,r*.55,0,7);g.fill();
 }
 /* character system meter under the health bar: Bruno cheer, Tiago rhythm */
-function sysHud(f,ox,side){const c=f.c;if(!c.cheer&&!(c.ginga&&f.fest>0)&&!c.lava&&!c.six&&!c.masks)return;const w=68,bx=side>0?ox-w:ox,al=side>0?'right':'left',lx=side>0?ox-w-4:ox+w+4,la=side>0?'right':'left',y=27,F='"DotGothic16",sans-serif';
+function sysHud(f,ox,side){const c=f.c;if(!c.cheer&&!(c.ginga&&f.fest>0)&&!c.lava&&!c.six&&!c.masks&&!c.dragon)return;const w=68,bx=side>0?ox-w:ox,al=side>0?'right':'left',lx=side>0?ox-w-4:ox+w+4,la=side>0?'right':'left',y=27,F='"DotGothic16",sans-serif';
  g.fillStyle='#120a18';g.fillRect(bx-2,y-2,w+4,10);
  if(c.cheer){const roar=f.roar>0,v=roar?f.roar/600:(f.cheer||0)/100;g.fillStyle='#3a2410';g.fillRect(bx,y,w,6);
   g.fillStyle=roar?(fc%10<5?'#ffd23f':'#ff7a3d'):v>=.8&&fc%16<8?'#fff1a8':'#ffb000';const ww=w*v;g.fillRect(side>0?bx+w-ww:bx,y,ww,6);
   txt(roar?'大歓声！':'歓声',lx,y-2,9,roar?'#ffd23f':'#ffcf6b',la,F)}
+ if(c.dragon){const lo=!(f.drN&1),cc=lo?'#5fd3ff':'#9fe8ff',on=PR.some(p=>p.o===f&&p.kind==='dragon');g.fillStyle=on?'#2a3a4a':cc;g.fillRect(bx,y,w,6);txt(on?'龍が出ている':(lo?'次は低い龍':'次は高い龍'),lx,y-2,9,cc,la,F)}
  if(c.six){const k=f.stc|0,cc=['#ff7a7a','#ffd23f','#9fe8ff'][k];g.fillStyle=cc;g.fillRect(bx,y,w,6);txt(['剣の構え','盾の構え','弓の構え'][k],lx,y-2,9,cc,la,F)}
  if(c.masks){const k=f.msk|0,cc=['#ff5a5a','#ffd23f','#5fa8ff'][k],v=1-((f.mkT||0)%300)/300;g.fillStyle='#202020';g.fillRect(bx,y,w,6);g.fillStyle=cc;const ww=w*v;g.fillRect(side>0?bx+w-ww:bx,y,ww,6);txt(['怒りの仮面','笑いの仮面','涙の仮面'][k],lx,y-2,9,cc,la,F)}
  if(c.lava){const hot=f.hot>0,v=hot?f.hot/360:(f.heat||0)/100,lv=hot?3:Math.min(2,Math.floor((f.heat||0)/34));g.fillStyle='#3a1a10';g.fillRect(bx,y,w,6);g.fillStyle=hot?(fc%10<5?'#ffd23f':'#ff5a1a'):'#ff7a1a';const ww=w*v;g.fillRect(side>0?bx+w-ww:bx,y,ww,6);
