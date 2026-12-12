@@ -44,7 +44,7 @@ const AK=(f,k)=>(f.c.ja&&f.c.ja[k])||AT[k];
 /* ground normal of a fighter (P K cP cK): c.nm overrides the common one */
 const NA=(f,k)=>(f.c.nm&&f.c.nm[k])||AT[k];
 /* common grab for every fighter: P＋K together (or the つかみ button). Cannot be guarded, cannot grab a fighter in hit/block stun */
-const GRAB={n:'つかみ投げ',ds:'近くの相手をつかんで投げ上げる（ガード不能）。浮いた相手にK・SP・ジャンプ攻撃で追撃できる',ty:'throw',st:4,rg:24,dmg:12,rec:26,role:'close',ns:1};
+const GRAB={n:'つかみ投げ',ds:'近くの相手をつかむ（ガード不能）。つかんだあと方向で投げ分け：→か方向なし＝前投げ（遠くへ）／←＝後ろ投げ（入れかわる）／↑＝上投げ（高く浮かせて、落ちてくる相手にK・P・SPで追撃できる）',ty:'throw',st:4,rg:24,dmg:12,rec:26,role:'close',ns:1};
 const BAND={high:[-66,-50],mid:[-56,-30],mid2:[-46,-26],low:[-14,0],air:[-48,-4],sp:[-62,-8],up:[-92,-10],body:[-62,0],knee:[-62,-18]};
 const CH=[
  {n:'KAI',ja:{dK:{n:'隼落とし',ds:'斜め下へ鋭く急降下する蹴り。当てれば着地から P→K→SP までつながる',cb:'ジャンプして 空中↓＋K（隼落とし）→ 着地 → P → K → SP',s:2,a:30,d:8,rg:24,band:[-34,4],kb:2,po:'dkick',vy:4.8,vx:3.6,lr:12}},jp:'カイ',from:'日本',sty:'空手',tag:'静かな求道者',focus:1,trait:'溜め撃ち：SPを長押しすると蒼波弾に気が溜まる（3段階・手元の光が大きくなる）。指を離すと発射。溜めるほど大きく強くなる（最大約2倍）。3段階まで溜めた蒼波弾はガードを崩す',vp:330,spd:1.7,pow:1,hp:100,sc:1,hair:'spiky',idle:'idle',intro:'bow',win:'win',bob:1,
@@ -92,7 +92,7 @@ const CH=[
       f:{n:'ハイランド突進',ds:'攻撃を1回耐えて突進',ty:'dash',st:10,dur:20,spd:5,dmg:12,kd:1,single:1,armor:1,rg:18,rec:16,pose:'hlCharge',spose:'roar',fx:'dust',role:'mid'},
       d:{n:'大地割り',ds:'地面を走る衝撃波（しゃがみガード）',ty:'proj',st:14,rec:20,spd:3.4,dmg:9,r:7,ground:1,kd:1,kind:'wave',role:'far',wind:'dHammer',pose:'dSmash',fx:'dust'},
       x:{n:'バグパイプの咆哮',ds:'地上の相手にどこでも届く',ty:'screen',st:22,rec:26,dmg:26,role:'far',wind:'bagIn',pose:'bagpipe',fx:'notes'}}},
- {n:'BATU',ja:{dK:{n:'空中弓',ds:'空中から斜め下へ矢を放つ。離れた相手をけん制できる',cb:'空中↓＋K（空中弓）で近づく → 着地 → つかみ → ジャンプK',s:6,a:1,d:6,po:'shoot',shot:1,lr:8}},jp:'バトゥ',from:'モンゴル',sty:'ブフ',tag:'草原の鷹',trait:'相棒の鷹：→＋SPで鷹を放つ（立ちガードで防ぐ）。鷹が当たった相手は約2秒、投げの間合いが1.6倍に広がる',vp:160,spd:1.3,pow:1.2,hp:120,sc:1.12,hair:'short',idle:'mIdle',intro:'eagle',win:'eagle',bob:1,zodog:1,malgai:1,
+ {n:'BATU',ja:{dK:{n:'空中弓',ds:'空中から斜め下へ矢を放つ。離れた相手をけん制できる',cb:'空中↓＋K（空中弓）で近づく → 着地 → つかみ＋↑（上投げ）→ K',s:6,a:1,d:6,po:'shoot',shot:1,lr:8}},jp:'バトゥ',from:'モンゴル',sty:'ブフ',tag:'草原の鷹',trait:'相棒の鷹：→＋SPで鷹を放つ（立ちガードで防ぐ）。鷹が当たった相手は約2秒、投げの間合いが1.6倍に広がる',vp:160,spd:1.3,pow:1.2,hp:120,sc:1.12,hair:'short',idle:'mIdle',intro:'eagle',win:'eagle',bob:1,zodog:1,malgai:1,
   q:'鷹は空から、すべてを見ている。',
   col:{gi:'#1d4fb0',belt:'#c1121f',skin:'#d9a273',hair:'#111111',pants:'skin',shin:'#7a3b1e',arm:'gi',feet:'#7a3b1e',fist:'skin'},
   mv:{s:{n:'草原投げ',ds:'組みついて投げる（ガード不能）',gp:'bukhGrip',lp:'hipToss',lr2:.4,fx:'dust',ty:'throw',st:5,rg:30,dmg:16,rec:22,role:'close'},
@@ -1293,7 +1293,12 @@ function newMatch(c1,c2,demo){const L=[[.3,.36,.42,.48,.55],[.42,.52,.62,.72,.82
 function resetRound(){const g1=M.A?M.A.gauge:0,g2=M.B?M.B.gauge:0;M.A=mkF(M.c1,150,1);M.B=mkF(M.c2,330,-1);M.A.gauge=g1;M.B.gauge=g2;if(M.cv){M.A.cv=M.cv[0];M.B.cv=M.cv[1]}M.A.player=!M.demo;M.B.player=!!M.net;if(M.im){M.A.imode=M.im[0];M.B.imode=M.im[1]}PR=[];ZN=[];TP=[];FX=[];M.ph='intro';M.pt=0;freeze=stop=0;frz=null;M.time=M.demo?60:M.tm!==undefined?M.tm:(CFG.time||Infinity);M.tick=0;M.slow=0;M.won=0}
 function msg(s,t){if(!fxOk('m'+s))return;msgS=s;msgT=t}
 function addCheer(f,v){if(f.roar>0)return;f.cheer=Math.min(100,(f.cheer||0)+v);if(f.cheer>=100){f.cheer=0;f.roar=600;sfx('roar');spark(f.x,f.y-80*f.c.sc,'#ffd23f',18);if(!M.demo)msg('大歓声！',40)}}
-function throwSlam(f,o,m,pw){if(m===GRAB&&M&&M.tut&&f===M.A)M.tut.c.grab=1;if(f.c.cheer)addCheer(f,30);f.thr=2;combo(f,o,m.dmg*pw);o.hp=Math.max(0,o.hp-m.dmg*pw);if(m===GRAB&&o.hp>0){o.x=Math.max(XL(),Math.min(XR(),f.x+f.dir*30*f.c.sc));knock(o,f.dir,-5.6,.35);o.jug=1;f.cst=.8;f.slt=f.t;f.comboT=80}else knock(o,f.dir,-5.5,3);gain(f,m.dmg);spark(o.x,o.y-40,'#ffb347',14);sfx('slam');stop=8;shake=7;hype=1}
+function throwSlam(f,o,m,pw){if(m===GRAB&&M&&M.tut&&f===M.A)M.tut.c.grab=1;if(f.c.cheer)addCheer(f,30);f.thr=2;const D=m===GRAB?f.thD|0:0,dm=m.dmg*pw*(D===3?.75:1);combo(f,o,dm);o.hp=Math.max(0,o.hp-dm);
+ if(m===GRAB&&o.hp>0){const cx=v=>Math.max(XL(),Math.min(XR(),v));f.cst=.8;f.slt=f.t;f.comboT=80;
+  if(D===3){o.x=cx(f.x+f.dir*12*f.c.sc);knock(o,f.dir,-6.2,.18);o.jug=1;if(M&&M.tut&&f===M.A)M.tut.c.upg=1;if(!M.demo)msg('上投げ！',26)}
+  else if(D===2){o.x=cx(f.x-f.dir*30*f.c.sc);knock(o,-f.dir,-4.6,3.4);f.slt=f.t+6}
+  else{o.x=cx(f.x+f.dir*30*f.c.sc);knock(o,f.dir,-4.6,3.4);f.slt=f.t+6}}
+ else knock(o,f.dir,-5.5,3);gain(f,m.dmg);spark(o.x,o.y-40,'#ffb347',14);sfx('slam');stop=8;shake=7;hype=1}
 /* dash: tap forward twice quickly; backstep: tap back twice */
 function dashIn(f,I){const fw=f.dir>0?I.r:I.l,bk=f.dir>0?I.l:I.r,free=['idle','walk'].includes(f.st)&&f.y>=GY&&!I.u&&!I.d;
  if(fw&&!f.pf){if(free&&f.lfF&&f.n-f.lfF<=22){f.st='dash';f.t=0;f.lfF=0;sfx('dash')}else f.lfF=f.n}
@@ -1342,7 +1347,8 @@ function hit(a,d,bx,dmg,h,kb,o){
  combo(a,d,dmg);if(M&&M.tut&&a===M.A)M.tut.c.hit=(M.tut.c.hit||0)+1;
  d.hp=Math.max(0,d.hp-dmg);gain(a,dmg*1.6);gain(d,dmg*.9);d.flash=6;d.t=0;d.atk=null;d.blk=0;
  d.clone=0;d.mist=0;d.sink=0;if(a.c.thunder){d.elc=Math.min(3,(d.elc||0)+1);d.elcT=300}if(a.c.lava)addHeat(a,14);if(a.c.cheer)addCheer(a,dmg*(a.st==='sp'?3.2:2.2));
- if(d.hp>0&&o.launch&&gr){knock(d,sg,-7.6,.9);d.jug=1;spark(d.x,d.y-20,'#8fe3ff',10);sfx('leap');if(!M.demo)msg('LAUNCH!',24)}
+ if(d.hp>0&&o.zl&&gr){knock(d,sg,-8.6,.25);d.jug=1;spark(d.x,d.y-20,'#ffd23f',10);sfx('leap');if(!M.demo)msg('LAUNCH!',24)}
+ else if(d.hp>0&&o.launch&&gr){knock(d,sg,-7.6,.9);d.jug=1;spark(d.x,d.y-20,'#8fe3ff',10);sfx('leap');if(!M.demo)msg('LAUNCH!',24)}
  else if(o.spike&&!d.gbd&&d.hp>0&&d.jug>0&&!gr&&d.st==='down'){d.jug++;d.gbd=1;knock(d,sg,6.5,.5);spark(px,py,'#ffffff',12);if(a.y<GY)a.vy=Math.min(a.vy,-2.6);if(M&&M.tut&&a===M.A)M.tut.c.air=1}
  else if(d.hp>0&&d.jug>0&&!gr&&d.st==='down'){d.jug++;if(M&&M.tut&&a===M.A)M.tut.c.air=1;if(d.jug<=5&&!o.kd)knock(d,sg,-3.9,1.3);else{knock(d,sg,-3.2,2.8);d.jug=0}if(a.y<GY&&!o.proj)a.vy=Math.min(a.vy,-2.4)}
  else if(o.kd||!gr||d.hp<=0){knock(d,sg,o.wb?-4:0,o.wb?5.5:0);if(o.wb)d.wb=1}
@@ -1408,7 +1414,7 @@ function resolveMv(f,I){
  if(full&&cur===4)return'x';
  return null;
 }
-function startSp(f,mv){const m=mv==='g'?GRAB:(f.c.stn&&f.c.stn[f.stc|0]&&f.c.stn[f.stc|0][mv])||f.c.mv[mv];if(M&&M.tut&&f===M.A)M.tut.c['sp'+mv]=1;f.st='sp';f.t=0;f.hd=0;f.vx=0;f.m=m;f.mk=mv;f.cth=0;f.ext=f.extD=f.ch3=0;f.fl=0;f.tri=0;f.kn=0;f.kfin=0;f.big=0;onBeat(f);f.armor=m.armor?1:0;f.thr=0;f.bonus=f.player&&(f.imode||CFG.input)==='cmd'?1.1:1;
+function startSp(f,mv){const m=mv==='g'?GRAB:(f.c.stn&&f.c.stn[f.stc|0]&&f.c.stn[f.stc|0][mv])||f.c.mv[mv];if(M&&M.tut&&f===M.A)M.tut.c['sp'+mv]=1;f.st='sp';f.t=0;f.hd=0;f.vx=0;f.m=m;f.mk=mv;f.cth=0;f.thD=0;f.thAI=null;f.ext=f.extD=f.ch3=0;f.fl=0;f.tri=0;f.kn=0;f.kfin=0;f.big=0;onBeat(f);f.armor=m.armor?1:0;f.thr=0;f.bonus=f.player&&(f.imode||CFG.input)==='cmd'?1.1:1;
  if(f.c.focus){f.fl=mv==='s'?Math.min(3,f.chgL||0):0;f.chgL=0;f.bonus*=1+.35*f.fl;if(f.fl)spark(f.x+f.dir*16,f.y-60*f.c.sc,'#8fe3ff',4+f.fl*3)}
  if(f.c.cheer){if(f.roar>0&&m.ty!=='throw')f.armor=1;if(mv==='f'&&(f.dir>0?f.x-XL():XR()-f.x)<56){f.tri=1;f.bonus*=1.3;dust(f.x-f.dir*10)}}
  if(f.c.logs&&mv==='s'&&f.log&&Math.abs(f.log.x-f.x)<44){f.big=1;f.log=null}
@@ -1492,7 +1498,7 @@ function spUpd(f,o){
   case'warp':{f.vx=0;const u=t-m.st,c=Math.floor(u/m.cyc),k=u-c*m.cyc;if(u<0)f.inv=Math.max(f.inv,2);else if(c<m.cnt){if(k===0){const sd=Math.sign(o.x-f.x)||f.dir;f.x=Math.max(XL(),Math.min(XR(),o.x+sd*32*s));f.dir=o.x>=f.x?1:-1;f.hd=0;sfx('dash')}if(k<4)f.inv=Math.max(f.inv,2);if(k>=6&&k<10&&!f.hd&&hit(f,o,box(f,m.rg,BAND.mid),m.dmg*pw,'mid',2,{kd:m.kd&&c===m.cnt-1,chip:1,hs:m.cyc+6}))f.hd=1}else if(u>=m.cnt*m.cyc+m.rec)f.st='idle';break}
   case'counter':f.vx=0;if(t>=m.st+m.dur+m.rec)f.st='idle';break;
   case'sway':f.vx=t<14?-1.3*f.dir:t<20?2.2*f.dir:f.vx*.6;if(t>=2&&t<14)f.inv=Math.max(f.inv,2);if(t>=16&&t<20&&!f.hd&&hit(f,o,box(f,28,BAND.mid),m.dmg*pw,'mid',3,{}))f.hd=1;if(t>=34)f.st='idle';break;
-  case'throw':f.vx=0;if(t===m.st){const dx=Math.abs(o.x-f.x);if(dx<(((m===GRAB&&f.c.grg)||m.rg)+22)*s*(o.mark>0?1.6:1)&&o.y>=GY&&o.inv<=0&&!['down','ko','held'].includes(o.st)&&!(m.ns&&o.st==='stun')){f.thr=1;o.st='held';o.t=0;o.tech=0;o.atk=null;o.vx=0;sfx('block');if(!M.adv)throwSlam(f,o,m,pw)}else sfx('swing')}
+  case'throw':f.vx=0;if(t===m.st){const dx=Math.abs(o.x-f.x);if(dx<(((m===GRAB&&f.c.grg)||m.rg)+22)*s*(o.mark>0?1.6:1)&&o.y>=GY&&o.inv<=0&&!['down','ko','held'].includes(o.st)&&!(m.ns&&o.st==='stun')){f.thr=1;o.st='held';o.t=0;o.tech=0;o.atk=null;o.vx=0;sfx('block');if(!M.adv&&m!==GRAB)throwSlam(f,o,m,pw)}else sfx('swing')}
    if(f.thr===1&&o.st==='held'){if(o.tech){f.thr=0;o.st='rec';o.stun=10;o.vx=-f.dir*3.2;f.st='rec';f.stun=12;f.vx=f.dir*-2.4;spark((f.x+o.x)/2,f.y-44,'#ffffff',12);sfx('parry');stop=6;if(M&&M.tut&&o===M.A)M.tut.c.tech=1;if(!M.demo&&!M.net)msg('投げ抜け！',40);break}if(t>=m.st+12)throwSlam(f,o,m,pw)}
    if(m===GRAB&&f.thr===2&&t>=f.slt+8){f.st='idle';f.thr=0;break}
    if(t>=m.st+(f.thr?34:m.rec))f.st='idle';break;
@@ -1508,6 +1514,7 @@ function upd(f,o,I){
  if(M.adv)dashIn(f,I);
  const n=numOf(f,I);if(!f.hist.length||f.hist[f.hist.length-1].n!==n){f.hist.push({n,t:fc});if(f.hist.length>16)f.hist.shift()}
  const s=f.st;
+ if(s==='sp'&&f.m===GRAB&&f.thr===1){const fw=f.dir>0?I.r:I.l,bk=f.dir>0?I.l:I.r;if(I.u)f.thD=3;else if(bk)f.thD=2;else if(fw)f.thD=1}
  if(s==='idle'||s==='walk'||s==='crouch')act(f,o,I);
  else{const bk=f.dir>0?I.l:I.r;f.guard=s==='held'?false:!!bk}
  if(s==='jump'&&f.c.air&&I.s&&!f.asp&&f.y<GY-8){I.used=1;f.asp=1;const full=f.gauge>=100,bt=(f.imode||CFG.input)==='btn'||!f.player;startSp(f,I.d?'ad':full&&(I.mv==='x'||(bt?(f.dir>0?I.l:I.r):resolveMv(f,I)==='x'))?'ax':'as');return}
@@ -1560,6 +1567,7 @@ function ai(f,o,lv){
  const S=f.ai||(f.ai={t:0,h:{},ak:0}),I={l:0,r:0,u:0,d:0,p:0,k:0,s:0};
  const dx=o.x-f.x,ds=Math.abs(dx),tw=dx>0?'r':'l',aw=dx>0?'l':'r',R=Math.random();
  if(f.st==='held'){if(R<lv*.14)I.p=1;return I}
+ if(f.st==='sp'&&f.m===GRAB&&f.thr===1){if(f.thAI==null){const back=f.dir>0?f.x-XL():XR()-f.x;f.thAI=Math.random()<.35+lv*.3?3:back<70?2:1}const fk=f.dir>0?'r':'l',bk=f.dir>0?'l':'r';if(f.thAI===3)I.u=1;else I[f.thAI===2?bk:fk]=1;return I}
  if(o.jug>0&&o.st==='down'&&o.y<GY-6&&['idle','walk'].includes(f.st)&&f.y>=GY&&ds<90&&R<.3+lv*.5){if(R<.5){I.s=1;I.mv=['s','f','d'].find(k=>['strike','dash','rise'].includes(f.c.mv[k].ty))||'s'}else I.k=1;return I}
  if(f.st==='atk'&&f.atk==='fK'&&f.hd&&o.jug>0&&R<.3+lv*.6){I.u=1;I[tw]=1;return I}
  if(f.st==='sp'&&(f.hd||(f.m.ty==='proj'&&f.t>f.m.st+6))&&f.gauge>=100&&f.y>=GY&&['s','f','d'].includes(f.mk)&&R<lv*.35){I.s=1;I.mv='x';return I}
@@ -1665,7 +1673,7 @@ function fightStep(){
  }
  for(const p of PR)for(const q of PR)if(p!==q&&p.o!==q.o&&!p.dead&&!q.dead&&Math.abs(p.x-q.x)<p.r+q.r&&Math.abs(p.y-q.y)<p.r+q.r){if(p.s&&!q.s)q.dead=1;else if(q.s&&!p.s)p.dead=1;else p.dead=q.dead=1;spark((p.x+q.x)/2,p.y,'#bfe9ff',10)}
  PR=PR.filter(p=>!p.dead);
- for(const z of ZN){z.t++;const d=z.o===A?B:A;if(z.trk&&z.t>=0&&z.t<z.delay-16)z.x+=Math.max(-1.8,Math.min(1.8,d.x-z.x));if(z.t===z.delay)sfx('swing');if(z.t>=z.delay&&z.t<z.delay+8&&!z.hd&&hit(z.o,d,[z.x-z.w,z.x+z.w,0,GY+2],z.d,'mid',1.5,{kd:z.kd,chip:1,sg:Math.sign(d.x-z.x)||1,proj:1}))z.hd=1;if(z.t>z.delay+14)z.dead=1}
+ for(const z of ZN){z.t++;const d=z.o===A?B:A;if(z.trk&&z.t>=0&&z.t<z.delay-16)z.x+=Math.max(-1.8,Math.min(1.8,d.x-z.x));if(z.t===z.delay)sfx('swing');if(z.t>=z.delay&&z.t<z.delay+8&&!z.hd&&hit(z.o,d,[z.x-z.w,z.x+z.w,0,GY+2],z.d,'mid',1.5,{kd:z.kd,chip:1,sg:Math.sign(d.x-z.x)||1,proj:1,zl:z.kind==='sand'||z.kind==='lava'||z.kind==='root'}))z.hd=1;if(z.t>z.delay+14)z.dead=1}
  ZN=ZN.filter(z=>!z.dead);
  for(const z of TP){z.t++;const d=z.o===A?B:A;if(live&&z.t>z.arm&&!z.dead&&d.y>=GY&&Math.abs(d.x-z.x)<z.w&&d.inv<=0&&!(d.sink>0)&&!['down','ko','held'].includes(d.st)){z.dead=1;d.st='stun';d.stun=z.hold;d.blk=0;d.cr=0;d.vx=0;d.t=0;d.atk=null;d.sink=z.hold;d.flash=6;combo(z.o,d,z.d);d.hp=Math.max(0,d.hp-z.d);if(d.hp<=0)knock(d,1);sfx('land');dust(d.x)}if(z.t>z.life)z.dead=1}
  TP=TP.filter(z=>!z.dead);
@@ -2039,7 +2047,7 @@ function traitHTML(t){const i=t.indexOf('：'),head=i>0?t.slice(0,i):'',body=i>0
 function cmbHTML(c,row0){const dK=c.ja&&c.ja.dK,row=(b,n,d)=>row0(b,n,d).replace('class="mvr"','class="mvr cbr"');
  return row('ジャンプから','ジャンプ攻撃を当てる → 着地 → P → K → SP','ジャンプ攻撃が当たれば着地してすぐ動ける')
   +row('浮かせて','K → K（浮かせ蹴り）→ ↑ → 空中P → 空中K → 空中↓＋P','叩き落としで床にはね返った相手に K か SP でもう一回')
-  +row('つかみから','つかみ → ジャンプK → 空中↓＋P → はね返りに SP','')
+  +row('つかみから','つかみ → ↑（上投げ）→ 落ちてくる相手に K → SP','つかんだあと →前投げ・←後ろ投げ・↑上投げ。追撃できるのは上投げ')
   +row('SPキャンセル','SP技が当たった瞬間に '+(CFG.input==='btn'?'MAXボタン':'←＋SP'),'ゲージMAXのとき、SP技からSP MAX技につながる')
   +(dK&&dK.cb?row(dK.n,dK.cb,''):'')}
 function movesHTML(ci){const c=CH[ci],N=NOT[CFG.input],tab=mvTab==='tr'&&!c.trait?'mv':mvTab;
@@ -2127,7 +2135,8 @@ function buildTut(){const N=NOT[CFG.input],mv=CH[pick].mv,tc=coarse,pc=tc?'':'�
   {h:'ジャンプとしゃがみ',t:[tc?'上になぞるとジャンプ、下でしゃがむ':'↑キーでジャンプ、↓キーでしゃがむ','両方やってみよう'],ok:c=>c.j&&c.cr},
   {h:'パンチとキック',t:[tc?'Pボタンでパンチ、Kボタンでキック':'Zキーでパンチ、Xキーでキック','相手に3回当てよう'],ok:c=>(c.hit||0)>=3},
   {h:'ガード',t:['相手と反対の方向に入れ続けるとガード','相手のキックを2回ふせごう'],d:'attack',ok:c=>(c.blk||0)>=2},
-  {h:'つかみ',t:[tc?'相手に近づいて「つかみ」ボタン（PとKの同時押しでもOK）':'相手に近づいて B キー（ZとXの同時押しでもOK）','ガードしている相手も投げられる。投げたら浮いた相手にKかSPで追撃しよう'],d:'guard',ok:c=>c.grab},
+  {h:'つかみ',t:[tc?'相手に近づいて「つかみ」ボタン（PとKの同時押しでもOK）':'相手に近づいて B キー（ZとXの同時押しでもOK）','ガードしている相手も投げられる。つかんだら方向で投げ分け（→前・←後ろ・↑上）'],d:'guard',ok:c=>c.grab},
+  {h:'上投げ',t:['つかんだらすぐ ↑ で上投げ','落ちてくる相手に K や P を当てよう'],d:'guard',ok:c=>c.upg},
   ...(CFG.adv?[{h:'ダッシュ',t:[tc?'前に2回すばやくはじく':'→キーをすばやく2回','後ろに2回でバックステップ（よける）'],ok:c=>c.dash&&c.bstep},
    {h:'投げ抜け',t:['つかまれた瞬間にPかKを押すと','投げをふりほどける。1回成功させよう'],d:'throw',ok:c=>c.tech}]:[]),
   {h:'必殺技 その1',t:[N.s+'：「'+mv.s.n+'」',pc||'出してみよう'],ok:c=>c.sps},
