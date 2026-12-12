@@ -222,7 +222,7 @@ CH.push({n:'HAMID',rb:'SAHAR',ja:{dK:{n:'巨岩落とし',ds:'体ごと落ちて
       d:{n:'岩の受け',ds:'攻撃を受け止めて押し返す',cp:'rockGuard',ty:'counter',st:3,dur:22,rec:20,dmg:14,role:'close'},
       x:{n:'千回転の嵐',ds:'回りながら突き進む。1回だけ攻撃を耐える',ty:'dash',st:6,dur:40,spd:2.8,dmg:4,iv:5,rg:34,band:BAND.sp,armor:1,rec:18,pose:'charkh2',spose:'clubUp',spin:1,club:1,fx:'dust',role:'mid'}}});
 /* ---------- fantasy bosses of the new fighters (v1.40.0〜): 24 VOLKA = Noa's boss (lava floor, heat), 25 AMADOU = Obi's boss (charge, shock) ---------- */
-CH.push({n:'VOLKA',nov:1,jp:'ヴォルカ',from:'火の山の底',sty:'溶岩の大剣',tag:'溶岩の王',boss:1,of:16,lava:1,wpn:'sword',crack:'#ff7a1a',vp:70,spd:1.15,pow:1.22,hp:165,sc:1.32,hair:'spiky',aura:'255,110,30',eye:'#ffb000',idle:'dIdle',intro:'crossed',win:'roar',bob:.5,
+CH.push({n:'VOLKA',jp:'ヴォルカ',from:'火の山の底',sty:'溶岩の大剣',tag:'溶岩の王',boss:1,of:16,lava:1,wpn:'sword',crack:'#ff7a1a',vp:70,spd:1.15,pow:1.22,hp:165,sc:1.32,hair:'spiky',aura:'255,110,30',eye:'#ffb000',idle:'dIdle',intro:'crossed',win:'roar',bob:.5,
   trait:'溶岩の床：ときどき相手の足元に印が出て、約1秒後に床が溶岩になる。上に立っている間、体力が減る（ヴォルカは平気）／熱の段階：攻撃を当てる・ガードさせると熱がたまる（体力バーの下）。3段階になると約6秒、大剣のリーチが伸びて攻撃も強くなる',
   q:'波など、溶岩の前では湯気にすぎぬ。',
   col:{gi:'#2a2228',gi2:'#ff7a1a',belt:'#ff7a1a',skin:'#56484c',hair:'#1a1416',pants:'#2a2228',arm:'gi',feet:'#1a1416',fist:'#56484c'},
@@ -230,7 +230,7 @@ CH.push({n:'VOLKA',nov:1,jp:'ヴォルカ',from:'火の山の底',sty:'溶岩の
       f:{n:'噴火突進',ds:'炎をまとって突っこむ（攻撃を1回耐える）',ty:'dash',st:10,dur:20,spd:5,dmg:13,kd:1,single:1,armor:1,rg:24,rec:18,pose:'shoulder',spose:'hamUp',fx:'dust',role:'mid'},
       d:{n:'溶岩の柱',ds:'相手の足元から溶岩が噴き上がり、そこがしばらく溶岩の床になる',ty:'rain',st:12,rec:18,cnt:1,gap:0,delay:40,w:20,dmg:13,kd:1,zk:'lava',pool:1,role:'far',pose:'stomp'},
       x:{n:'大噴火',ds:'火山の岩が5か所に降りそそぐ。熱がすぐ3段階になる',ty:'rain',st:14,rec:24,cnt:5,gap:58,delay:50,step:8,w:18,dmg:15,kd:1,zk:'rock',heat:1,role:'far',pose:'roar'}}});
-CH.push({n:'AMADOU',nov:1,jp:'アマドゥ',from:'雷雲の鍛冶場',sty:'雷の大槌',tag:'雷の鍛冶神',boss:1,of:18,thunder:1,wpn:'hammer',vp:60,spd:1.2,pow:1.2,hp:170,sc:1.34,hair:'spiky',beard:1,aura:'255,230,90',eye:'#fff07a',idle:'bIdle',intro:'gloves',win:'roar',bob:.5,
+CH.push({n:'AMADOU',jp:'アマドゥ',from:'雷雲の鍛冶場',sty:'雷の大槌',tag:'雷の鍛冶神',boss:1,of:18,thunder:1,wpn:'hammer',vp:60,spd:1.2,pow:1.2,hp:170,sc:1.34,hair:'spiky',beard:1,aura:'255,230,90',eye:'#fff07a',idle:'bIdle',intro:'gloves',win:'roar',bob:.5,
   trait:'帯電：攻撃が当たる・ガードされるたびに、相手に電気がたまる（頭の上の稲妻、最大3つ）／感電：電気が2つ以上の相手がガードすると、しびれて動けなくなり少しダメージ。約5秒攻撃を受けなければ電気は消える',
   q:'鉄も、雷も、わしの槌で形を変える。',
   col:{gi:'#3a4a6a',gi2:'#ffd23f',belt:'#ffd23f',skin:'#4a5a7a',hair:'#dfe6f0',pants:'#2a3450',arm:'skin',feet:'#2a3450',fist:'#e0b040',armband:'#e0b040'},

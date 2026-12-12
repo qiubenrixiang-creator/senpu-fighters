@@ -13,4 +13,6 @@
 
 上の Voiceover Pack: Fighter（CC0）のアナウンス音声を手本にして、AI音声生成（Higgsfield の Seed Audio 1.0）で作った音声です。24人の英語名を1本にまとめて生成し、1人ずつに切り分けて、モノラル 22.05kHz の WAV にしました。生成日：2026-12-12
 
+新しいボス8人（n_volka・n_le_vide・n_amadou・n_virana・n_frostor・n_ratu_gelap・n_thuy_long・n_zaman）も、同じ手本・同じ方法で1本にまとめて生成し、切り分けました。生成日：2026-12-12
+
 曲と一部の効果音は、このゲームのコードで合成しているオリジナルです。
