@@ -1061,8 +1061,8 @@ function stageFx(i,t){
 
 /* ---------- audio ---------- */
 let CP=null,schedT=0,AC=null,NB=null,OUT=null,BGG=null,BGM=null,want=null,nextT=0,step=0,drone=[],duck=1;
-function au(){try{if(!AC){if(!CFG.se&&!CFG.bgm)return;AC=new(window.AudioContext||window.webkitAudioContext)();CP=AC.createDynamicsCompressor();CP.connect(AC.destination);OUT=AC.createGain();BGG=AC.createGain();NB=null;if(!schedT)schedT=setInterval(sched,25)}
- loadSounds();applyVol();if(want&&!BGM)startSong(want)}catch(e){}}
+function au(){try{let made=0;if(!AC){if(!CFG.se&&!CFG.bgm)return;made=1;AC=new(window.AudioContext||window.webkitAudioContext)();CP=AC.createDynamicsCompressor();CP.connect(AC.destination);OUT=AC.createGain();BGG=AC.createGain();NB=null;if(!schedT)schedT=setInterval(sched,25)}
+ loadSounds();applyVol();if(want&&!BGM)startSong(want);if(made)titleCall()}catch(e){}}
 /* "off" must really be silent: iOS can ignore plain .value changes, so clear the schedule, stop the sources and sleep the device */
 function setGain(n,v){const t=AC.currentTime;n.gain.cancelScheduledValues(t);n.gain.setValueAtTime(v,t)}
 function applyVol(){if(!AC)return;setGain(OUT,CFG.se);setGain(BGG,CFG.bgm*duck);if(!CFG.bgm)stopSong();
@@ -1118,13 +1118,16 @@ const SFX={
 /* recorded sounds: Kenney (kenney.nl), CC0 - see CREDITS.md. Synth sounds remain the fallback while loading. */
 const SMP={hit:[['hit0','hit1','hit2'],.55,1],mid:[['big0','big1'],.65,1.08],big:[['big2','big0'],.85,.86],block:[['block0','block1'],.45,1],
  slam:[['slam0'],.9,.9],land:[['land0'],.5,1],gb:[['gb0'],.7,1],parry:[['parry0'],.55,1.1],armor:[['armor0'],.5,1],ko:[['ko0'],.7,1]};
-const CALLS=['round_1','round_2','round_3','round_4','round_5','final_round','fight','time','you_win','you_lose','flawless_victory','prepare_yourself'];
+const CALLS=['title','round_1','round_2','round_3','round_4','round_5','final_round','fight','time','you_win','you_lose','flawless_victory','prepare_yourself'];
 const BUF={};let loading=0;
 /* announcer calling each fighter's name (sounds/n_*.wav) */
 const nmKey=c=>'n_'+c.n.toLowerCase().replace(/ /g,'_');
 function loadSounds(){if(loading||!AC)return;loading=1;const v=document.querySelector('script[src*="game.js"]').src.split('v=')[1]||'';
  for(const n of [...new Set(Object.values(SMP).flatMap(x=>x[0])),...CALLS.map(n=>'v_'+n),...CH.filter(c=>!c.nov).map(nmKey)])
-  fetch('sounds/'+n+'.wav?v='+v).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>{if(!AC)throw 0;AC.decodeAudioData(a,b=>{BUF[n]=b},()=>{loading=0})}).catch(()=>{loading=0})}
+  fetch('sounds/'+n+'.wav?v='+v).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>{if(!AC)throw 0;AC.decodeAudioData(a,b=>{BUF[n]=b;if(n==='v_title'&&titleW)titleCall()},()=>{loading=0})}).catch(()=>{loading=0})}
+/* the announcer calls the game's title on the title screen: at the first tap (sound can only start after one) and on coming back to it */
+let titleW=0,titleT=-1e9;
+function titleCall(){if(mode!=='title'||!AC||!CFG.se)return;if(!BUF.v_title){titleW=1;return}titleW=0;const n=performance.now();if(n-titleT<20000)return;titleT=n;try{play('v_title',.95,1)}catch(e){}}
 function play(n,vol,rate){const b=BUF[n];if(!b||!AC)return false;const sc=AC.createBufferSource(),gn=AC.createGain();sc.buffer=b;sc.playbackRate.value=rate||1;gn.gain.value=vol;sc.connect(gn).connect(OUT);sc.start();return sc}
 const quiet=()=>!AC||!CFG.se||(M&&M.demo&&mode!=='fight');
 function fxOk(k){if(PRED&&(k[0]==='m'||k[0]==='v'||k==='perfect'||k==='sko'||k==='sround'||k==='sgo'||k==='swarn'))return false;if(!MUTE){if(FXK)FXK.add(k);return true}if(!FXK||FXK.has(k))return false;FXK.add(k);return true}
@@ -2030,7 +2033,7 @@ function frame(now){
 }
 
 /* ---------- screens ---------- */
-function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);pad.classList.toggle('under',!!id);if(id==='sel'||id==='net')fitNm();if((id==='title'||id==='net')&&typeof checkUpdate==='function')try{checkUpdate()}catch(e){}}
+function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);pad.classList.toggle('under',!!id);if(id==='sel'||id==='net')fitNm();if(id==='title'&&typeof titleCall==='function')titleCall();if((id==='title'||id==='net')&&typeof checkUpdate==='function')try{checkUpdate()}catch(e){}}
 function portrait(cnv,ci,pose,flip,bg,cv){const x=cnv.getContext('2d'),w=cnv.width;x.clearRect(0,0,w,w);const q=x.createLinearGradient(0,0,0,w);q.addColorStop(0,bg||'#3d2f6b');q.addColorStop(1,'#120a18');x.fillStyle=q;x.fillRect(0,0,w,w);x.save();x.scale(w/84,w/84);drawF(x,42,80,cOf(ci,cv===undefined?myCv(ci):cv),flip?-1:1,PO[pose],{t:0,cer:1});x.restore()}
 /* select screen art: face icon (head crop) and big picture of the chosen fighter */
 const HDC=document.createElement('canvas').getContext('2d');
